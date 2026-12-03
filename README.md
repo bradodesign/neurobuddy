@@ -1,0 +1,58 @@
+# NeuroBuddy
+
+**Open, local-first cognitive accessibility tools for non-linear minds.**
+
+Most AI and productivity tools are designed for people who think in straight lines: long blocks of text, no pacing, no exit points. For people with ADHD, autism or dyslexia, that design adds load instead of removing it.
+
+NeuroBuddy is a set of tools built the other way round: designed at the edge case, usable by everyone. Everything here runs on your own machine and keeps your data with you.
+
+> Built by [Gustavo Brado](https://brado.design), a product designer and design educator who builds the tools he needs himself.
+
+## What's in this repo
+
+| Folder | What it is | Status |
+| --- | --- | --- |
+| [`framework/`](framework/MESSY.md) | The **M.E.S.S.Y. workframe** (Map, Externalize, Simplify, Sync, Yield), the design principles behind every tool here | Stable |
+| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app) and Chrome. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.3.4) |
+
+## Norte in one minute
+
+The day runs in three modes: **Arranque (start) → Foco (focus) → Fecho (close)**.
+
+- **Start:** the first time you sit at the computer, Norte asks for 1 to 3 goals for today, or carries over yesterday's first step.
+- **Focus:** a session is a task plus a time. If you drift to distracting apps, get stuck, or go 90 minutes without a break, Norte nudges you back with a short line, on the icon, as a notification or by voice.
+- **Close:** you mark what got done, what stays open, and the **first step for tomorrow**. Tomorrow's start begins there.
+
+**Privacy by design**
+
+- Everything runs locally. There is no server, account or telemetry.
+- Norte stores only what you type: preferences, today's goals and tomorrow's first step.
+- It does not log apps or sites. Drift state lives only in memory.
+- The optional monthly report holds only counts (sessions, nudges by type, goals done). It leaves the device only if you choose to send it yourself.
+
+Requirements: macOS 13+ for the app, Chrome for the extension. See [`norte/README.md`](norte/README.md) to install and build. The interface and voice lines are currently in European Portuguese.
+
+## How M.E.S.S.Y. shows up in Norte
+
+| Move | In Norte |
+| --- | --- |
+| **Map** | The start mode gets today's goals out of your head before you judge them |
+| **Externalize** | The task you declared stays on screen, so you don't have to keep holding it |
+| **Simplify** | The close mode leaves one small first step, which lowers tomorrow's activation barrier |
+| **Sync** | Three sensitivity levels and nudges tuned to your capacity, not a fixed schedule |
+| **Yield** | Break reminders and a deliberate end to the day: stopping is part of the system |
+
+## Roadmap
+
+- **Grounding loop:** a check-in that hands control back to the person instead of deciding for them (the Yield principle).
+- **Local models:** run the NeuroBuddy assistant modules on local LLMs, so cognitive accessibility doesn't depend on renting a cloud platform.
+- **English localisation** of Norte's interface and voice lines.
+- **Co-design** of the roadmap with a panel of neurodivergent users.
+
+## Background
+
+NeuroBuddy started as an AI assistant built on a router with seven specialist modules (TaskBuddy, WriteBuddy, TeachBuddy, ToneBuddy, DecisionBuddy, TimeBuddy, KitchenBuddy). It has over 1,000 recurring conversations, a published Claude Skill and 5 active pilot testers. This repo is where the work moves from closed platforms into open, local tools.
+
+## License
+
+Code is released under the [MIT License](LICENSE). Note: if you generate Norte's voice clips with VoiceStudio's default engine (OmniVoice), those clips fall under that engine's non-commercial license (CC BY-NC).
