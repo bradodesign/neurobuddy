@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Swift / Xcode build output
+.build/
+*.xcodeproj/xcuserdata/
+DerivedData/
+
+# Local backups and builds
+_backup*/
+dist/
+*.zip
+
+# Generated voice clips (regenerate with norte/scripts/gen_voices.py)
+norte/shared/voice/*.wav
+norte/shared/voice/*.mp3
+
+# Local environment
+.env
