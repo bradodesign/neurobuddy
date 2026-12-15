@@ -10,14 +10,14 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 
 ![Norte onboarding: install, plan the day, focus, a gentle nudge when you drift, close the day](docs/images/norte-onboarding.gif)
 
-*Norte in 45 seconds. Interface in Portuguese for now.*
+*Norte in 45 seconds. See [how it works](norte/README.md#how-it-works).*
 
 ## What's in this repo
 
 | Folder | What it is | Status |
 | --- | --- | --- |
 | [`framework/`](framework/MESSY.md) | The **M.E.S.S.Y. workframe** (Map, Externalize, Simplify, Sync, Yield), the design principles behind every tool here | Stable |
-| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app) and Chrome. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.5.1) · [changelog](norte/CHANGELOG.md) |
+| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app) and Chrome. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.6.0) · [changelog](norte/CHANGELOG.md) |
 
 ## Norte in one minute
 
