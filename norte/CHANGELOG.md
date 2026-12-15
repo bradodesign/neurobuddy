@@ -3,7 +3,17 @@
 How Norte has changed, version by version. Newest first.
 Norte is a working beta, built and tested daily by its author on macOS.
 
-## v0.5.1 (current)
+## v0.6.0 (current)
+
+**Norte speaks English.**
+
+- The whole interface is in English: the Mac app, the Chrome extension, the installer (now **Install Norte.command**), the monthly report and the 111 voice lines.
+- The system voice and dates default to English (en-GB).
+- Phrases stay literal: no "the day is won", no cheering. See [ETHICS](../ETHICS.md).
+- Window-title matching still understands both English and Portuguese titles.
+- New English README with how Norte works (flows, nudges, privacy) and a 45-second onboarding animation.
+
+## v0.5.1
 
 **From lists of apps to reading context.**
 

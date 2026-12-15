@@ -1,118 +1,145 @@
-# Norte (nome de trabalho) — v0.5.1
+# Norte — v0.6.0
 
-O dia em três modos: **Arranque → Foco → Fecho**, num widget no canto do ecrã (estilo UX Messy).
-Declaras a tarefa e o tempo. O Norte lê **o contexto** (o título da janela da frente) para perceber
-se o que estás a fazer tem a ver com isso, e só te chama quando te dispersas.
-O Fecho de hoje deixa o primeiro passo de amanhã, e o Arranque de amanhã começa por aí.
+**A focus companion for macOS (menu bar app) and Chrome.** You say what you're going to do and for how long. Norte reads *the context* (the title of the front window) to tell whether what you're doing has to do with it, and only speaks up when you drift. Today's close leaves tomorrow's first step, and tomorrow starts there.
 
-Tudo local. Guarda: preferências, objetivos de hoje, primeiro passo de amanhã, minutos por objetivo/app
-dos últimos 7 dias e contadores do mês. **Nunca guarda títulos de janelas**: são lidos, comparados e esquecidos.
+![Norte onboarding](../docs/images/norte-onboarding.gif)
 
-## Instalar
-- **Neste Mac / atualizar:** duplo clique em **Instalar Norte.command** (se o macOS bloquear: botão direito → Abrir).
-  Compila e instala `~/Applications/Norte.app` com ícone; extensão do Chrome só se pedires.
-- **Para dar a outras pessoas:** `sh scripts/make_dmg.sh` → `dist/Norte-0.5.1.dmg` ("arrastar para Aplicações").
-  Sem conta Apple Developer a app não vai assinada: na 1.ª vez, botão direito → Abrir.
-- Precisa das ferramentas da Apple (o instalador pede-as se faltarem).
+Everything stays on your device. Norte keeps: settings, today's goals, tomorrow's first step, minutes per goal/app for the last 7 days, and monthly counters. **It never stores window titles**: they are read, compared and forgotten.
 
-## O que há de novo na v0.5
-- **Contexto em vez de listas de apps.** O Norte compara o título da janela (separador do Chrome, ficheiro do Figma,
-  conversa do Claude…) com a tarefa e os objetivos. "NeuroBuddy Northmark Benchmarking – Chrome" conta para
-  "Benchmarking do Norte". Precisa da permissão de **Acessibilidade** (pedida na configuração; dá para recusar).
-- **"Faz parte da tarefa"** no aviso: ensina o Norte; aquele tipo de título deixa de contar como dispersão.
-- **Estás noutro objetivo?** Ao fim de 3 min noutro objetivo do dia: "Mudamos a sessão para aí?" (sem ralhar).
-- **Esqueceste-te de começar?** 8 min a trabalhar num objetivo sem sessão: "Começamos a contar?".
-- **Para onde foi o tempo**, no Fecho: minutos por objetivo e top de "outros". **Semana**: últimos 7 dias.
-- **Ler não é estar preso:** num documento da tarefa, o aviso de "parado" só vem aos 8 min.
-- Correções da jornada: sessão sobrevive a fechar a app; colunas Bluetooth (pergunta 1 vez se é fones);
-  editar/apagar objetivos; dias de trabalho (sem Arranque ao fim de semana); widget lembra onde o deixaste
-  e abre no ecrã onde está o rato; atalho **⌥⌘N** mostra/esconde; Preferências no estilo do Norte;
-  o "Bom dia" já não fala a meio de uma sessão.
-- **Ícone** do Norte (app, barra de menu, extensão, favicon em `assets/icon/`).
-- A classificação de apps (trabalho/distrai/depende) passou a ser **opcional** (menu ◎ → Classificar apps…):
-  com o contexto ligado, quase nunca é precisa.
+---
 
-## Testes
-`node --test tests/*.test.mjs` — 42 testes, incluindo 10 jornadas simuladas (tests/journeys.test.mjs):
-foco puro, IA no browser sobre a tarefa, separadores sem relação, YouTube, esquecer a tarefa, ler sem mexer,
-trabalhar sem sessão, "faz parte da tarefa", avisos ignorados, para onde foi o tempo.
-O motor em Swift (ContextEngine.swift, DriftEngine.swift) espelha o JS linha a linha.
+## Try it in 2 minutes
 
-## Os três modos
-| Modo | Quando | O que acontece |
+**Mac app (recommended)** — macOS 13+, Apple Silicon or Intel.
+
+1. Download or clone this repo.
+2. In the `norte` folder, double-click **Install Norte.command**. If macOS blocks it: right-click → Open.
+3. The installer builds the app, puts it in `~/Applications/Norte.app` and opens it. You'll see ◎ in the menu bar and a small widget in the corner.
+4. Optional: allow **Accessibility** when asked, so Norte can read window titles. You can refuse; Norte then only sees app names.
+
+It needs Apple's command line tools (the installer asks for them if they're missing). The app isn't signed yet: the first time, right-click → Open.
+
+**Chrome extension (Windows, Linux, ChromeOS, Mac)**
+
+1. `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → choose the `extension/` folder.
+2. Click the Norte icon to plan the day or start a session.
+
+The extension and the Mac app don't share data yet: each has its own plan for the day.
+
+---
+
+## How it works
+
+### The day in three modes
+
+```mermaid
+flowchart LR
+    A["Start<br/>(Arranque)<br/>up to 3 goals"] --> B["Focus<br/>(Foco)<br/>task + time"]
+    B --> B
+    B --> C["Close<br/>(Fecho)<br/>what got done +<br/>tomorrow's first step"]
+    C -.->|next morning| A
+```
+
+| Mode | When | What happens |
 |---|---|---|
-| **Arranque** | Primeira vez que estás ao computador no dia | Frase discreta no ícone ("Bom dia… Ontem ficou: X"). Abres e escreves 1 a 3 objetivos, ou saltas. |
-| **Foco** | Quando começas uma sessão | Tarefa + tempo. Escolhes um objetivo de hoje ou escreves outra coisa. Avisos quando te dispersas, quando ficas parado e após 90 min sem pausa. |
-| **Fecho** | Quando quiseres; a partir das 17h (configurável) há um aviso discreto | Marcas o que ficou feito, o que fica em aberto e o **primeiro passo de amanhã**. |
+| **Start** | The first time you're at the computer that day | A quiet line on the icon ("Good morning… Yesterday you left: X"). You write 1 to 3 goals, or skip. |
+| **Focus** | When you start a session | Task + time (25/40/60/90 min). Pick one of today's goals or type something else. Nudges when you drift, when you're stuck, and after 90 min without a break. |
+| **Close** | Whenever you want; from 17:00 (configurable) there's a quiet suggestion | Tick what got done, note what's still open and write **tomorrow's first step**. You see where the time went. |
 
-Nada salta em janela sozinho. Os avisos de Arranque e Fecho aparecem uma vez por dia, só no ícone (e em voz, se a ligares).
+Nothing pops up in a window by itself. Start and Close suggestions appear once a day, on the icon only (and as voice, if you turn it on).
 
-## App Mac (menu bar), macOS 13+
-    cd ~/Documents/norte/mac-app
-    swift run
+### What happens during a session
 
-Menu ◎: Começar o dia… (⌘D) · Nova sessão… (⌘N) · objetivos de hoje (clica para começar) · Fechar o dia… · Silenciar 15 min · Preferências…
-As preferências da v0.2 continuam válidas.
+Every 5 seconds Norte looks at the front window. Every 15 seconds the drift engine decides whether to say something.
 
-## Extensão Chrome
-1. chrome://extensions → "Modo de programador" → "Carregar sem compactação" → pasta `extension/`
-2. Se já tinhas a v0.2: clica em recarregar na extensão.
-3. O popup mostra o modo em que estás: Arranque, entre sessões (com os objetivos de hoje), Foco ou Fecho.
+```mermaid
+flowchart TD
+    W["Front window title<br/>e.g. 'Benchmarking – Claude'"] --> C{"Related to the task<br/>or today's goals?"}
+    C -->|yes, this task| OK["Count as on-task<br/>(minutes per goal)"]
+    C -->|yes, another goal| OG["After 3 min:<br/>'Looks like you're on X. Switch the session there?'"]
+    C -->|distraction| D["After the threshold:<br/>'Still on your task?'"]
+    C -->|unclear| S["Count app switches;<br/>many in 2 min = drift"]
+    W --> F["Title forgotten"]
+    D --> R{"Your answer"}
+    R -->|Going back| B1["Back to focus"]
+    R -->|It's part of it| B2["Norte learns: this kind of title<br/>stops counting as drift"]
+    R -->|Switched| B3["Session ends"]
+```
 
-Nota: a extensão e a app Mac ainda não partilham dados. Cada uma tem o seu plano do dia.
+- **Drift:** continuous time on a distraction, or many app switches in a short time.
+- **Stuck:** no activity for 3 minutes while you're not looking at a distraction ("I'm here with you"). Reading a document for the task waits 8 minutes.
+- **Away:** 10+ minutes idle counts as a break, not as being stuck.
+- **Break:** after 90 minutes active.
+- **Forgot to start?** 8 minutes working on one of today's goals with no session: "Start counting?"
+- **Back-off:** if you ignore nudges, Norte spaces them out by itself. Snooze (15 min) doesn't use them up.
 
-## Relatório do mês (beta)
-O Norte conta só números, neste dispositivo: sessões, avisos por tipo, silenciar, dias com Arranque e Fecho, objetivos feitos.
-Nunca guarda nomes de apps, sites, tarefas ou horas. Guarda os últimos 3 meses.
-No início de cada mês aparece um aviso discreto: "Relatório do mês pronto".
-- **Extensão:** link "Relatório" no popup → página com pré-visualização, 3 perguntas (nota, o que ajudou, o que irritou) e
-  "Enviar por email" / "Copiar" / "Descarregar .json". Nada sai sem a pessoa carregar em Enviar no próprio email.
-- **App Mac:** menu "Relatório do mês…" → grava `norte-relatorio-AAAA-MM.md` e `.json` em Transferências.
-Antes da beta: põe o email do Norte em `shared/core.json` → `report.feedbackEmail` e corre `sh scripts/sync.sh`.
+Thresholds and phrases live in one file, `shared/core.json`, shared by the extension and the Mac app.
 
-## Vozes (VoiceStudio)
-111 frases em `shared/voice-lines.json`, em 9 tipos (dispersão 20, parado 15, pausa 12, fim de sessão 12,
-bom dia 12, objetivo feito 12, 3 de 3 8, sugerir fecho 10, dia fechado 10). Sem nome nem tarefa: a tarefa aparece no cartão.
-As apps escolhem um clip ao acaso sem repetir até usarem todos ("saco baralhado"). Sem clips, usam a voz do sistema.
+### Privacy, by design
 
-    # 1. No VoiceStudio: cria um perfil de voz (ex: "Norte"), de preferência a partir de uma referência em português de Portugal
-    python3 scripts/gen_voices.py --list                                  # ver vozes
-    python3 scripts/gen_voices.py --voice Norte --kinds drift --limit 3   # testar 3
-    python3 scripts/gen_voices.py --voice Norte                           # gerar as 111
-    sh scripts/sync.sh                                                    # copiar para a extensão e a app
+| Norte reads | Norte stores | Norte never stores |
+|---|---|---|
+| The front window title, the app name, idle time | Today's goals, tomorrow's first step, minutes per goal/app (7 days), monthly counters (3 months) | Window titles, sites, what you typed elsewhere, times of day in the report |
 
-Atenção: o motor por defeito do VoiceStudio (OmniVoice) tem licença **não comercial** (CC-BY-NC) e pede crédito aos autores.
+Nothing leaves the device. The **monthly report** has numbers only and is sent only if you export it or press Send in your own email.
 
-## Estrutura
-    shared/core.json        limiares, tempos e frases: FONTE ÚNICA para os dois lados
-    scripts/sync.sh         copia o core.json para a extensão e para a app (corre depois de o editar)
-    extension/
-      drift.js  day.js  say.js     lógica pura (testada em Node)
-      background.js                liga o Chrome à lógica
-      popup.*  options.*  ui.css   interface
-    mac-app/Sources/Norte/
-      Core/    Core, DriftEngine, Day, Phrases, Prefs   (espelham drift.js e day.js)
-      UI/      MenuBar, Dialogs, PrefsUI
-      Output/  Notifier (ambiente → voz → notificação), Voice
-      App/     AppDelegate (liga tudo)
-    shared/voice-lines.json frases para gerar em áudio; shared/voice/ = áudios gerados
-    scripts/gen_voices.py   gera os áudios com o VoiceStudio (http://localhost:3900)
-    tests/                  node --test tests/*.test.mjs
+---
 
-Para mudar uma frase ou um limiar: edita `shared/core.json`, corre `sh scripts/sync.sh` e recarrega os dois.
+## Tests
 
-## O que mudou da v0.2
-- **Modos Arranque e Fecho**, com o Fecho a alimentar o Arranque seguinte. Se não fechares o dia, o Arranque sugere o que ficou por fazer.
-- **Frases e limiares num só ficheiro** (`shared/core.json`), em vez de duplicados em JS e Swift.
-- **App Mac separada por responsabilidades** (o `main.swift` tinha 210 linhas e fazia tudo).
-- Bugs corrigidos:
-  - "Silenciar" gastava avisos e aumentava o recuo em silêncio. Agora o silêncio não mexe em nada.
-  - Extensão: navegar para outro site no mesmo separador não contava como troca.
-  - Extensão: o sinal no ícone ficava preso depois de a sessão acabar.
-  - Extensão: "preso" disparava mesmo a olhar para uma distração (a app Mac já não o fazia).
-  - O botão "Silenciado" no popup nunca voltava ao normal.
+```
+node --test tests/*.test.mjs
+```
 
-## Limites conhecidos
-- **O Swift não foi compilado por mim** (não tenho macOS aqui). A lógica está testada em Node (25 testes) e o Swift espelha-a linha a linha. Se o `swift run` der erro, cola o output.
-- O código da v0.2 está em `_backup-v0.2/`.
-- Os mesmos limites da v0.2: parado ≠ preso; a voz da extensão é manual; os limiares são palpites.
+42 tests, including 10 simulated journeys (`tests/journeys.test.mjs`): pure focus, AI in the browser on the task, unrelated tabs, YouTube, forgetting the task, reading without moving, working without a session, "it's part of it", ignored nudges, where the time went. The Swift engine (`ContextEngine.swift`, `DriftEngine.swift`) mirrors the JavaScript one line by line.
+
+## Structure
+
+```
+shared/core.json         thresholds, timings and phrases: SINGLE SOURCE for both sides
+scripts/sync.sh          copies core.json to the extension and the app (run after editing it)
+extension/
+  drift.js day.js context.js stats.js   pure logic (tested in Node)
+  background.js                          connects Chrome to the logic
+  popup.* options.* report.* ui.css      interface
+mac-app/Sources/Norte/
+  Core/    Core, DriftEngine, ContextEngine, Day, Phrases, Prefs, Stats, WeekHistory
+  UI/      MenuBar, Views, Panels, Dialogs, PrefsView, Theme
+  Output/  Notifier (ambient → voice → notification), Voice, VoiceBank, ContextReader, HotKey
+  App/     AppDelegate, NorteModel
+shared/voice-lines.json  lines to render as audio
+scripts/gen_voices.py    renders the audio with VoiceStudio (local)
+tests/                   node --test tests/*.test.mjs
+```
+
+To change a phrase or a threshold: edit `shared/core.json`, run `sh scripts/sync.sh` and reload both.
+
+## Build by hand
+
+```
+cd mac-app && swift run                 # run from source
+sh scripts/build_app.sh ~/Applications  # build Norte.app
+sh scripts/make_dmg.sh                  # dist/Norte-<version>.dmg to share
+```
+
+## Voices (optional)
+
+111 short lines in `shared/voice-lines.json`, in 9 kinds (drift, stuck, break, end of session, good morning, goal done, all done, suggest closing, day closed). No name and no task: the task shows on the card. The apps pick a clip at random without repeating until all have been used. Without clips, Norte uses the system voice.
+
+```
+python3 scripts/gen_voices.py --list                                 # list voices
+python3 scripts/gen_voices.py --voice Norte --kinds drift --limit 3  # try 3
+python3 scripts/gen_voices.py --voice Norte                          # render all
+sh scripts/sync.sh                                                   # copy to the extension and the app
+```
+
+Note: VoiceStudio's default engine (OmniVoice) has a **non-commercial** licence (CC BY-NC) and asks for credit to its authors. No voice clips are included in this repo.
+
+## Known limits
+
+- The app isn't signed or notarised yet (first launch: right-click → Open).
+- The extension and the Mac app keep separate plans for the day.
+- Thresholds are educated guesses, tuned on one person so far. See [Norte vs. the evidence](../docs/research/2026-12-norte-vs-evidence.md).
+- Norte handles drift well but not yet **getting back in** after an interruption. A re-entry card is the next milestone.
+
+See the [changelog](CHANGELOG.md) for what changed in each version.
