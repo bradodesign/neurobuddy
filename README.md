@@ -32,6 +32,12 @@ The day runs in three modes: **Arranque (start) → Foco (focus) → Fecho (clos
 
 Requirements: macOS 13+ for the app, Chrome for the extension. See [`norte/README.md`](norte/README.md) to install and build. The interface and voice lines are currently in European Portuguese.
 
+## Research
+
+Before building more, we asked people how they get back to a task after an interruption. In the first round (130 responses, December 2026), **80% said they first need context**: where they stopped, or what's already done.
+
+→ [Survey round 1](docs/research/2026-12-survey-round-1.md) · [Design decisions](docs/decisions/)
+
 ## How M.E.S.S.Y. shows up in Norte
 
 | Move | In Norte |
@@ -52,6 +58,14 @@ Requirements: macOS 13+ for the app, Chrome for the extension. See [`norte/READM
 ## Background
 
 NeuroBuddy started as an AI assistant built on a router with seven specialist modules (TaskBuddy, WriteBuddy, TeachBuddy, ToneBuddy, DecisionBuddy, TimeBuddy, KitchenBuddy). It has over 1,000 recurring conversations, a published Claude Skill and 5 active pilot testers. This repo is where the work moves from closed platforms into open, local tools.
+
+## Get involved
+
+- New here? → [Getting started](docs/getting-started.md)
+- Help out → [Contributing](CONTRIBUTING.md)
+- Our principles for sensitive moments and data → [Ethics](ETHICS.md)
+- Report a security or privacy issue → [Security](SECURITY.md)
+- How we treat each other → [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## License
 
