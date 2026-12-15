@@ -7,7 +7,7 @@ final class Voice {
     private let synth = AVSpeechSynthesizer()
 
     static func ptVoices() -> [AVSpeechSynthesisVoice] {
-        AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("pt") }
+        AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") }
     }
 
     func speak(_ text: String, voiceID: String?, volume: Float) {
@@ -19,7 +19,7 @@ final class Voice {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [synth = self.synth] in
             let u = AVSpeechUtterance(string: text)
             u.voice = voiceID.flatMap { AVSpeechSynthesisVoice(identifier: $0) }
-                ?? AVSpeechSynthesisVoice(language: "pt-PT")
+                ?? AVSpeechSynthesisVoice(language: "en-GB")
             u.volume = volume
             u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
             synth.speak(u)
@@ -75,7 +75,7 @@ enum AudioContext {
             mSelector: kAudioObjectPropertyName,
             mScope: kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain)
-        var name = "Saída de áudio"
+        var name = "Audio output"
         if AudioObjectGetPropertyData(d, &naddr, 0, nil, &nsize, &nameRef) == noErr, let n = nameRef?.takeRetainedValue() {
             name = n as String
         }
