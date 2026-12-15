@@ -2,6 +2,13 @@
 
 **Open, local-first cognitive accessibility tools for non-linear minds.**
 
+[![Tests](https://github.com/bradodesign/neurobuddy/actions/workflows/tests.yml/badge.svg)](https://github.com/bradodesign/neurobuddy/actions/workflows/tests.yml)
+
+> **In 5 seconds**
+> - **What:** free, open-source tools that help you get back into your work after an interruption.
+> - **For:** people with non-linear minds: ADHD, autism, dyslexia, or no label at all.
+> - **Try it:** [Norte](norte/README.md#try-it-in-2-minutes), a focus companion for Mac and Chrome. Nothing leaves your device.
+
 Most AI and productivity tools are designed for people who think in straight lines: long blocks of text, no pacing, no exit points. For people with ADHD, autism or dyslexia, that design adds load instead of removing it.
 
 NeuroBuddy is a set of tools built the other way round: designed at the edge case, usable by everyone. Everything here runs on your own machine and keeps your data with you.
@@ -70,6 +77,12 @@ NeuroBuddy began as an AI assistant for people with non-linear minds: a custom G
 - Our principles for sensitive moments and data → [Ethics](ETHICS.md)
 - Report a security or privacy issue → [Security](SECURITY.md)
 - How we treat each other → [Code of conduct](CODE_OF_CONDUCT.md)
+
+## What NeuroBuddy is not
+
+- **Not a treatment** or a diagnosis tool, and not a substitute for clinical care. No diagnosis is ever asked for: self-identification is enough.
+- **Not a productivity tracker.** It doesn't score you, rank you or report you to anyone.
+- **Not surveillance.** Window titles are read and forgotten; nothing leaves your device unless you choose to send it.
 
 ## License
 
