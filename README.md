@@ -8,6 +8,10 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 
 > Built by [Gustavo Brado](https://brado.design), a product designer and design educator who builds the tools he needs himself.
 
+![Norte onboarding: install, plan the day, focus, a gentle nudge when you drift, close the day](docs/images/norte-onboarding.gif)
+
+*Norte in 45 seconds. Interface in Portuguese for now.*
+
 ## What's in this repo
 
 | Folder | What it is | Status |
