@@ -12,7 +12,7 @@ cd mac-app
 LOG="$ROOT/mac-app/build.log"
 if ! swift build -c release >"$LOG" 2>&1; then
   grep -E "error:" "$LOG" | head -30
-  echo "A compilação falhou. Detalhes em mac-app/build.log" >&2
+  echo "The build failed. Details in mac-app/build.log" >&2
   exit 1
 fi
 BIN="$(swift build -c release --show-bin-path)"

@@ -7,10 +7,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STAGE="$(mktemp -d)/Norte"
 mkdir -p "$STAGE"
 sh "$ROOT/scripts/build_app.sh" "$STAGE" >/dev/null
-ln -s /Applications "$STAGE/Aplicações"
+ln -s /Applications "$STAGE/Applications"
 VERSION="$(python3 -c "import json;print(json.load(open('$ROOT/shared/core.json'))['version'])")"
 DMG="$ROOT/dist/Norte-$VERSION.dmg"
 mkdir -p "$ROOT/dist"
 rm -f "$DMG"
 hdiutil create -volname "Norte $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
-echo "Pronto: $DMG"
+echo "Done: $DMG"
