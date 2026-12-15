@@ -18,46 +18,46 @@ struct PrefsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
                     Eyebrow("Norte · UX Messy", color: Theme.focusText)
-                    Text("Preferências").font(Theme.display(26))
+                    Text("Settings").font(Theme.display(26))
                 }
 
-                section("Como queres que te trate?") {
-                    Field(placeholder: "ex: Gustavo", text: $draft.name)
+                section("What should I call you?") {
+                    Field(placeholder: "e.g. Sam", text: $draft.name)
                 }
 
-                section("Avisos") {
-                    Toggle("Falar comigo (voz)", isOn: $draft.voiceOn)
-                    Toggle("Só com fones (pergunta na 1.ª vez para cada dispositivo Bluetooth)", isOn: $draft.headphonesOnly)
+                section("Nudges") {
+                    Toggle("Talk to me (voice)", isOn: $draft.voiceOn)
+                    Toggle("Headphones only (asks the first time for each Bluetooth device)", isOn: $draft.headphonesOnly)
                     HStack {
                         Text("Volume").muted()
                         Slider(value: $draft.volume, in: 0.1...1)
                     }
-                    Picker("Voz do sistema (quando não há vozes gravadas)", selection: voiceBinding) {
-                        Text("Por defeito").tag("")
+                    Picker("System voice (when there are no recorded voices)", selection: voiceBinding) {
+                        Text("Default").tag("")
                         ForEach(voices, id: \.identifier) { v in Text(v.name).tag(v.identifier) }
                     }
                     HStack(spacing: 8) {
-                        Button("Testar voz") {
+                        Button("Test voice") {
                             voice.speak(Phrases.say(.stuck, name: draft.name), voiceID: draft.voiceID, volume: draft.volume)
                         }.norte(.ghost).frame(width: 120)
                         if !(draft.btHeadphones ?? [:]).isEmpty {
-                            Button("Esquecer dispositivos Bluetooth") { draft.btHeadphones = [:] }.norte(.quiet)
+                            Button("Forget Bluetooth devices") { draft.btHeadphones = [:] }.norte(.quiet)
                         }
                     }
-                    Toggle("Também mostrar notificação do sistema", isOn: $draft.banner)
+                    Toggle("Also show a system notification", isOn: $draft.banner)
                 }
 
-                section("Sensibilidade") {
+                section("Sensitivity") {
                     Picker("", selection: $draft.sensitivity) {
-                        Text("Baixa").tag(1)
-                        Text("Média").tag(2)
-                        Text("Alta").tag(3)
+                        Text("Low").tag(1)
+                        Text("Medium").tag(2)
+                        Text("High").tag(3)
                     }
                     .pickerStyle(.segmented).labelsHidden()
-                    Text("Se ignorares os avisos, o Norte espaça-os sozinho.").muted(11)
+                    Text("If you ignore nudges, Norte spaces them out by itself.").muted(11)
                 }
 
-                section("Dias de trabalho") {
+                section("Workdays") {
                     HStack(spacing: 6) {
                         ForEach(days, id: \.0) { d in
                             Button(d.1) { toggleDay(d.0) }
@@ -65,33 +65,33 @@ struct PrefsView: View {
                                 .accessibilityLabel(dayName(d.0))
                         }
                     }
-                    Text("Nos outros dias não há Arranque nem sugestões. O widget continua disponível.").muted(11)
-                    Picker("Sugerir fechar o dia a partir das", selection: closeHourBinding) {
+                    Text("On other days there's no Start and no suggestions. The widget is still available.").muted(11)
+                    Picker("Suggest closing the day from", selection: closeHourBinding) {
                         ForEach(12...22, id: \.self) { h in Text("\(h)h").tag(h) }
                     }
                 }
 
-                section("Contexto") {
-                    Toggle("Ler o título da janela da frente", isOn: readTitlesBinding)
+                section("Context") {
+                    Toggle("Read the title of the front window", isOn: readTitlesBinding)
                     HStack(spacing: 8) {
                         Circle().fill(m.titlesAllowed ? Theme.focus : Theme.brand).frame(width: 8, height: 8)
-                        Text(m.titlesAllowed ? "Permissão de Acessibilidade ativa" : "Falta a permissão de Acessibilidade").font(Theme.body(12))
+                        Text(m.titlesAllowed ? "Accessibility permission on" : "Accessibility permission missing").font(Theme.body(12))
                         Spacer()
                         if !m.titlesAllowed {
-                            Button("Abrir Definições") { ContextReader.requestTrust(); ContextReader.openAccessibilitySettings() }
+                            Button("Open Settings") { ContextReader.requestTrust(); ContextReader.openAccessibilitySettings() }
                                 .norte(.ghost).frame(width: 140)
                         }
                     }
-                    Text("O título é lido no momento e esquecido. Ao fim do dia só ficam minutos por objetivo. Depois de cada atualização do Norte, o macOS pode pedir para voltares a ligar a permissão.")
+                    Text("The title is read in the moment and forgotten. At the end of the day, only minutes per goal remain. After each Norte update, macOS may ask you to turn the permission on again.")
                         .muted(11).fixedSize(horizontal: false, vertical: true)
-                    Button("Classificar apps…") { m.reclassify(); close() }.norte(.quiet).frame(width: 160)
+                    Button("Classify apps…") { m.reclassify(); close() }.norte(.quiet).frame(width: 160)
                 }
 
                 HStack(spacing: 8) {
-                    Button { m.setPrefs(draft); close() } label: { Text("GUARDAR").tracking(1.4) }.norte(.primary)
-                    Button("Cancelar") { close() }.norte(.ghost)
+                    Button { m.setPrefs(draft); close() } label: { Text("SAVE").tracking(1.4) }.norte(.primary)
+                    Button("Cancel") { close() }.norte(.ghost)
                 }
-                Text("Norte v\(Core.shared.version) · um projeto UX Messy").font(Theme.mono(10)).foregroundColor(Theme.muted)
+                Text("Norte v\(Core.shared.version) · a UX Messy project").font(Theme.mono(10)).foregroundColor(Theme.muted)
             }
             .padding(28)
             .frame(width: 460, alignment: .leading)
@@ -120,7 +120,7 @@ struct PrefsView: View {
         draft.workdays = s.sorted()
     }
     private func dayName(_ d: Int) -> String {
-        ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][max(0, min(6, d - 1))]
+        ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][max(0, min(6, d - 1))]
     }
 
     private var voiceBinding: Binding<String> {

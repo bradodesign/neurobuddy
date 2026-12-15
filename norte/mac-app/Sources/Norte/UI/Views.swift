@@ -52,8 +52,8 @@ struct Header: View {
         HStack(spacing: 2) {
             Text(m.clockText).font(Theme.mono(11)).foregroundColor(Theme.muted)
             Spacer()
-            IconButton(symbol: "minus", label: "Minimizar") { m.collapsed = true }
-            IconButton(symbol: "xmark", label: "Esconder (volta pelo ◎ na barra de menu)") { m.visible = false }
+            IconButton(symbol: "minus", label: "Minimise") { m.collapsed = true }
+            IconButton(symbol: "xmark", label: "Hide (bring it back from ◎ in the menu bar)") { m.visible = false }
         }
     }
 }
@@ -63,22 +63,22 @@ struct Footer: View {
     var body: some View {
         HStack(spacing: 2) {
             if let p = m.plan, !p.closed {
-                Button("Fechar o dia") { m.openClose() }
+                Button("Close the day") { m.openClose() }
                     .buttonStyle(.plain).font(Theme.body(12)).foregroundColor(Theme.ink)
             } else if m.plan?.closed == true {
-                Text("Dia fechado").muted()
+                Text("Day closed").muted()
             }
             Spacer()
             if m.prefs.readTitlesValue && !m.titlesAllowed {
-                IconButton(symbol: "eye.slash", label: "O Norte não consegue ler o título das janelas. Abrir Definições → Acessibilidade") {
+                IconButton(symbol: "eye.slash", label: "Norte can't read window titles. Open Settings → Accessibility") {
                     ContextReader.openAccessibilitySettings()
                 }
             }
             IconButton(symbol: "headphones",
-                       label: m.prefs.voiceOn ? "Avisos em áudio: ligado" : "Avisos em áudio: desligado",
+                       label: m.prefs.voiceOn ? "Audio nudges: on" : "Audio nudges: off",
                        active: m.prefs.voiceOn) { m.toggleVoice() }
-            IconButton(symbol: "chart.bar", label: "A tua semana") { m.openWeek() }
-            IconButton(symbol: "gearshape", label: "Preferências") { m.openPrefs?() }
+            IconButton(symbol: "chart.bar", label: "Your week") { m.openWeek() }
+            IconButton(symbol: "gearshape", label: "Settings") { m.openPrefs?() }
         }
     }
 }
@@ -90,21 +90,21 @@ struct OnboardingName: View {
     @State private var name = ""
     var body: some View {
         Eyebrow("Norte · UX Messy", color: Theme.focusText)
-        Text("Olá. Como queres que te trate?").font(Theme.display(20)).fixedSize(horizontal: false, vertical: true)
-        Text("O Norte usa o teu nome nas frases que te diz. Tudo fica neste Mac.")
+        Text("Hi. What should I call you?").font(Theme.display(20)).fixedSize(horizontal: false, vertical: true)
+        Text("Norte uses your name in what it says to you. Everything stays on this Mac.")
             .muted().fixedSize(horizontal: false, vertical: true)
-        Field(placeholder: "ex: Gustavo", text: $name) { m.saveName(name) }
-        Button { m.saveName(name) } label: { Text("CONTINUAR").tracking(1.4) }.norte(.primary)
-        Button("Saltar") { m.saveName("") }.norte(.quiet)
+        Field(placeholder: "e.g. Sam", text: $name) { m.saveName(name) }
+        Button { m.saveName(name) } label: { Text("CONTINUE").tracking(1.4) }.norte(.primary)
+        Button("Skip") { m.saveName("") }.norte(.quiet)
     }
 }
 
 extension AppClass {
     var short: String {
         switch self {
-        case .work: return "Trabalho"
-        case .distraction: return "Distrai"
-        case .depends: return "Depende"
+        case .work: return "Work"
+        case .distraction: return "Distracts"
+        case .depends: return "Depends"
         }
     }
 }
@@ -115,9 +115,9 @@ struct OnboardingApps: View {
     @State private var classes: [String: AppClass] = [:]
 
     var body: some View {
-        Eyebrow("Classificar apps", color: Theme.focusText)
-        Text("O que é trabalho e o que distrai?").font(Theme.display(18)).fixedSize(horizontal: false, vertical: true)
-        Text("Só para apps sem título útil. Com a leitura de títulos ligada, o Norte percebe o tema sozinho; isto é só um ponto de partida.")
+        Eyebrow("Classify apps", color: Theme.focusText)
+        Text("What's work and what's a distraction?").font(Theme.display(18)).fixedSize(horizontal: false, vertical: true)
+        Text("Only for apps without a useful title. With title reading on, Norte works out the topic by itself; this is just a starting point.")
             .muted().fixedSize(horizontal: false, vertical: true)
         ScrollView {
             VStack(spacing: 6) {
@@ -135,8 +135,8 @@ struct OnboardingApps: View {
             }
         }
         .frame(height: min(300, CGFloat(max(apps.count, 1)) * 52))
-        Button { m.saveClasses(classes) } label: { Text("GUARDAR").tracking(1.4) }.norte(.primary)
-        Button("Cancelar") { m.cancelClassify() }.norte(.quiet)
+        Button { m.saveClasses(classes) } label: { Text("SAVE").tracking(1.4) }.norte(.primary)
+        Button("Cancel") { m.cancelClassify() }.norte(.quiet)
             .onAppear {
                 apps = m.runningApps()
                 classes = Dictionary(apps.map { ($0.id, m.prefs.cls(for: $0.id)) }, uniquingKeysWith: { a, _ in a })
@@ -157,10 +157,10 @@ struct MorningView: View {
 
     var body: some View {
         Header()
-        Text(m.prefs.name.isEmpty ? "Bom dia." : "Bom dia, \(m.prefs.name).").font(Theme.display(22))
+        Text(m.prefs.name.isEmpty ? "Good morning." : "Good morning, \(m.prefs.name).").font(Theme.display(22))
         if let c = m.carryText {
             VStack(alignment: .leading, spacing: 3) {
-                Eyebrow("Ontem ficou", color: Theme.focusText)
+                Eyebrow("Yesterday you left", color: Theme.focusText)
                 Text(c).font(Theme.body(13, .semibold)).fixedSize(horizontal: false, vertical: true)
             }
             .padding(10)
@@ -168,21 +168,21 @@ struct MorningView: View {
             .background(RoundedRectangle(cornerRadius: 10).fill(Theme.focusDeep))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.focus.opacity(0.35)))
         }
-        Text("O que faria de hoje um bom dia?").muted(13)
+        Text("What would make today a good day?").muted(13)
         VStack(spacing: 6) {
             ForEach(goals.indices, id: \.self) { i in
                 HStack(spacing: 8) {
                     Text(String(format: "%02d", i + 1)).font(Theme.mono(12))
                         .foregroundColor(i == 0 ? Theme.focusText : Theme.muted).frame(width: 20, alignment: .leading)
-                    Field(placeholder: i == 0 ? "Objetivo 1" : "Opcional", text: $goals[i])
+                    Field(placeholder: i == 0 ? "Goal 1" : "Optional", text: $goals[i])
                 }
             }
         }
-        Text("A ordem é a prioridade. Só três, de propósito.").muted(11)
-        Button { m.startDay(goals) } label: { Text("COMEÇAR O DIA").tracking(1.4) }.norte(.primary)
+        Text("The order is the priority. Only three, on purpose.").muted(11)
+        Button { m.startDay(goals) } label: { Text("START THE DAY").tracking(1.4) }.norte(.primary)
         HStack(spacing: 6) {
-            Button("Saltar por hoje") { m.skipDay() }.norte(.quiet)
-            Button("Agora não") { m.morningLater() }.norte(.quiet)
+            Button("Skip today") { m.skipDay() }.norte(.quiet)
+            Button("Not now") { m.morningLater() }.norte(.quiet)
                 .onAppear {
                     guard !seeded else { return }
                     for (i, s) in m.seeds.prefix(goals.count).enumerated() { goals[i] = s }
@@ -197,21 +197,21 @@ struct MorningView: View {
 struct PermissionView: View {
     @EnvironmentObject var m: NorteModel
     var body: some View {
-        Eyebrow("Último passo", color: Theme.focusText)
-        Text("Posso ler o título da janela da frente?").font(Theme.display(18)).fixedSize(horizontal: false, vertical: true)
-        Text("Assim percebo o tema e não só a app. Ex: \"NeuroBuddy Benchmarking – Claude\" no browser conta como trabalho na tarefa certa, e o YouTube não.")
+        Eyebrow("Last step", color: Theme.focusText)
+        Text("Can I read the title of the front window?").font(Theme.display(18)).fixedSize(horizontal: false, vertical: true)
+        Text("That way I understand the topic, not just the app. E.g. \"NeuroBuddy Benchmarking – Claude\" in the browser counts as work on the right task, and YouTube doesn't.")
             .muted().fixedSize(horizontal: false, vertical: true)
         VStack(alignment: .leading, spacing: 6) {
-            Label("O título é lido no momento e esquecido", systemImage: "checkmark")
-            Label("Ao fim do dia só ficam minutos por objetivo", systemImage: "checkmark")
-            Label("Nada sai deste Mac", systemImage: "checkmark")
+            Label("The title is read in the moment and forgotten", systemImage: "checkmark")
+            Label("At the end of the day, only minutes per goal remain", systemImage: "checkmark")
+            Label("Nothing leaves this Mac", systemImage: "checkmark")
         }
         .font(Theme.body(12))
         .foregroundColor(Theme.soft)
-        Text("O macOS vai abrir Definições → Privacidade → Acessibilidade. Liga o Norte na lista.")
+        Text("macOS will open Settings → Privacy → Accessibility. Turn Norte on in the list.")
             .muted(11).fixedSize(horizontal: false, vertical: true)
-        Button { m.allowTitles() } label: { Text("PERMITIR").tracking(1.4) }.norte(.primary)
-        Button("Agora não (só vejo a app)") { m.skipTitles() }.norte(.quiet)
+        Button { m.allowTitles() } label: { Text("ALLOW").tracking(1.4) }.norte(.primary)
+        Button("Not now (I'll only see the app)") { m.skipTitles() }.norte(.quiet)
     }
 }
 
@@ -229,7 +229,7 @@ struct GoalRow: View {
                     .foregroundColor(goal.done ? Theme.focus : Theme.muted)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(goal.done ? "Marcar \(goal.text) por fazer" : "Marcar \(goal.text) feito")
+            .accessibilityLabel(goal.done ? "Mark \(goal.text) as not done" : "Marcar \(goal.text) feito")
             Text(goal.text)
                 .font(Theme.body(13))
                 .strikethrough(goal.done)
@@ -250,9 +250,9 @@ struct GoalEditRow: View {
     @State private var text = ""
     var body: some View {
         HStack(spacing: 6) {
-            Field(placeholder: "Objetivo", text: $text) { m.renameGoal(index, text) }
+            Field(placeholder: "Goal", text: $text) { m.renameGoal(index, text) }
                 .onAppear { if m.goals.indices.contains(index) { text = m.goals[index].text } }
-            IconButton(symbol: "trash", label: "Apagar objetivo") { m.deleteGoal(index) }
+            IconButton(symbol: "trash", label: "Delete goal") { m.deleteGoal(index) }
         }
     }
 }
@@ -266,12 +266,12 @@ struct GoalsList: View {
         if !m.goals.isEmpty || (m.editingGoals && m.canAddGoal) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Eyebrow(m.allDone ? "Hoje · \(m.doneCount) de \(m.goals.count)" : "Hoje",
+                    Eyebrow(m.allDone ? "Today · \(m.doneCount) of \(m.goals.count)" : "Today",
                             color: m.allDone ? Theme.focusText : Theme.muted)
                     Spacer()
                     if !m.editingGoals { Segments(total: m.goals.count, done: m.doneCount) }
                     IconButton(symbol: m.editingGoals ? "checkmark" : "pencil",
-                               label: m.editingGoals ? "Terminar edição" : "Editar objetivos",
+                               label: m.editingGoals ? "Done editing" : "Edit goals",
                                active: m.editingGoals) {
                         if m.editingGoals { m.editingGoals = false } else { m.editingGoals = true }
                     }
@@ -281,10 +281,10 @@ struct GoalsList: View {
                     VStack(spacing: 6) {
                         ForEach(m.goals.indices, id: \.self) { i in GoalEditRow(index: i).id("\(i)-\(m.goals[i].text)") }
                         if m.canAddGoal {
-                            Field(placeholder: "Juntar objetivo", text: $newGoal) { m.addGoal(newGoal); newGoal = "" }
+                            Field(placeholder: "Add goal", text: $newGoal) { m.addGoal(newGoal); newGoal = "" }
                         }
                     }
-                    Text("Enter guarda cada linha.").muted(11).padding(.top, 2)
+                    Text("Enter saves each line.").muted(11).padding(.top, 2)
                 } else {
                     ForEach(m.goals.indices, id: \.self) { i in
                         let g = m.goals[i]
@@ -294,7 +294,7 @@ struct GoalsList: View {
                     if m.goals.count >= Core.shared.day.maxGoals && !m.allDone {
                         HStack(spacing: 6) {
                             Image(systemName: "lock").font(.system(size: 10))
-                            Text("A 4.ª abre depois destas três").font(Theme.body(11))
+                            Text("A 4th opens after these three").font(Theme.body(11))
                         }
                         .foregroundColor(Theme.muted)
                         .padding(.top, 2)
@@ -309,10 +309,10 @@ struct DoneCard: View {
     @EnvironmentObject var m: NorteModel
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Fizeste o que disseste que ias fazer.").font(Theme.display(16)).fixedSize(horizontal: false, vertical: true)
-            Text("Os três estão feitos. Mais uma, ou fechamos aqui?").font(Theme.body(12)).foregroundColor(Theme.soft)
-            Button { m.openClose() } label: { Text("FECHAR O DIA").font(Theme.mono(11, .bold)).tracking(1.4) }.norte(.solid)
-            Button("Só mais uma (abre a 4.ª)") { m.extraGoalOpen = true }.norte(.ghost)
+            Text("You did what you said you'd do.").font(Theme.display(16)).fixedSize(horizontal: false, vertical: true)
+            Text("All three are done. One more, or close here?").font(Theme.body(12)).foregroundColor(Theme.soft)
+            Button { m.openClose() } label: { Text("CLOSE THE DAY").font(Theme.mono(11, .bold)).tracking(1.4) }.norte(.solid)
+            Button("One more (opens a 4th)") { m.extraGoalOpen = true }.norte(.ghost)
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.focusDeep))
@@ -332,9 +332,9 @@ struct IdleView: View {
         Header()
         if m.needsPlan && !m.editingGoals {
             HStack(spacing: 8) {
-                Text(m.prefs.isWorkday(m.now) ? "Ainda sem objetivos para hoje." : "Dia de folga. Sem objetivos.")
+                Text(m.prefs.isWorkday(m.now) ? "No goals for today yet." : "Day off. No goals.")
                     .muted().frame(maxWidth: .infinity, alignment: .leading)
-                Button("Planear") { m.planNow() }.buttonStyle(ChipStyle(selected: false)).frame(width: 80)
+                Button("Plan") { m.planNow() }.buttonStyle(ChipStyle(selected: false)).frame(width: 80)
             }
         }
         if m.allDone && !m.extraGoalOpen && m.plan?.closed != true && m.goals.count == Core.shared.day.maxGoals {
@@ -342,16 +342,16 @@ struct IdleView: View {
         }
         GoalsList { task = $0 }
         if m.extraGoalOpen {
-            Field(placeholder: "A 4.ª (e última) de hoje", text: $extra) { m.addGoal(extra); extra = "" }
+            Field(placeholder: "Today's 4th (and last)", text: $extra) { m.addGoal(extra); extra = "" }
         }
-        Eyebrow("Vais fazer o quê?")
-        Field(placeholder: m.goals.isEmpty ? "ex: rever o ecrã 3" : "Escolhe um objetivo acima ou escreve", text: $task) { start() }
+        Eyebrow("What are you going to do?")
+        Field(placeholder: m.goals.isEmpty ? "e.g. review screen 3" : "Pick a goal above or type one", text: $task) { start() }
         HStack(spacing: 6) {
             ForEach(Core.shared.session.minutes, id: \.self) { mm in
                 Button("\(mm)m") { minutes = mm }.buttonStyle(ChipStyle(selected: minutes == mm))
             }
         }
-        Button("Começar") { start() }.norte(.solid)
+        Button("Start") { start() }.norte(.solid)
             .disabled(task.trimmingCharacters(in: .whitespaces).isEmpty)
         Footer()
     }
@@ -377,15 +377,15 @@ struct FocusView: View {
                     Text("\(m.minutesLeft)").font(Theme.display(24))
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Faltam \(m.minutesLeft) de \(s.minutes) minutos")
+                .accessibilityLabel("\(m.minutesLeft) of \(s.minutes) minutes left")
                 VStack(alignment: .leading, spacing: 4) {
-                    Eyebrow("Agora · min de \(s.minutes)")
+                    Eyebrow("Now · min of \(s.minutes)")
                     Text(s.task).font(Theme.display(16)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 }
             }
             HStack(spacing: 6) {
-                Button(m.snoozed ? "Silenciado" : "Silenciar") { m.toggleSnooze() }.norte(.ghost)
-                Button("Terminar") { m.stop() }.norte(.ghost)
+                Button(m.snoozed ? "Snoozed" : "Snooze") { m.toggleSnooze() }.norte(.ghost)
+                Button("End") { m.stop() }.norte(.ghost)
             }
         }
         Rectangle().fill(Theme.line).frame(height: 1)
@@ -404,9 +404,9 @@ struct TimeSummary: View {
         if !L.goals.isEmpty || !others.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Eyebrow("Para onde foi o tempo")
+                    Eyebrow("Where the time went")
                     Spacer()
-                    Text("\(L.onGoalsPct)% nos objetivos").font(Theme.mono(10)).foregroundColor(Theme.focusText)
+                    Text("\(L.onGoalsPct)% on goals").font(Theme.mono(10)).foregroundColor(Theme.focusText)
                 }
                 ForEach(m.goals.indices, id: \.self) { i in
                     TimeBar(label: m.goals[i].text, minutes: L.minutes(goal: i), color: Theme.focus, max: maxMinutes)
@@ -459,12 +459,12 @@ struct CloseView: View {
 
     var body: some View {
         Header()
-        Text("Fechar o dia").font(Theme.display(20))
-        Text("Deixa o contexto pronto para amanhã.").muted()
+        Text("Close the day").font(Theme.display(20))
+        Text("Leave the context ready for tomorrow.").muted()
         TimeSummary()
-        Eyebrow("O que ficou feito?")
+        Eyebrow("What got done?")
         if m.goals.isEmpty {
-            Text("Sem objetivos hoje.").muted(13)
+            Text("No goals today.").muted(13)
         } else {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(m.goals.indices, id: \.self) { i in
@@ -477,13 +477,13 @@ struct CloseView: View {
         }
         // Group: o ViewBuilder só aceita 10 vistas seguidas antes do macOS 14.
         Group {
-            Eyebrow("O que fica em aberto?")
-            Field(placeholder: "opcional", text: $open)
-            Eyebrow("Primeiro passo de amanhã", color: Theme.focusText)
-            Field(placeholder: "ex: abrir o ficheiro X e rever o ecrã 3", text: $next) { submit() }
+            Eyebrow("What's still open?")
+            Field(placeholder: "optional", text: $open)
+            Eyebrow("Tomorrow's first step", color: Theme.focusText)
+            Field(placeholder: "e.g. open file X and review screen 3", text: $next) { submit() }
         }
-        Button { submit() } label: { Text("FECHAR O DIA").tracking(1.4) }.norte(.primary)
-        Button("Agora não") { m.showClose = false }.norte(.quiet)
+        Button { submit() } label: { Text("CLOSE THE DAY").tracking(1.4) }.norte(.primary)
+        Button("Not now") { m.showClose = false }.norte(.quiet)
     }
 
     private func submit() { m.closeDay(done: done, open: open, next: next) }
@@ -501,7 +501,7 @@ struct PillView: View {
                 } else {
                     Image(systemName: "circle.circle").font(.system(size: 20)).foregroundColor(Theme.focusText)
                 }
-                Text(m.session?.task ?? (m.goals.isEmpty ? "Norte" : "\(m.doneCount) de \(m.goals.count) feitos"))
+                Text(m.session?.task ?? (m.goals.isEmpty ? "Norte" : "\(m.doneCount) of \(m.goals.count) done"))
                     .font(Theme.body(13, .semibold)).lineLimit(1)
                     .frame(maxWidth: 170, alignment: .leading)
                 if m.session != nil {
@@ -524,7 +524,7 @@ struct PillView: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Abrir o Norte")
+        .accessibilityLabel("Open Norte")
     }
 }
 
@@ -552,9 +552,9 @@ struct ToastView: View {
                 Text(n.text).font(Theme.body(14)).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
-                           label: m.prefs.voiceOn ? "Avisos em áudio (ligado). Mudar para só escrito" : "Avisos só escritos. Mudar para áudio",
+                           label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
                            active: m.prefs.voiceOn) { m.toggleVoice() }
-                IconButton(symbol: "xmark", label: "Fechar aviso") { m.nudge = nil }
+                IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
             }
             actions
         }
@@ -570,36 +570,36 @@ struct ToastView: View {
         switch n.kind {
         case .drift:
             HStack(spacing: 6) {
-                Button("Volto já") { m.nudgeBack() }.norte(.solid)
-                Button("Faz parte") { m.nudgeBelongs() }.norte(.ghost)
-                    .help("Isto faz parte da tarefa: o Norte aprende e não volta a avisar por isto")
-                Button("Mudei") { m.nudgeSwitched() }.norte(.ghost)
-                    .help("Mudei de tarefa: termina a sessão")
+                Button("Going back") { m.nudgeBack() }.norte(.solid)
+                Button("It's part of it") { m.nudgeBelongs() }.norte(.ghost)
+                    .help("This is part of the task: Norte learns and won't nudge you for this again")
+                Button("Switched") { m.nudgeSwitched() }.norte(.ghost)
+                    .help("I switched tasks: ends the session")
             }
         case .otherGoal(let g):
             HStack(spacing: 6) {
-                Button("Mudar para aí") { m.switchSession(toGoal: g) }.norte(.solid)
-                Button("Continuo") { m.nudge = nil }.norte(.ghost)
+                Button("Switch there") { m.switchSession(toGoal: g) }.norte(.solid)
+                Button("I'll continue") { m.nudge = nil }.norte(.ghost)
             }
         case .forgotSession(let g):
             HStack(spacing: 6) {
-                Button("Começar \(Core.shared.session.defaultMinutes)m") { m.startForgotten(goal: g) }.norte(.solid)
-                Button("Agora não") { m.nudge = nil }.norte(.ghost)
+                Button("Start \(Core.shared.session.defaultMinutes)m") { m.startForgotten(goal: g) }.norte(.solid)
+                Button("Not now") { m.nudge = nil }.norte(.ghost)
             }
         case .askHeadphones(let device):
             HStack(spacing: 6) {
-                Button("São fones") { m.answerHeadphones(device, true) }.norte(.solid)
-                Button("É coluna") { m.answerHeadphones(device, false) }.norte(.ghost)
+                Button("Headphones") { m.answerHeadphones(device, true) }.norte(.solid)
+                Button("Speaker") { m.answerHeadphones(device, false) }.norte(.ghost)
             }
         case .closePrompt:
             HStack(spacing: 6) {
-                Button("Fechar o dia") { m.openClose() }.norte(.solid)
-                Button("Agora não") { m.nudge = nil }.norte(.ghost)
+                Button("Close the day") { m.openClose() }.norte(.solid)
+                Button("Not now") { m.nudge = nil }.norte(.ghost)
             }
         case .reportReady:
             HStack(spacing: 6) {
-                Button("Exportar relatório") { m.exportReport() }.norte(.solid)
-                Button("Depois") { m.nudge = nil }.norte(.ghost)
+                Button("Export report") { m.exportReport() }.norte(.solid)
+                Button("Later") { m.nudge = nil }.norte(.ghost)
             }
         default:
             EmptyView()
@@ -616,25 +616,25 @@ struct WeekView: View {
     var body: some View {
         let r = m.weekReport
         HStack {
-            Eyebrow("Últimos 7 dias", color: Theme.focusText)
+            Eyebrow("Last 7 days", color: Theme.focusText)
             Spacer()
-            IconButton(symbol: "xmark", label: "Fechar a semana") { m.showWeek = false }
+            IconButton(symbol: "xmark", label: "Close the week") { m.showWeek = false }
         }
-        Text("A tua semana").font(Theme.display(20))
+        Text("Your week").font(Theme.display(20))
         if r.isEmpty {
-            Text("Ainda não há dados. O Norte começa a contar quando planeias o dia ou abres uma sessão.")
+            Text("No data yet. Norte starts counting when you plan the day or start a session.")
                 .muted().fixedSize(horizontal: false, vertical: true)
         } else {
             HStack(spacing: 6) {
-                WeekStat(value: hm(r.goalMinutes), label: "nos objetivos")
-                WeekStat(value: "\(r.goalsDone)/\(r.goalsTotal)", label: "objetivos")
-                WeekStat(value: "\(r.nudges)", label: "avisos")
+                WeekStat(value: hm(r.goalMinutes), label: "on goals")
+                WeekStat(value: "\(r.goalsDone)/\(r.goalsTotal)", label: "goals")
+                WeekStat(value: "\(r.nudges)", label: "nudges")
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Eyebrow("Por dia")
+                    Eyebrow("Per day")
                     Spacer()
-                    Text("\(r.onGoalsPct)% nos objetivos").font(Theme.mono(10)).foregroundColor(Theme.focusText)
+                    Text("\(r.onGoalsPct)% on goals").font(Theme.mono(10)).foregroundColor(Theme.focusText)
                 }
                 HStack(alignment: .bottom, spacing: 6) {
                     ForEach(r.days.indices, id: \.self) { i in
@@ -643,8 +643,8 @@ struct WeekView: View {
                 }
                 .frame(height: 92)
                 HStack(spacing: 12) {
-                    Legend(color: Theme.focus, text: "objetivos")
-                    Legend(color: Color(hex: 0x7A7570), text: "fora")
+                    Legend(color: Theme.focus, text: "goals")
+                    Legend(color: Color(hex: 0x7A7570), text: "off goals")
                 }
             }
             .padding(10)
@@ -652,7 +652,7 @@ struct WeekView: View {
 
             if !r.topApps.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow("Fora dos objetivos")
+                    Eyebrow("Off goals")
                     let top = r.topApps
                     ForEach(top.indices, id: \.self) { i in
                         TimeBar(label: top[i].app, minutes: top[i].minutes, color: Color(hex: 0x7A7570), max: top.first?.minutes ?? 1)
@@ -660,11 +660,11 @@ struct WeekView: View {
                 }
             }
             if let h = r.peakHour {
-                Text("O teu pico de dispersão é por volta das \(h)h. Experimenta pôr aí uma tarefa curta.")
+                Text("You drift most around \(h):00. Try putting a short task there.")
                     .font(Theme.body(12)).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }
         }
-        Text("Só minutos por app e por objetivo, neste Mac. Nunca títulos. Guarda 14 dias.")
+        Text("Only minutes per app and per goal, on this Mac. Never titles. Kept for 14 days.")
             .muted(10).fixedSize(horizontal: false, vertical: true)
     }
 
@@ -709,7 +709,7 @@ struct DayColumn: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(day.date): \(day.goalMinutes) minutos nos objetivos, \(day.otherMinutes) fora")
+        .accessibilityLabel("\(day.date): \(day.goalMinutes) minutes on goals, \(day.otherMinutes) off")
     }
 
     private var letter: String {

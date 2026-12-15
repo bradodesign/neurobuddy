@@ -23,13 +23,13 @@ final class PrefsUI: NSObject {
 
     func askName() -> String? {
         let a = NSAlert()
-        a.messageText = "Como queres que te trate?"
-        a.informativeText = "O Norte usa isto nas frases que te diz. Podes mudar depois."
+        a.messageText = "What should I call you?"
+        a.informativeText = "Norte uses this in what it says to you. You can change it later."
         let f = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
-        f.placeholderString = "ex: Gustavo"
+        f.placeholderString = "e.g. Sam"
         a.accessoryView = f
-        a.addButton(withTitle: "Continuar")
-        a.addButton(withTitle: "Saltar")
+        a.addButton(withTitle: "Continue")
+        a.addButton(withTitle: "Skip")
         a.window.initialFirstResponder = f
         NSApp.activate(ignoringOtherApps: true)
         guard a.runModal() == .alertFirstButtonReturn else { return nil }
@@ -69,11 +69,11 @@ final class PrefsUI: NSObject {
         stack.scroll(NSPoint(x: 0, y: stack.frame.height))
 
         let alert = NSAlert()
-        alert.messageText = "O que é trabalho e o que distrai?"
-        alert.informativeText = "Marca as apps abertas agora. \"Depende\" conta trocas mas não conta como distração."
+        alert.messageText = "What's work and what's a distraction?"
+        alert.informativeText = "Mark the apps open right now. \"Depends\" counts switches but not as a distraction."
         alert.accessoryView = scroll
-        alert.addButton(withTitle: "Guardar")
-        alert.addButton(withTitle: "Saltar")
+        alert.addButton(withTitle: "Save")
+        alert.addButton(withTitle: "Skip")
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return p.classes }
 
@@ -89,15 +89,15 @@ final class PrefsUI: NSObject {
         self.onSave = onSave
 
         nameField = NSTextField(string: p.name)
-        nameField.placeholderString = "Como queres que te trate?"
+        nameField.placeholderString = "What should I call you?"
         nameField.widthAnchor.constraint(equalToConstant: 260).isActive = true
 
-        voiceCheck = NSButton(checkboxWithTitle: "Falar nos auscultadores", target: nil, action: nil)
+        voiceCheck = NSButton(checkboxWithTitle: "Speak in my headphones", target: nil, action: nil)
         voiceCheck.state = p.voiceOn ? .on : .off
 
         voiceList = Voice.ptVoices()
         voicePopup = NSPopUpButton(frame: .zero, pullsDown: false)
-        voicePopup.addItem(withTitle: "Voz por defeito")
+        voicePopup.addItem(withTitle: "Default voice")
         voicePopup.addItems(withTitles: voiceList.map { $0.name })
         if let id = p.voiceID, let i = voiceList.firstIndex(where: { $0.identifier == id }) {
             voicePopup.selectItem(at: i + 1)
@@ -106,31 +106,31 @@ final class PrefsUI: NSObject {
         volume = NSSlider(value: Double(p.volume), minValue: 0.1, maxValue: 1.0, target: nil, action: nil)
         volume.widthAnchor.constraint(equalToConstant: 200).isActive = true
 
-        phones = NSButton(checkboxWithTitle: "Só falar se houver auscultadores ligados", target: nil, action: nil)
+        phones = NSButton(checkboxWithTitle: "Only speak when headphones are connected", target: nil, action: nil)
         phones.state = p.headphonesOnly ? .on : .off
 
-        banner = NSButton(checkboxWithTitle: "Também mostrar notificação no canto", target: nil, action: nil)
+        banner = NSButton(checkboxWithTitle: "Also show a notification in the corner", target: nil, action: nil)
         banner.state = p.banner ? .on : .off
 
-        sens = NSSegmentedControl(labels: ["Baixa", "Média", "Alta"], trackingMode: .selectOne, target: nil, action: nil)
+        sens = NSSegmentedControl(labels: ["Low", "Medium", "High"], trackingMode: .selectOne, target: nil, action: nil)
         sens.selectedSegment = max(0, min(2, p.sensitivity - 1))
 
         closeHour = NSPopUpButton(frame: .zero, pullsDown: false)
         closeHour.addItems(withTitles: hours.map { "\($0)h" })
         closeHour.selectItem(at: hours.firstIndex(of: p.closeHourValue) ?? 5)
 
-        let test = NSButton(title: "Testar voz", target: self, action: #selector(testVoice))
-        let apps = NSButton(title: "Classificar apps…", target: self, action: #selector(reclassify))
-        let save = NSButton(title: "Guardar", target: self, action: #selector(saveAndClose))
+        let test = NSButton(title: "Test voice", target: self, action: #selector(testVoice))
+        let apps = NSButton(title: "Classify apps…", target: self, action: #selector(reclassify))
+        let save = NSButton(title: "Save", target: self, action: #selector(saveAndClose))
         save.keyEquivalent = "\r"
 
         let stack = NSStackView(views: [
-            NSTextField(labelWithString: "Nome"), nameField,
+            NSTextField(labelWithString: "Name"), nameField,
             voiceCheck, voicePopup,
             NSTextField(labelWithString: "Volume"), volume,
             phones, banner,
-            NSTextField(labelWithString: "Sensibilidade dos avisos"), sens,
-            NSTextField(labelWithString: "Sugerir fechar o dia a partir das"), closeHour,
+            NSTextField(labelWithString: "Nudge sensitivity"), sens,
+            NSTextField(labelWithString: "Suggest closing the day from"), closeHour,
             NSStackView(views: [test, apps, save])
         ])
         stack.orientation = .vertical
@@ -140,7 +140,7 @@ final class PrefsUI: NSObject {
 
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 200),
                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        w.title = "Preferências do Norte"
+        w.title = "Norte Settings"
         w.isReleasedWhenClosed = false
         w.contentView = stack
         w.setContentSize(stack.fittingSize)
