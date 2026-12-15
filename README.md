@@ -13,7 +13,7 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 | Folder | What it is | Status |
 | --- | --- | --- |
 | [`framework/`](framework/MESSY.md) | The **M.E.S.S.Y. workframe** (Map, Externalize, Simplify, Sync, Yield), the design principles behind every tool here | Stable |
-| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app) and Chrome. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.3.4) |
+| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app) and Chrome. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.5.1) · [changelog](norte/CHANGELOG.md) |
 
 ## Norte in one minute
 
@@ -36,7 +36,7 @@ Requirements: macOS 13+ for the app, Chrome for the extension. See [`norte/READM
 
 Before building more, we asked people how they get back to a task after an interruption. In the first round (130 responses, December 2026), **80% said they first need context**: where they stopped, or what's already done.
 
-→ [Survey round 1](docs/research/2026-12-survey-round-1.md) · [Design decisions](docs/decisions/)
+→ [Survey round 1](docs/research/2026-12-survey-round-1.md) · [Norte vs. the evidence](docs/research/2026-12-norte-vs-evidence.md) · [Design decisions](docs/decisions/)
 
 ## How M.E.S.S.Y. shows up in Norte
 
@@ -51,7 +51,7 @@ Before building more, we asked people how they get back to a task after an inter
 ## Roadmap
 
 - **Grounding loop:** a check-in that hands control back to the person instead of deciding for them (the Yield principle).
-- **Local models:** run the NeuroBuddy assistant modules on local LLMs, so cognitive accessibility doesn't depend on renting a cloud platform.
+- **Local models:** an optional, on-device AI layer for the re-entry card, so cognitive accessibility doesn't depend on renting a cloud platform.
 - **English localisation** of Norte's interface and voice lines.
 - **Co-design** of the roadmap with a panel of neurodivergent users.
 
