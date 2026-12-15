@@ -57,7 +57,7 @@ Before building more, we asked people how they get back to a task after an inter
 
 ## Background
 
-NeuroBuddy began as an AI assistant for people with non-linear minds, available as a custom GPT, a Gemini Gem and a Claude Skill. Across more than 1,000 conversations on the GPT alone, one pattern kept coming up: people lose context when they're interrupted, and getting back in costs more than the task itself. This repo is where that work moves from closed AI platforms to open, local tools, starting with [Norte](norte/).
+NeuroBuddy began as an AI assistant for people with non-linear minds: a custom GPT (more than 1,000 conversations), a Gemini Gem and a Claude Skill. Two things became clear. People lose context when they're interrupted, and getting back in costs more than the task itself. And an assistant you have to remember to open gets forgotten, often by exactly the people it's meant for. Help has to live inside the system, where the work happens. This repo is where that work moves from closed AI platforms to open, local tools, starting with [Norte](norte/).
 
 ## Get involved
 
