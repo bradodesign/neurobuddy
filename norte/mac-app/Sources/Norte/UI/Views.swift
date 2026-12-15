@@ -310,7 +310,7 @@ struct DoneCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Fizeste o que disseste que ias fazer.").font(Theme.display(16)).fixedSize(horizontal: false, vertical: true)
-            Text("O dia já está ganho. Mais uma, ou fechamos aqui?").font(Theme.body(12)).foregroundColor(Theme.soft)
+            Text("Os três estão feitos. Mais uma, ou fechamos aqui?").font(Theme.body(12)).foregroundColor(Theme.soft)
             Button { m.openClose() } label: { Text("FECHAR O DIA").font(Theme.mono(11, .bold)).tracking(1.4) }.norte(.solid)
             Button("Só mais uma (abre a 4.ª)") { m.extraGoalOpen = true }.norte(.ghost)
         }
