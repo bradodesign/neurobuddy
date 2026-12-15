@@ -1,0 +1,48 @@
+#!/bin/bash
+# Compila a app e monta Norte.app (com ícone). Uso: sh scripts/build_app.sh [pasta-destino]
+# Precisa das ferramentas de linha de comandos da Apple (xcode-select --install).
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:-$ROOT/dist}"
+mkdir -p "$OUT"
+cd "$ROOT"
+sh scripts/sync.sh >/dev/null
+
+cd mac-app
+LOG="$ROOT/mac-app/build.log"
+if ! swift build -c release >"$LOG" 2>&1; then
+  grep -E "error:" "$LOG" | head -30
+  echo "A compilação falhou. Detalhes em mac-app/build.log" >&2
+  exit 1
+fi
+BIN="$(swift build -c release --show-bin-path)"
+
+APP="$OUT/Norte.app"
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN/Norte" "$APP/Contents/MacOS/Norte"
+# O Swift procura os recursos (frases, vozes, ícones) ao lado do .app e em Contents/Resources.
+cp -R "$BIN/Norte_Norte.bundle" "$APP/"
+cp -R "$BIN/Norte_Norte.bundle" "$APP/Contents/Resources/"
+cp "$ROOT/mac-app/Packaging/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+
+VERSION="$(python3 -c "import json;print(json.load(open('$ROOT/shared/core.json'))['version'])" 2>/dev/null || echo 0.5.0)"
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Norte</string>
+  <key>CFBundleDisplayName</key><string>Norte</string>
+  <key>CFBundleIdentifier</key><string>com.uxmessy.norte</string>
+  <key>CFBundleExecutable</key><string>Norte</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHumanReadableCopyright</key><string>Norte · um projeto UX Messy</string>
+</dict></plist>
+PLIST
+touch "$APP"   # o Finder atualiza o ícone
+echo "$APP"
