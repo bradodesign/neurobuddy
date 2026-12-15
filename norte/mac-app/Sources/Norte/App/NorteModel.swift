@@ -127,7 +127,7 @@ final class NorteModel: ObservableObject {
 
     var clockText: String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_PT")
+        f.locale = Locale(identifier: "en_GB")
         f.dateFormat = "HH:mm · EEE d"
         return f.string(from: now)
     }
@@ -223,7 +223,7 @@ final class NorteModel: ObservableObject {
         if p.goals[i].done {
             let all = p.goals.count >= Core.shared.day.maxGoals && p.goals.allSatisfy(\.done)
             let text = Phrases.say(all ? .allDone : .goalDone, name: prefs.name)
-            notifier?.deliver(text, short: all ? "Dia ganho" : "Feito", prefs: prefs, voice: all ? "allDone" : "goalDone")
+            notifier?.deliver(text, short: all ? "All done" : "Done", prefs: prefs, voice: all ? "allDone" : "goalDone")
         }
         changed()
     }
@@ -337,7 +337,7 @@ final class NorteModel: ObservableObject {
         let text = carry.nextStep.isEmpty
             ? Phrases.say(.closedEmpty, name: prefs.name)
             : Phrases.say(.closed, name: prefs.name, task: carry.nextStep)
-        notifier?.deliver(text, short: "Dia fechado", prefs: prefs, voice: "closed")
+        notifier?.deliver(text, short: "Day closed", prefs: prefs, voice: "closed")
     }
 
     // MARK: avisos (cartão)
@@ -393,7 +393,7 @@ final class NorteModel: ObservableObject {
         guard !askedDevices.contains(device) else { return }
         askedDevices.insert(device)
         DispatchQueue.main.async {
-            self.nudge = Nudge(kind: .askHeadphones(device), text: "\(device): são fones? Só falo contigo se só tu ouvires.")
+            self.nudge = Nudge(kind: .askHeadphones(device), text: "\(device): headphones? I only speak if only you can hear.")
         }
     }
 
@@ -411,7 +411,7 @@ final class NorteModel: ObservableObject {
         let settings = ["sensibilidade": String(prefs.sensitivity), "voz": prefs.voiceOn ? "on" : "off",
                         "fechoAs": String(prefs.closeHourValue), "titulos": prefs.readTitlesValue && titlesAllowed ? "on" : "off"]
         if stats.export(month: month, settings: settings) == nil {
-            nudge = Nudge(kind: .info, text: "Não consegui guardar o relatório.")
+            nudge = Nudge(kind: .info, text: "Couldn't save the report.")
         }
     }
 
@@ -451,11 +451,11 @@ final class NorteModel: ObservableObject {
 
         if session != nil {
             if let g = otherGoalWatcher.watch(moment, now: t, after: Core.shared.context.otherGoalAfter), nudge == nil, goals.indices.contains(g) {
-                show(.otherGoal(g), "Parece que estás em \"\(goals[g].text)\". Mudamos a sessão para aí?", short: "Outro objetivo?", voice: nil)
+                show(.otherGoal(g), "Looks like you're on \"\(goals[g].text)\". Switch the session there?", short: "Another goal?", voice: nil)
             }
         } else if prefs.isWorkday(t), plan?.closed != true {
             if let g = forgotWatcher.watch(moment, now: t, after: Core.shared.context.forgotSessionAfter), nudge == nil, goals.indices.contains(g) {
-                show(.forgotSession(g), "Estás a trabalhar em \"\(goals[g].text)\". Começamos a contar?", short: "Começar sessão?", voice: nil)
+                show(.forgotSession(g), "You're working on \"\(goals[g].text)\". Start counting?", short: "Start a session?", voice: nil)
             }
         }
     }
@@ -493,7 +493,7 @@ final class NorteModel: ObservableObject {
         if now >= s.endsAt {
             stats.record(.sessionEnd)
             endSession()
-            show(.info, Phrases.say(.end, name: prefs.name, task: s.task), short: "Sessão terminada", voice: "end")
+            show(.info, Phrases.say(.end, name: prefs.name, task: s.task), short: "Session over", voice: "end")
             visible = true
             return
         }
@@ -511,7 +511,7 @@ final class NorteModel: ObservableObject {
             let text = next.isEmpty
                 ? Phrases.say(.morning, name: prefs.name)
                 : Phrases.say(.morningCarry, name: prefs.name, task: next)
-            notifier?.deliver(text, short: "Bom dia ☀", prefs: prefs, voice: "morning")
+            notifier?.deliver(text, short: "Good morning ☀", prefs: prefs, voice: "morning")
             stats.record(.promptMorning)
             morningLaterDay = nil
             visible = true
@@ -520,13 +520,13 @@ final class NorteModel: ObservableObject {
                   DayLogic.shouldPromptClose(day.plan, now: now, closeHour: prefs.closeHourValue) {
             shownClose = today
             stats.record(.promptClose)
-            show(.closePrompt, Phrases.say(.closePrompt, name: prefs.name), short: "Fechar o dia?", voice: "closePrompt")
+            show(.closePrompt, Phrases.say(.closePrompt, name: prefs.name), short: "Close the day?", voice: "closePrompt")
         } else if session == nil, nudge == nil {
             let prev = StatsStore.previousMonthKey(now)
             if stats.months[prev] != nil, reportPrompted != prev {
                 reportPrompted = prev
                 UserDefaults.standard.set(prev, forKey: "norte.reportPrompted")
-                nudge = Nudge(kind: .reportReady, text: "O relatório do mês está pronto. Só números, fica neste Mac até o exportares.")
+                nudge = Nudge(kind: .reportReady, text: "The monthly report is ready. Numbers only; it stays on this Mac until you export it.")
             }
         }
     }
@@ -537,14 +537,14 @@ final class NorteModel: ObservableObject {
         case .switches, .distraction:
             stats.record(.nudge("drift"))
             week.nudge()
-            show(.drift, Phrases.say(.drift, name: n, task: s.task), short: "Voltas a \(s.task)?", voice: "drift")
+            show(.drift, Phrases.say(.drift, name: n, task: s.task), short: "Back to \(s.task)?", voice: "drift")
         case .stuck:
             stats.record(.nudge("stuck"))
-            show(.stuck, Phrases.say(.stuck, name: n), short: "Aqui contigo", voice: "stuck")
+            show(.stuck, Phrases.say(.stuck, name: n), short: "Here with you", voice: "stuck")
         case .pause:
             stats.record(.nudge("pause"))
             let mins = max(Int(Core.shared.timing.breakAfter / 60), engine.activeMinutes)
-            show(.pause, Phrases.say(.pause, name: n, minutes: mins), short: "Pausa?", voice: "pause")
+            show(.pause, Phrases.say(.pause, name: n, minutes: mins), short: "Break?", voice: "pause")
         }
     }
 

@@ -77,16 +77,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             i.keyEquivalentModifierMask = mods
             i.target = self
         }
-        add(model.visible ? "Esconder o Norte" : "Mostrar o Norte", #selector(toggleVisibleAction), "n", [.command, .option])
-        if model.needsPlan { add("Planear o dia", #selector(planDay)) }
-        if model.plan != nil, model.plan?.closed == false { add("Fechar o dia…", #selector(closeDay)) }
+        add(model.visible ? "Hide Norte" : "Show Norte", #selector(toggleVisibleAction), "n", [.command, .option])
+        if model.needsPlan { add("Plan the day", #selector(planDay)) }
+        if model.plan != nil, model.plan?.closed == false { add("Close the day…", #selector(closeDay)) }
         m.addItem(.separator())
-        add("A tua semana…", #selector(openWeek))
-        add("Relatório do mês…", #selector(exportReport))
-        add("Classificar apps…", #selector(reclassify))
-        add("Preferências…", #selector(openPrefsAction), ",")
+        add("Your week…", #selector(openWeek))
+        add("Monthly report…", #selector(exportReport))
+        add("Classify apps…", #selector(reclassify))
+        add("Settings…", #selector(openPrefsAction), ",")
         m.addItem(.separator())
-        m.addItem(withTitle: "Sair do Norte", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        m.addItem(withTitle: "Quit Norte", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return m
     }
 
