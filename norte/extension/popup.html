@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="icon32.png">
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { width: 290px; padding: 14px 16px 16px; background: var(--surface); }
+  h1 { font-size: 18px; margin: 0 0 10px; }
+  .goal { display:flex; gap:8px; align-items:center; margin:6px 0; }
+  .goal { font: 13px var(--sans); text-transform: none; letter-spacing: 0; color: var(--fg); margin: 4px 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .chip { width:auto; margin:0; padding:6px 11px; border-radius:999px; font-weight:500;
+          background:transparent; color:var(--fg); border:1px solid var(--bd); }
+  .chip.done { text-decoration: line-through; color: var(--mut); }
+  .task { font-size:17px; margin:4px 0; line-height: 1.25; }
+  .msg { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--focus-deep); border: 1px solid rgba(26,138,90,.35); }
+  .row { display:flex; justify-content:space-between; margin-top:12px; }
+  .row a { margin:0; }
+</style>
+</head>
+<body>
+  <h1 id="hello">Norte</h1>
+  <div class="msg" id="msg" hidden></div>
+
+  <!-- Arranque -->
+  <section id="morning" hidden>
+    <p id="carry" class="msg" hidden></p>
+    <label>O que faria de hoje um bom dia? (até 3)</label>
+    <input class="g" maxlength="80" placeholder="Objetivo 1">
+    <input class="g" maxlength="80" placeholder="Objetivo 2 (opcional)" style="margin-top:6px">
+    <input class="g" maxlength="80" placeholder="Objetivo 3 (opcional)" style="margin-top:6px">
+    <button id="planGo" class="primary">Começar o dia</button>
+    <button class="ghost" id="planSkip">Saltar por hoje</button>
+  </section>
+
+  <!-- Entre sessões -->
+  <section id="idle" hidden>
+    <div id="today" hidden>
+      <div class="eyebrow" id="todayLabel">Hoje</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <label for="task">Vais fazer o quê?</label>
+    <input id="task" placeholder="ex: Figma, case study X" maxlength="80">
+    <label for="mins">Durante</label>
+    <select id="mins"></select>
+    <button id="start">Começar</button>
+  </section>
+
+  <!-- Foco -->
+  <section id="running" hidden>
+    <div class="eyebrow">Agora</div>
+    <div class="task" id="curTask"></div>
+    <div class="mut" id="info"></div>
+    <button class="ghost" id="snooze">Silenciar 15 min</button>
+    <button class="ghost" id="stop">Terminar sessão</button>
+  </section>
+
+  <!-- Fecho -->
+  <section id="close" hidden>
+    <label>O que ficou feito?</label>
+    <div id="closeGoals"></div>
+    <label for="open">O que fica em aberto?</label>
+    <input id="open" maxlength="120" placeholder="opcional">
+    <label for="next">Primeiro passo de amanhã</label>
+    <input id="next" maxlength="80" placeholder="ex: abrir o ficheiro X e rever o ecrã 3">
+    <button id="closeGo">Fechar o dia</button>
+    <button class="ghost" id="closeCancel">Agora não</button>
+  </section>
+
+  <div class="row">
+    <a href="#" id="closeLink" hidden>Fechar o dia</a>
+    <a href="#" id="report">Relatório</a>
+    <a href="#" id="opts">Preferências</a>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

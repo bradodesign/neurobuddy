@@ -1,0 +1,37 @@
+/* Norte — estilo UX Messy (uxmessy.com): fundo quase preto, baixo estímulo, texto branco quente.
+   Verde (ADHD) = foco e progresso · Roxo (Dyslexia) = voz · Vermelho da marca = só a ação principal. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap");
+
+:root {
+  color-scheme: dark;
+  --bg: #080808; --surface: #101010; --surface2: #161616;
+  --fg: #EDEAE4;            /* branco quente, nunca #FFF (halação) */
+  --mut: #8F8984;           /* cinzento UX Messy, aclarado para contraste AA em texto pequeno */
+  --bd: rgba(255,255,255,0.10);
+  --focus: #1A8A5A; --focus-text: #6FCB9E; --focus-deep: #072318;
+  --voice: #6B3FA8;
+  --brand: #C13B2A; --brand-hover: #A0302A;
+  --sans: Inter, system-ui, -apple-system, sans-serif;
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --mono: "Space Mono", ui-monospace, Menlo, monospace;
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--sans); }
+h1, h2, .task { font-family: var(--display); font-weight: 700; }
+label { display: block; font: 10px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 1.4px; color: var(--mut); margin: 12px 0 6px; }
+input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--bd); border-radius: 8px;
+  background: var(--surface2); color: inherit; font: inherit; }
+input::placeholder, textarea::placeholder { color: #6E6964; }
+input[type=checkbox] { width: auto; accent-color: var(--focus); }
+input[type=range] { accent-color: var(--focus); padding: 0; background: transparent; border: 0; }
+:is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--focus-text); outline-offset: 2px; }
+button { width: 100%; margin-top: 10px; padding: 10px; border: 0; border-radius: 8px; background: var(--fg); color: var(--bg);
+  font: 600 13px var(--sans); cursor: pointer; }
+button.primary { background: var(--brand); color: var(--fg); font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: 1.4px; }
+button.primary:hover { background: var(--brand-hover); }
+button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--bd); }
+button.ghost:hover { border-color: rgba(255,255,255,0.25); }
+.mut { color: var(--mut); font-size: 12px; }
+.eyebrow { font: 10px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 1.4px; color: var(--mut); }
+a { color: var(--mut); font-size: 12px; display: inline-block; margin-top: 12px; }
+a:hover { color: var(--fg); }
+[hidden] { display: none !important; }

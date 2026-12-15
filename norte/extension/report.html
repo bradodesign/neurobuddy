@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="icon32.png">
+<title>Norte — relatório do mês</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { max-width: 640px; margin: 40px auto; padding: 0 16px; font-size: 15px; line-height: 1.5; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  pre { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--bd); padding: 16px; border-radius: 10px; font: 12px/1.6 var(--mono); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row button { width: auto; padding: 9px 14px; }
+  textarea { min-height: 60px; }
+  .ok { color: var(--focus-text); font: 12px var(--mono); }
+</style>
+</head>
+<body>
+  <h1>Relatório do mês</h1>
+  <p class="mut">Só números, guardados neste browser. Nada foi enviado. Revê e decide.</p>
+  <label for="month">Mês</label>
+  <select id="month"></select>
+
+  <label for="score">De 1 a 5, o Norte ajudou-te este mês?</label>
+  <select id="score"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+  <label for="helped">O que ajudou? (opcional)</label>
+  <textarea id="helped" maxlength="500"></textarea>
+  <label for="annoyed">O que irritou ou faltou? (opcional)</label>
+  <textarea id="annoyed" maxlength="500"></textarea>
+
+  <label>O que vai ser enviado</label>
+  <pre id="preview"></pre>
+
+  <div class="row">
+    <button id="email" class="primary">Enviar por email</button>
+    <button class="ghost" id="copy">Copiar texto</button>
+    <button class="ghost" id="download">Descarregar (.json)</button>
+  </div>
+  <p class="ok" id="ok"></p>
+  <script type="module" src="report.js"></script>
+</body>
+</html>

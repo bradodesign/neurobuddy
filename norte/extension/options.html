@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="icon32.png">
+<title>Preferências do Norte</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { max-width: 480px; margin: 40px auto; padding: 0 16px; font-size: 15px; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  label { margin-top: 20px; }
+  label:has(input[type=checkbox]) { font: 14px var(--sans); text-transform: none; letter-spacing: 0; color: var(--fg); display: flex; gap: 8px; align-items: center; }
+  .hint { color: var(--mut); font-size: 13px; margin: 4px 0 8px; }
+  textarea { min-height: 90px; }
+  button { width: auto; padding: 10px 18px; margin-top: 24px; }
+  button.ghost { margin-left: 8px; margin-top: 8px; }
+  #saved { color: var(--focus-text); margin-left: 12px; font: 12px var(--mono); }
+  footer { margin: 40px 0 24px; font: 10px var(--mono); text-transform: uppercase; letter-spacing: 1.4px; color: var(--mut); }
+</style>
+</head>
+<body>
+  <h1>Preferências do Norte</h1>
+
+  <label for="name">Como queres que te trate?</label>
+  <input id="name" type="text" placeholder="ex: Gustavo">
+
+  <label for="sens">Sensibilidade dos avisos</label>
+  <select id="sens">
+    <option value="1">Baixa (avisa pouco)</option>
+    <option value="2">Média</option>
+    <option value="3">Alta (avisa cedo)</option>
+  </select>
+  <div class="hint">Se ignorares os avisos, o Norte espaça-os sozinho.</div>
+
+  <label><input id="voiceOn" type="checkbox"> Falar em voz alta</label>
+  <div class="hint">Desligado por defeito. A extensão não sabe se tens auscultadores nem se estás em chamada; liga só se costumas trabalhar com eles. A app de Mac verifica isso sozinha.</div>
+  <input id="volume" type="range" min="0.1" max="1" step="0.1">
+  <button class="ghost" id="test" type="button">Testar voz</button>
+
+  <label for="work">Sites de trabalho</label>
+  <div class="hint">Um por linha. Trocar entre estes não conta como deriva.</div>
+  <textarea id="work"></textarea>
+
+  <label for="dist">Sites de distração</label>
+  <div class="hint">Um por linha. Tempo seguido aqui dispara um aviso.</div>
+  <textarea id="dist"></textarea>
+
+  <label for="closeHour">A partir de que horas sugerir fechar o dia?</label>
+  <select id="closeHour"></select>
+  <div class="hint">Só um aviso discreto no ícone, uma vez por dia.</div>
+
+  <button id="save" type="button" class="primary">Guardar</button><span id="saved"></span>
+
+  <footer>Norte · um projeto UX Messy</footer>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

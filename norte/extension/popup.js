@@ -1,0 +1,108 @@
+import core from "./core.js";
+import { needsMorning, seedGoals, isToday } from "./day.js";
+import { isSnoozed } from "./drift.js";
+
+const $ = (id) => document.getElementById(id);
+const send = (type, data = {}) => chrome.runtime.sendMessage({ type, ...data });
+const VIEWS = ["morning", "idle", "running", "close"];
+let wantClose = false;
+
+function show(view) { VIEWS.forEach((v) => ($(v).hidden = v !== view)); }
+
+async function render() {
+  const { session, prefs = {}, plan, carry } = await chrome.storage.local.get(["session", "prefs", "plan", "carry"]);
+  const { last, drift } = await chrome.storage.session.get(["last", "drift"]);
+  const now = Date.now();
+
+  $("hello").textContent = prefs.name ? `Olá, ${prefs.name}` : core.appName;
+  const fresh = last && now < last.until;
+  $("msg").hidden = !fresh;
+  if (fresh) $("msg").textContent = last.text;
+
+  const today = isToday(plan);
+  $("closeLink").hidden = !today || plan.closed || wantClose || !!session;
+
+  if (session) return renderRunning(session, drift, now);
+  if (wantClose) return renderClose(plan);
+  if (needsMorning(plan)) return renderMorning(plan, carry);
+  renderIdle(plan, carry);
+}
+
+function renderRunning(session, drift, now) {
+  show("running");
+  $("curTask").textContent = session.task;
+  $("info").textContent = `Faltam ${Math.max(0, Math.round((session.endsAt - now) / 60000))} min`;
+  $("snooze").textContent = drift && isSnoozed(drift, now) ? "Silenciado" : "Silenciar 15 min";
+}
+
+function renderMorning(prevPlan, carry) {
+  show("morning");
+  $("carry").hidden = !carry?.nextStep;
+  if (carry?.nextStep) $("carry").textContent = `Ontem ficou: ${carry.nextStep}`;
+  const seeds = seedGoals(prevPlan, carry);
+  document.querySelectorAll("#morning .g").forEach((el, i) => { if (!el.value) el.value = seeds[i] ?? ""; });
+  document.querySelector("#morning .g").focus();
+}
+
+function renderIdle(plan, carry) {
+  show("idle");
+  const goals = isToday(plan) ? plan.goals : [];
+  $("today").hidden = !goals.length && !plan?.closed;
+  $("todayLabel").textContent = plan?.closed
+    ? `Dia fechado${carry?.nextStep ? ` · Amanhã: ${carry.nextStep}` : ""}`
+    : "Hoje";
+  $("chips").replaceChildren(...goals.map((g) => {
+    const b = document.createElement("button");
+    b.className = "chip ghost" + (g.done ? " done" : "");
+    b.textContent = g.text;
+    b.onclick = () => { $("task").value = g.text; $("task").focus(); };
+    return b;
+  }));
+  if (!$("mins").options.length) {
+    for (const m of core.session.minutes) $("mins").add(new Option(`${m} min`, m, false, m === core.session.defaultMinutes));
+  }
+  $("task").focus();
+}
+
+function renderClose(plan) {
+  show("close");
+  const goals = isToday(plan) ? plan.goals : [];
+  $("closeGoals").replaceChildren(...(goals.length ? goals.map((g, i) => {
+    const row = document.createElement("label");
+    row.className = "goal";
+    row.innerHTML = `<input type="checkbox" data-i="${i}" ${g.done ? "checked" : ""}><span></span>`;
+    row.querySelector("span").textContent = g.text;
+    return row;
+  }) : [Object.assign(document.createElement("p"), { className: "mut", textContent: "Sem objetivos hoje." })]));
+  $("next").focus();
+}
+
+// ── ações ──
+$("planGo").onclick = async () => {
+  await send("plan", { goals: [...document.querySelectorAll("#morning .g")].map((el) => el.value) });
+  render();
+};
+$("planSkip").onclick = async () => { await send("plan", { goals: [] }); render(); };
+
+$("start").onclick = async () => {
+  const task = $("task").value.trim();
+  if (!task) return $("task").focus();
+  await send("start", { task, minutes: Number($("mins").value) });
+  render();
+};
+$("task").onkeydown = (e) => { if (e.key === "Enter") $("start").click(); };
+$("stop").onclick = async () => { await send("stop"); render(); };
+$("snooze").onclick = async () => { await send("snooze"); render(); };
+
+$("closeLink").onclick = (e) => { e.preventDefault(); wantClose = true; render(); };
+$("closeCancel").onclick = () => { wantClose = false; render(); };
+$("closeGo").onclick = async () => {
+  const done = [...document.querySelectorAll("#closeGoals input:checked")].map((el) => Number(el.dataset.i));
+  await send("close", { done, open: $("open").value, nextStep: $("next").value });
+  wantClose = false;
+  render();
+};
+$("report").onclick = (e) => { e.preventDefault(); send("report"); };
+$("opts").onclick = (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); };
+
+render();
