@@ -38,7 +38,7 @@ test("relatório: só números, taxas certas, sem texto de tarefas", () => {
   assert.equal(data.rates.completedPct, 50);
   assert.equal(data.rates.goalsDonePct, 100);
   assert.equal(data.rates.daysClosedPct, 100);
-  assert.match(text, /Nota: 4\/5/);
+  assert.match(text, /Score: 4\/5/);
   assert.doesNotMatch(JSON.stringify(data), /Case study|youtube|figma/i);
 });
 

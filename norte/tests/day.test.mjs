@@ -44,8 +44,8 @@ test("Sugerir fecho só depois da hora, hoje, e se não fechado", () => {
 });
 
 test("frases sem nome não deixam vírgulas soltas", () => {
-  assert.equal(fill("{n}, ainda vamos em {t}?", { task: "Figma" }), "Ainda vamos em Figma?");
-  assert.equal(fill("Bom dia, {n}. Qual é o norte de hoje?", {}), "Bom dia. Qual é o norte de hoje?");
-  assert.equal(say("closedEmpty", { name: "Gustavo" }), "Dia fechado, Gustavo. Até amanhã.");
+  assert.equal(fill("{n}, still on {t}?", { task: "Figma" }), "Still on Figma?");
+  assert.equal(fill("Good morning, {n}. What's today's north?", {}), "Good morning. What's today's north?");
+  assert.equal(say("closedEmpty", { name: "Sam" }), "Day closed, Sam. See you tomorrow.");
   assert.throws(() => say("nada"));
 });
