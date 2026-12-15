@@ -57,7 +57,7 @@ Before building more, we asked people how they get back to a task after an inter
 
 ## Background
 
-NeuroBuddy started as an AI assistant built on a router with seven specialist modules (TaskBuddy, WriteBuddy, TeachBuddy, ToneBuddy, DecisionBuddy, TimeBuddy, KitchenBuddy). It has over 1,000 recurring conversations, a published Claude Skill and 5 active pilot testers. This repo is where the work moves from closed platforms into open, local tools.
+NeuroBuddy began as an AI assistant for people with non-linear minds, available as a custom GPT, a Gemini Gem and a Claude Skill. Across more than 1,000 conversations on the GPT alone, one pattern kept coming up: people lose context when they're interrupted, and getting back in costs more than the task itself. This repo is where that work moves from closed AI platforms to open, local tools, starting with [Norte](norte/).
 
 ## Get involved
 
