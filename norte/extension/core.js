@@ -84,11 +84,11 @@ export default {
     "goalDone": [
       "Feito. Boa, {n}.",
       "Um a menos.",
-      "Riscado. Sabe bem, não sabe?",
+      "Riscado.",
       "Mais um, {n}. Estás a andar."
     ],
     "allDone": [
-      "Três de três, {n}. O dia está ganho.",
+      "Três de três, {n}.",
       "Fizeste o que disseste que ias fazer.",
       "Tudo feito. Fechamos o dia?"
     ]
