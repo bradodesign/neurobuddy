@@ -27,7 +27,7 @@ $("save").addEventListener("click", async () => {
     closeHour: Number($("closeHour").value),
   };
   await chrome.storage.local.set({ prefs });
-  $("saved").textContent = "Guardado";
+  $("saved").textContent = "Saved";
   setTimeout(() => ($("saved").textContent = ""), 2000);
 });
 

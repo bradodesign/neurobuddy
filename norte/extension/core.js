@@ -1,6 +1,6 @@
 // GERADO por scripts/sync.sh a partir de shared/core.json. Não editar à mão.
 export default {
-  "version": "0.5.1",
+  "version": "0.6.0",
   "appName": "Norte",
   "levels": {
     "1": {
@@ -50,51 +50,51 @@ export default {
   },
   "phrases": {
     "drift": [
-      "{n}, ainda vamos em {t}?",
-      "Voltamos a {t}, {n}?",
-      "{n}, isto é para {t}, certo?"
+      "{n}, still on {t}?",
+      "Back to {t}, {n}?",
+      "{n}, is this for {t}?"
     ],
     "stuck": [
-      "Estou aqui contigo, {n}. Continuamos?",
-      "Sem pressa, {n}. Estou aqui.",
-      "Vamos devagar. Estou contigo."
+      "I'm here with you, {n}. Shall we continue?",
+      "No rush, {n}. I'm here.",
+      "Slowly is fine. I'm with you."
     ],
     "pause": [
-      "Já vais há {m} minutos, {n}. Pausa?"
+      "You've been going for {m} minutes, {n}. Break?"
     ],
     "end": [
-      "Sessão terminada, {n}. Como correu {t}?"
+      "Session over, {n}. How did {t} go?"
     ],
     "morning": [
-      "Bom dia, {n}. Qual é o norte de hoje?"
+      "Good morning, {n}. What's today's north?"
     ],
     "morningCarry": [
-      "Bom dia, {n}. Ontem ficou: {t}. Começamos por aí?"
+      "Good morning, {n}. Yesterday you left: {t}. Start there?"
     ],
     "closePrompt": [
-      "{n}, fechamos o dia?"
+      "{n}, shall we close the day?"
     ],
     "closed": [
-      "Dia fechado, {n}. Amanhã começamos por {t}.",
-      "Bom trabalho, {n}. Amanhã: {t}."
+      "Day closed, {n}. Tomorrow we start with {t}.",
+      "Day closed, {n}. Tomorrow: {t}."
     ],
     "closedEmpty": [
-      "Dia fechado, {n}. Até amanhã."
+      "Day closed, {n}. See you tomorrow."
     ],
     "goalDone": [
-      "Feito. Boa, {n}.",
-      "Um a menos.",
-      "Riscado.",
-      "Mais um, {n}. Estás a andar."
+      "Done, {n}.",
+      "One less.",
+      "Crossed off.",
+      "Another one, {n}."
     ],
     "allDone": [
-      "Três de três, {n}.",
-      "Fizeste o que disseste que ias fazer.",
-      "Tudo feito. Fechamos o dia?"
+      "Three of three, {n}.",
+      "You did what you said you'd do.",
+      "All done. Close the day?"
     ]
   },
   "report": {
-    "feedbackEmail": "[EMAIL DO NORTE]",
+    "feedbackEmail": "[NORTE EMAIL]",
     "keepMonths": 3
   },
   "context": {

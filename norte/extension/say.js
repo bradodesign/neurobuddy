@@ -12,6 +12,6 @@ export function fill(tpl, { name = "", task = "", minutes = 0 } = {}) {
 
 export function say(kind, vars = {}, rnd) {
   const list = core.phrases[kind];
-  if (!list?.length) throw new Error(`Frase desconhecida: ${kind}`);
+  if (!list?.length) throw new Error(`Unknown phrase: ${kind}`);
   return fill(pick(list, rnd), vars);
 }

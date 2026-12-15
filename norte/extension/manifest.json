@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Norte",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Declaras a tarefa e o tempo. O Norte fica contigo e só te lembra dela quando derivas.",
   "permissions": [
     "storage",

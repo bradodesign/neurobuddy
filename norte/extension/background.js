@@ -58,7 +58,7 @@ async function getVoiceManifest() {
 async function ensureOffscreen() {
   if (await chrome.offscreen.hasDocument?.()) return;
   try {
-    await chrome.offscreen.createDocument({ url: "offscreen.html", reasons: ["AUDIO_PLAYBACK"], justification: "Tocar os avisos em voz" });
+    await chrome.offscreen.createDocument({ url: "offscreen.html", reasons: ["AUDIO_PLAYBACK"], justification: "Speak nudges aloud" });
   } catch { /* já existe */ }
 }
 
@@ -70,7 +70,7 @@ async function speak(text, voiceKind, prefs) {
     await ensureOffscreen();
     chrome.runtime.sendMessage({ target: "offscreen", type: "play", url: chrome.runtime.getURL(`voice/${file}`), volume: prefs.volume });
   } else {
-    chrome.tts.speak(text, { lang: "pt-PT", volume: prefs.volume, rate: 0.95 });
+    chrome.tts.speak(text, { lang: "en-GB", volume: prefs.volume, rate: 0.95 });
   }
 }
 
@@ -158,7 +158,7 @@ async function dayTick() {
   // Relatório do mês anterior: aviso discreto, uma vez.
   const due = reportDue((await disk.get("stats")) ?? {}, now, await disk.get("reportPrompted"));
   if (due && !session && !needsMorning(plan, now)) {
-    await ambient("O relatório do mês está pronto. Revês e envias se quiseres.", "✉");
+    await ambient("The monthly report is ready. Review it and send it if you want.", "✉");
     await disk.set("reportPrompted", due);
   }
 }

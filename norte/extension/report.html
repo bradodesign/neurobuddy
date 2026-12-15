@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="icon32.png">
-<title>Norte — relatório do mês</title>
+<title>Norte — monthly report</title>
 <link rel="stylesheet" href="ui.css">
 <style>
   body { max-width: 640px; margin: 40px auto; padding: 0 16px; font-size: 15px; line-height: 1.5; }
@@ -16,24 +16,24 @@
 </style>
 </head>
 <body>
-  <h1>Relatório do mês</h1>
-  <p class="mut">Só números, guardados neste browser. Nada foi enviado. Revê e decide.</p>
-  <label for="month">Mês</label>
+  <h1>Monthly report</h1>
+  <p class="mut">Numbers only, kept in this browser. Nothing has been sent. Review and decide.</p>
+  <label for="month">Month</label>
   <select id="month"></select>
 
-  <label for="score">De 1 a 5, o Norte ajudou-te este mês?</label>
+  <label for="score">From 1 to 5, did Norte help you this month?</label>
   <select id="score"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-  <label for="helped">O que ajudou? (opcional)</label>
+  <label for="helped">What helped? (optional)</label>
   <textarea id="helped" maxlength="500"></textarea>
-  <label for="annoyed">O que irritou ou faltou? (opcional)</label>
+  <label for="annoyed">What annoyed you or was missing? (optional)</label>
   <textarea id="annoyed" maxlength="500"></textarea>
 
-  <label>O que vai ser enviado</label>
+  <label>What will be sent</label>
   <pre id="preview"></pre>
 
   <div class="row">
-    <button id="email" class="primary">Enviar por email</button>
-    <button class="ghost" id="copy">Copiar texto</button>
+    <button id="email" class="primary">Send by email</button>
+    <button class="ghost" id="copy">Copy text</button>
     <button class="ghost" id="download">Descarregar (.json)</button>
   </div>
   <p class="ok" id="ok"></p>

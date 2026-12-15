@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="icon32.png">
-<title>Preferências do Norte</title>
+<title>Norte Settings</title>
 <link rel="stylesheet" href="ui.css">
 <style>
   body { max-width: 480px; margin: 40px auto; padding: 0 16px; font-size: 15px; }
@@ -19,39 +19,39 @@
 </style>
 </head>
 <body>
-  <h1>Preferências do Norte</h1>
+  <h1>Norte Settings</h1>
 
-  <label for="name">Como queres que te trate?</label>
-  <input id="name" type="text" placeholder="ex: Gustavo">
+  <label for="name">What should I call you?</label>
+  <input id="name" type="text" placeholder="e.g. Sam">
 
-  <label for="sens">Sensibilidade dos avisos</label>
+  <label for="sens">Nudge sensitivity</label>
   <select id="sens">
-    <option value="1">Baixa (avisa pouco)</option>
-    <option value="2">Média</option>
-    <option value="3">Alta (avisa cedo)</option>
+    <option value="1">Low (nudges rarely)</option>
+    <option value="2">Medium</option>
+    <option value="3">High (nudges early)</option>
   </select>
-  <div class="hint">Se ignorares os avisos, o Norte espaça-os sozinho.</div>
+  <div class="hint">If you ignore nudges, Norte spaces them out by itself.</div>
 
-  <label><input id="voiceOn" type="checkbox"> Falar em voz alta</label>
-  <div class="hint">Desligado por defeito. A extensão não sabe se tens auscultadores nem se estás em chamada; liga só se costumas trabalhar com eles. A app de Mac verifica isso sozinha.</div>
+  <label><input id="voiceOn" type="checkbox"> Speak aloud</label>
+  <div class="hint">Off by default. The extension can't tell if you have headphones on or are on a call; turn it on only if you usually work with them. The Mac app checks this by itself.</div>
   <input id="volume" type="range" min="0.1" max="1" step="0.1">
-  <button class="ghost" id="test" type="button">Testar voz</button>
+  <button class="ghost" id="test" type="button">Test voice</button>
 
-  <label for="work">Sites de trabalho</label>
-  <div class="hint">Um por linha. Trocar entre estes não conta como deriva.</div>
+  <label for="work">Work sites</label>
+  <div class="hint">One per line. Switching between these doesn't count as drift.</div>
   <textarea id="work"></textarea>
 
-  <label for="dist">Sites de distração</label>
-  <div class="hint">Um por linha. Tempo seguido aqui dispara um aviso.</div>
+  <label for="dist">Distraction sites</label>
+  <div class="hint">One per line. Continuous time here triggers a nudge.</div>
   <textarea id="dist"></textarea>
 
-  <label for="closeHour">A partir de que horas sugerir fechar o dia?</label>
+  <label for="closeHour">From what time should Norte suggest closing the day?</label>
   <select id="closeHour"></select>
-  <div class="hint">Só um aviso discreto no ícone, uma vez por dia.</div>
+  <div class="hint">Just a quiet badge on the icon, once a day.</div>
 
-  <button id="save" type="button" class="primary">Guardar</button><span id="saved"></span>
+  <button id="save" type="button" class="primary">Save</button><span id="saved"></span>
 
-  <footer>Norte · um projeto UX Messy</footer>
+  <footer>Norte · a UX Messy project</footer>
   <script type="module" src="options.js"></script>
 </body>
 </html>

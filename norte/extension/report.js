@@ -6,7 +6,7 @@ const { stats = {}, prefs = {} } = await chrome.storage.local.get(["stats", "pre
 const months = Object.keys(stats).sort().reverse();
 const preferred = months.includes(prevMonthKey()) ? prevMonthKey() : months[0];
 for (const m of months) $("month").add(new Option(m, m, false, m === preferred));
-if (!months.length) $("month").add(new Option("Ainda sem dados", ""));
+if (!months.length) $("month").add(new Option("No data yet", ""));
 
 let current = null;
 function render() {
@@ -19,16 +19,16 @@ function render() {
 render();
 
 const done = (t) => { $("ok").textContent = t; };
-$("copy").onclick = async () => { await navigator.clipboard.writeText(current.text); done("Copiado."); };
+$("copy").onclick = async () => { await navigator.clipboard.writeText(current.text); done("Copied."); };
 $("download").onclick = () => {
   const blob = new Blob([JSON.stringify(current.data, null, 2)], { type: "application/json" });
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `norte-relatorio-${current.data.month}.json` });
   a.click();
-  done("Descarregado.");
+  done("Downloaded.");
 };
 $("email").onclick = () => {
   const to = core.report?.feedbackEmail ?? "";
-  const subject = encodeURIComponent(`Norte — relatório ${current.data.month}`);
+  const subject = encodeURIComponent(`Norte — report ${current.data.month}`);
   location.href = `mailto:${to}?subject=${subject}&body=${encodeURIComponent(current.text)}`;
-  done("Abri o teu email. Só é enviado se carregares em Enviar.");
+  done("I opened your email. It's only sent if you press Send.");
 };

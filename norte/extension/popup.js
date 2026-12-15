@@ -14,7 +14,7 @@ async function render() {
   const { last, drift } = await chrome.storage.session.get(["last", "drift"]);
   const now = Date.now();
 
-  $("hello").textContent = prefs.name ? `Olá, ${prefs.name}` : core.appName;
+  $("hello").textContent = prefs.name ? `Hi, ${prefs.name}` : core.appName;
   const fresh = last && now < last.until;
   $("msg").hidden = !fresh;
   if (fresh) $("msg").textContent = last.text;
@@ -32,13 +32,13 @@ function renderRunning(session, drift, now) {
   show("running");
   $("curTask").textContent = session.task;
   $("info").textContent = `Faltam ${Math.max(0, Math.round((session.endsAt - now) / 60000))} min`;
-  $("snooze").textContent = drift && isSnoozed(drift, now) ? "Silenciado" : "Silenciar 15 min";
+  $("snooze").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Silenciar 15 min";
 }
 
 function renderMorning(prevPlan, carry) {
   show("morning");
   $("carry").hidden = !carry?.nextStep;
-  if (carry?.nextStep) $("carry").textContent = `Ontem ficou: ${carry.nextStep}`;
+  if (carry?.nextStep) $("carry").textContent = `Yesterday you left: ${carry.nextStep}`;
   const seeds = seedGoals(prevPlan, carry);
   document.querySelectorAll("#morning .g").forEach((el, i) => { if (!el.value) el.value = seeds[i] ?? ""; });
   document.querySelector("#morning .g").focus();
@@ -49,8 +49,8 @@ function renderIdle(plan, carry) {
   const goals = isToday(plan) ? plan.goals : [];
   $("today").hidden = !goals.length && !plan?.closed;
   $("todayLabel").textContent = plan?.closed
-    ? `Dia fechado${carry?.nextStep ? ` · Amanhã: ${carry.nextStep}` : ""}`
-    : "Hoje";
+    ? `Day closed${carry?.nextStep ? ` · Tomorrow: ${carry.nextStep}` : ""}`
+    : "Today";
   $("chips").replaceChildren(...goals.map((g) => {
     const b = document.createElement("button");
     b.className = "chip ghost" + (g.done ? " done" : "");
@@ -73,7 +73,7 @@ function renderClose(plan) {
     row.innerHTML = `<input type="checkbox" data-i="${i}" ${g.done ? "checked" : ""}><span></span>`;
     row.querySelector("span").textContent = g.text;
     return row;
-  }) : [Object.assign(document.createElement("p"), { className: "mut", textContent: "Sem objetivos hoje." })]));
+  }) : [Object.assign(document.createElement("p"), { className: "mut", textContent: "No goals today." })]));
   $("next").focus();
 }
 

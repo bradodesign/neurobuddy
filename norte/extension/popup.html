@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="icon32.png">
@@ -26,52 +26,52 @@
   <!-- Arranque -->
   <section id="morning" hidden>
     <p id="carry" class="msg" hidden></p>
-    <label>O que faria de hoje um bom dia? (até 3)</label>
-    <input class="g" maxlength="80" placeholder="Objetivo 1">
-    <input class="g" maxlength="80" placeholder="Objetivo 2 (opcional)" style="margin-top:6px">
-    <input class="g" maxlength="80" placeholder="Objetivo 3 (opcional)" style="margin-top:6px">
-    <button id="planGo" class="primary">Começar o dia</button>
-    <button class="ghost" id="planSkip">Saltar por hoje</button>
+    <label>What would make today a good day? (up to 3)</label>
+    <input class="g" maxlength="80" placeholder="Goal 1">
+    <input class="g" maxlength="80" placeholder="Goal 2 (optional)" style="margin-top:6px">
+    <input class="g" maxlength="80" placeholder="Goal 3 (optional)" style="margin-top:6px">
+    <button id="planGo" class="primary">Start the day</button>
+    <button class="ghost" id="planSkip">Skip today</button>
   </section>
 
   <!-- Entre sessões -->
   <section id="idle" hidden>
     <div id="today" hidden>
-      <div class="eyebrow" id="todayLabel">Hoje</div>
+      <div class="eyebrow" id="todayLabel">Today</div>
       <div class="chips" id="chips"></div>
     </div>
-    <label for="task">Vais fazer o quê?</label>
-    <input id="task" placeholder="ex: Figma, case study X" maxlength="80">
-    <label for="mins">Durante</label>
+    <label for="task">What are you going to do?</label>
+    <input id="task" placeholder="e.g. Figma, case study X" maxlength="80">
+    <label for="mins">For</label>
     <select id="mins"></select>
-    <button id="start">Começar</button>
+    <button id="start">Start</button>
   </section>
 
   <!-- Foco -->
   <section id="running" hidden>
-    <div class="eyebrow">Agora</div>
+    <div class="eyebrow">Now</div>
     <div class="task" id="curTask"></div>
     <div class="mut" id="info"></div>
     <button class="ghost" id="snooze">Silenciar 15 min</button>
-    <button class="ghost" id="stop">Terminar sessão</button>
+    <button class="ghost" id="stop">End session</button>
   </section>
 
   <!-- Fecho -->
   <section id="close" hidden>
-    <label>O que ficou feito?</label>
+    <label>What got done?</label>
     <div id="closeGoals"></div>
-    <label for="open">O que fica em aberto?</label>
-    <input id="open" maxlength="120" placeholder="opcional">
-    <label for="next">Primeiro passo de amanhã</label>
-    <input id="next" maxlength="80" placeholder="ex: abrir o ficheiro X e rever o ecrã 3">
-    <button id="closeGo">Fechar o dia</button>
-    <button class="ghost" id="closeCancel">Agora não</button>
+    <label for="open">What's still open?</label>
+    <input id="open" maxlength="120" placeholder="optional">
+    <label for="next">Tomorrow's first step</label>
+    <input id="next" maxlength="80" placeholder="e.g. open file X and review screen 3">
+    <button id="closeGo">Close the day</button>
+    <button class="ghost" id="closeCancel">Not now</button>
   </section>
 
   <div class="row">
-    <a href="#" id="closeLink" hidden>Fechar o dia</a>
-    <a href="#" id="report">Relatório</a>
-    <a href="#" id="opts">Preferências</a>
+    <a href="#" id="closeLink" hidden>Close the day</a>
+    <a href="#" id="report">Report</a>
+    <a href="#" id="opts">Settings</a>
   </div>
   <script type="module" src="popup.js"></script>
 </body>

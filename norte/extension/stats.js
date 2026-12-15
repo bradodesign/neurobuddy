@@ -59,19 +59,19 @@ export function buildReport(stats, key, { platform = "chrome", version = core.ve
   };
   const r = data.rates;
   const text = [
-    `# Norte — relatório de ${key}`,
+    `# Norte — report for ${key}`,
     ``,
-    `Só números. Sem sites, apps, tarefas ou horas.`,
+    `Numbers only. No sites, apps, tasks or times.`,
     ``,
-    `- Dias com uso: ${data.activeDays}`,
-    `- Sessões: ${s.started} começadas, ${s.completed} até ao fim (${r.completedPct}%), ${s.stoppedEarly} terminadas antes`,
-    `- Avisos: ${n.drift} de dispersão, ${n.stuck} de parado, ${n.pause} de pausa (${r.nudgesPerSession} por sessão)`,
-    `- Silenciar usado: ${m.snoozes} vezes`,
-    `- Arranque: ${p.made} dias com objetivos, ${p.skipped} saltados, ${p.goals} objetivos`,
-    `- Fecho: ${c.count} dias fechados (${r.daysClosedPct}%), ${c.goalsDone} objetivos feitos (${r.goalsDonePct}%), ${c.withNextStep} com primeiro passo para amanhã`,
-    `- Definições: ${Object.entries(settings).map(([k, v]) => `${k}=${v}`).join(", ") || "—"}`,
+    `- Days used: ${data.activeDays}`,
+    `- Sessions: ${s.started} started, ${s.completed} completed (${r.completedPct}%), ${s.stoppedEarly} stopped early`,
+    `- Nudges: ${n.drift} drift, ${n.stuck} stuck, ${n.pause} break (${r.nudgesPerSession} per session)`,
+    `- Snooze used: ${m.snoozes} times`,
+    `- Start: ${p.made} days with goals, ${p.skipped} skipped, ${p.goals} goals`,
+    `- Close: ${c.count} days closed (${r.daysClosedPct}%), ${c.goalsDone} goals done (${r.goalsDonePct}%), ${c.withNextStep} with a first step for tomorrow`,
+    `- Settings: ${Object.entries(settings).map(([k, v]) => `${k}=${v}`).join(", ") || "—"}`,
     ...(answers.helped || answers.annoyed || answers.score
-      ? [``, `## Respostas`, `- Nota: ${answers.score ?? "—"}/5`, `- O que ajudou: ${answers.helped || "—"}`, `- O que irritou: ${answers.annoyed || "—"}`]
+      ? [``, `## Answers`, `- Score: ${answers.score ?? "—"}/5`, `- What helped: ${answers.helped || "—"}`, `- What annoyed: ${answers.annoyed || "—"}`]
       : []),
   ].join("\n");
   return { data, text };
