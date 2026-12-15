@@ -90,23 +90,23 @@ final class StatsStore {
         let perSession = s.started == 0 ? 0 : Double(n.drift + n.stuck + n.pause) / Double(s.started)
 
         let text = """
-        # Norte — relatório de \(month)
+        # Norte — report for \(month)
 
-        Só números. Sem sites, apps, tarefas ou horas.
+        Numbers only. No sites, apps, tasks or times.
 
-        - Dias com uso: \(m.activeDays.count)
-        - Sessões: \(s.started) começadas, \(s.completed) até ao fim (\(pct(s.completed, s.started))%), \(s.stoppedEarly) terminadas antes
-        - Avisos: \(n.drift) de dispersão, \(n.stuck) de parado, \(n.pause) de pausa (\(String(format: "%.1f", perSession)) por sessão)
-        - Silenciar usado: \(m.snoozes) vezes
-        - Respostas aos avisos: \(m.feedback?.back ?? 0) "Volto já", \(m.feedback?.belongs ?? 0) "Faz parte" (falsos alarmes), \(m.feedback?.switched ?? 0) "Mudei de tarefa"
-        - Arranque: \(p.made) dias com objetivos, \(p.skipped) saltados, \(p.goals) objetivos
-        - Fecho: \(c.count) dias fechados (\(pct(c.count, m.activeDays.count))%), \(c.goalsDone) objetivos feitos (\(pct(c.goalsDone, p.goals))%), \(c.withNextStep) com primeiro passo para amanhã
-        - Definições: \(settings.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ", "))
+        - Days used: \(m.activeDays.count)
+        - Sessions: \(s.started) started, \(s.completed) completed (\(pct(s.completed, s.started))%), \(s.stoppedEarly) stopped early
+        - Nudges: \(n.drift) drift, \(n.stuck) stuck, \(n.pause) break (\(String(format: "%.1f", perSession)) per session)
+        - Snooze used: \(m.snoozes) times
+        - Answers to nudges: \(m.feedback?.back ?? 0) "Going back", \(m.feedback?.belongs ?? 0) "It's part of it" (false alarms), \(m.feedback?.switched ?? 0) "I switched tasks"
+        - Start: \(p.made) days with goals, \(p.skipped) skipped, \(p.goals) goals
+        - Close: \(c.count) days closed (\(pct(c.count, m.activeDays.count))%), \(c.goalsDone) goals done (\(pct(c.goalsDone, p.goals))%), \(c.withNextStep) with a first step for tomorrow
+        - Settings: \(settings.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ", "))
 
-        ## Respostas (escreve aqui antes de enviar)
-        - Nota de 1 a 5:
-        - O que ajudou:
-        - O que irritou ou faltou:
+        ## Answers (write here before sending)
+        - Score from 1 to 5:
+        - What helped:
+        - What annoyed or was missing:
         """
 
         struct Export: Encodable {

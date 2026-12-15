@@ -51,9 +51,9 @@ struct Core: Decodable {
     static let shared: Core = {
         guard let url = Bundle.module.url(forResource: "core", withExtension: "json"),
               let data = try? Data(contentsOf: url) else {
-            fatalError("Norte: falta Resources/core.json. Corre `sh scripts/sync.sh` na pasta norte.")
+            fatalError("Norte: Resources/core.json is missing. Run `sh scripts/sync.sh` in the norte folder.")
         }
         do { return try JSONDecoder().decode(Core.self, from: data) }
-        catch { fatalError("Norte: core.json inválido: \(error)") }
+        catch { fatalError("Norte: invalid core.json: \(error)") }
     }()
 }

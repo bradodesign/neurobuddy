@@ -4,9 +4,9 @@ enum AppClass: String, Codable, CaseIterable {
     case work, distraction, depends
     var label: String {
         switch self {
-        case .work: return "Trabalho"
-        case .distraction: return "Distração"
-        case .depends: return "Depende"
+        case .work: return "Work"
+        case .distraction: return "Distraction"
+        case .depends: return "Depends"
         }
     }
 }
