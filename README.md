@@ -26,6 +26,19 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 | [`framework/`](framework/MESSY.md) | The **M.E.S.S.Y. workframe** (Map, Externalize, Simplify, Sync, Yield), the design principles behind every tool here | Stable |
 | [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app) and Chrome. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.6.0) · [changelog](norte/CHANGELOG.md) |
 
+## Status
+
+Honest answer to "is this ready?":
+
+| | State |
+|---|---|
+| **Works today** | Norte for Mac and Chrome: plan the day, focus sessions, drift nudges, close the day, weekly view, monthly report. [Download v0.6.0](https://github.com/bradodesign/neurobuddy/releases/latest) |
+| **Beta** | The Mac app isn't signed yet (right-click → Open the first time). Nudge thresholds are tuned on one person so far. |
+| **Next** | A re-entry card: where you stopped and the next small step, after an interruption. Reviewed by consulting psychologists, then tested with users. |
+| **Later** | Optional on-device AI for the re-entry summary, Windows build, wrist nudges, preset profiles (low stimulation, burnout). |
+
+Privacy in plain words: [PRIVACY.md](PRIVACY.md).
+
 ## Norte in one minute
 
 The day runs in three modes: **Arranque (start) → Foco (focus) → Fecho (close)**.
