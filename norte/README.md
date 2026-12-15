@@ -10,7 +10,11 @@ Everything stays on your device. Norte keeps: settings, today's goals, tomorrow'
 
 ## Try it in 2 minutes
 
-**Mac app (recommended)** — macOS 13+, Apple Silicon or Intel.
+**Mac app (recommended)** — macOS 13+, Apple Silicon.
+
+**Quickest:** download `Norte-0.6.0.dmg` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest), open it and drag Norte to Applications. The app isn't signed yet: the first time, right-click → Open.
+
+**Or build it yourself:**
 
 1. Download or clone this repo.
 2. In the `norte` folder, double-click **Install Norte.command**. If macOS blocks it: right-click → Open.
@@ -19,7 +23,7 @@ Everything stays on your device. Norte keeps: settings, today's goals, tomorrow'
 
 It needs Apple's command line tools (the installer asks for them if they're missing). The app isn't signed yet: the first time, right-click → Open.
 
-**Chrome extension (Windows, Linux, ChromeOS, Mac)**
+**Chrome extension (Windows, Linux, ChromeOS, Mac)** — or download `norte-extension-0.6.0.zip` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest) and unzip it.
 
 1. `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → choose the `extension/` folder.
 2. Click the Norte icon to plan the day or start a session.
