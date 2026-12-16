@@ -11,11 +11,14 @@ New here? Start with [Getting started](docs/getting-started.md).
 - **Review the research.** Read [docs/research/](docs/research/) and open an issue if something looks wrong or missing.
 - **Challenge a decision.** Each record in [docs/decisions/](docs/decisions/) can be questioned. Open an issue with your reasoning.
 - **Accessibility and ethics.** Feedback on [ETHICS.md](ETHICS.md) is very welcome.
-- **Translation.** Norte is in European Portuguese; English and other languages are on the roadmap.
+- **Translation.** Norte is in English. A European Portuguese version is [issue #3](https://github.com/bradodesign/neurobuddy/issues/3).
 
 **Code**
-- Fix a bug or improve Norte once its code is published here (see the [README](README.md)).
+- Fix a bug or improve [Norte](norte/). Run the tests with `node --test tests/*.test.mjs` inside `norte/`.
+- Start with a [good first issue](https://github.com/bradodesign/neurobuddy/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
 - Keep changes small and explain *why* in the pull request.
+- Before a pull request, check it with the [reviewers](.claude/agents/) (ADHD, autism, dyslexia, privacy). Run them with an AI coding assistant, or use them as a checklist. People still have the final say.
+- Changes to when Norte speaks or what it stores must follow [0004](docs/decisions/0004-where-time-goes.md) and [0005](docs/decisions/0005-when-norte-speaks.md).
 - New dependencies must have a license compatible with this repository's [LICENSE](LICENSE).
 
 ## Ground rules
