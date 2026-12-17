@@ -96,6 +96,7 @@ NeuroBuddy began as an AI assistant for people with non-linear minds: a custom G
 - **Not a treatment** or a diagnosis tool, and not a substitute for clinical care. No diagnosis is ever asked for: self-identification is enough.
 - **Not a productivity tracker.** It doesn't score you, rank you or report you to anyone.
 - **Not surveillance.** Window titles are read and forgotten; nothing leaves your device unless you choose to send it.
+- **Not a way to make people fit the system.** You choose to use it, for your own goals. It is not meant to be installed by an employer to make neurodivergent people adapt to neuronormative workplaces. Our research on interruptions is also about what workplaces can change.
 
 ## License
 
