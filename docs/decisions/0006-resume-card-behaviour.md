@@ -30,4 +30,4 @@ Two inputs:
 ## Watch
 
 - **Long pauses.** One survey respondent pauses for weeks. 3 days may be too short for them. Testing will show whether pause length should change what the card gives back.
-- **Per-app time.** [PRIVACY](../../PRIVACY.md) lists "minutes per app" for 7 days, but [0004](0004-where-time-goes.md) rejected per-app time. One of them must change.
+- **Per-app time.** The Mac app keeps minutes per app for time outside your goals (14 days), but [0004](0004-where-time-goes.md) rejected per-app time. [PRIVACY](../../PRIVACY.md) now says what the code does. Next: change the code to time by state, as 0004 decided.
