@@ -8,6 +8,7 @@
 > - **What:** free, open-source tools that help you get back into your work after an interruption.
 > - **For:** people with non-linear minds: ADHD, autism, dyslexia, or no label at all.
 > - **Try it:** [Norte](norte/README.md#try-it-in-2-minutes), a focus companion for Mac and Chrome. Nothing leaves your device.
+> - **Who builds it:** a dyslexic designer, with the neurodivergent community, on our own terms. Not a tool to make you fit: a companion that adapts to you.
 
 Most AI and productivity tools are designed for people who think in straight lines: long blocks of text, no pacing, no exit points. For people with ADHD, autism or dyslexia, that design adds load instead of removing it.
 
