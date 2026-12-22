@@ -46,7 +46,7 @@ export const HERE = {
 /** Ajudas pequenas. Cada grupo só entra se o mês mostrar que pode fazer sentido. */
 export const HELPS = {
   sessions: [
-    "Try a shorter session. Ten minutes is enough to begin.",
+    "Try the shortest session. You can always start another one.",
     "Stopping early? Pick a smaller piece of the task.",
     "Choose the time you have, not the time the task needs.",
     "Name one small thing to do, instead of the whole project.",
