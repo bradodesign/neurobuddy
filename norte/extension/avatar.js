@@ -33,7 +33,7 @@ export function setupAvatar(onChange) {
     if ($("photoView").src) URL.revokeObjectURL($("photoView").src);
     photo = blob; drop.classList.toggle("has", !!blob);
     if (blob) $("photoView").src = URL.createObjectURL(blob); else $("photoView").removeAttribute("src");
-    $("dropText").textContent = blob ? "Choose another photo" : "Drop a photo of you here, or choose one";
+    $("dropText").textContent = blob ? "Change photo" : "Drop a photo of you here, or choose one";
   };
   const take = async (file) => {
     if (!file) return;
