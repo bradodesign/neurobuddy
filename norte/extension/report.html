@@ -6,15 +6,15 @@
 <title>Norte — monthly report</title>
 <link rel="stylesheet" href="ui.css">
 <style>
-  body { max-width: 980px; margin: 0 auto; padding: 40px 24px 56px; font-size: 16px; }
-  h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1; letter-spacing: -.03em; margin: 0 0 10px; }
+  body { max-width: 980px; margin: 0 auto; padding: 24px 24px 40px; font-size: 16px; }
+  h1 { font-size: clamp(32px, 5vw, 42px); line-height: 1; letter-spacing: -.03em; margin: 0 0 10px; }
   h2 { font-size: 26px; line-height: 1.1; margin: 0 0 8px; }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 24px; align-items: end; margin-bottom: 32px; }
-  .top p { font-size: 17px; margin: 0; max-width: 34ch; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 24px; align-items: end; margin-bottom: 18px; }
+  .top p { font-size: 16px; margin: 0; }
   .top label { margin-top: 0; } .top select { width: 100%; font-weight: 600; }
   /* As peças encaixam umas nas outras, como nos Cases do uxmessy.com: sem espaço, só o canto redondo. */
   .tiles { display: grid; grid-template: "fig main s1" auto "fig main s2" auto "step spoke spoke" auto "end end end" auto "helps helps helps" auto / 280px minmax(0, 1fr) 232px; }
-  .tile { background: var(--surface2); border-radius: 24px; padding: 24px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; box-sizing: border-box; }
+  .tile { background: var(--surface2); border-radius: 22px; padding: 18px 22px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; box-sizing: border-box; }
   .fig { grid-area: fig; padding: 0; overflow: hidden; background: var(--fig); justify-content: flex-end; } .fig img { width: 100%; height: auto; display: block; }
   .fig { position: relative; } .fig picture { position: relative; } .halo { position: absolute; left: -11%; bottom: 0; width: 100%; aspect-ratio: 1; fill: var(--focus); overflow: visible; }
   .who { position: absolute; z-index: 1; top: 12px; left: 12px; right: 12px; display: grid; justify-items: end; pointer-events: none; }
@@ -25,21 +25,21 @@
   .fig .mine { position: relative; max-height: 100%; object-fit: contain; object-position: bottom; }
   .main { grid-area: main; } .s1 { grid-area: s1; } .s2 { grid-area: s2; } .step { grid-area: step; } .spoke { grid-area: spoke; }
   .empty { grid-area: 1 / 2 / 3 / 4; justify-content: center; gap: 0; }
-  .num { fill: var(--fg); display: block; align-self: flex-start; height: 52px; } .main .num { height: 92px; }
-  .tile p { margin: 0; font-size: 17px; line-height: 1.35; } .tile p.count { margin: 8px 0 0; font-size: 15px; color: var(--mut); }
-  .main p { font: 600 24px/1.1 var(--display); letter-spacing: -.01em; margin-bottom: 18px; }
-  .cal { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 330px; }
+  .num { fill: var(--fg); display: block; align-self: flex-start; height: 38px; } .main .num { height: 64px; }
+  .tile p { margin: 0; font-size: 16px; line-height: 1.3; } .tile p.count { margin: 4px 0 0; font-size: 15px; color: var(--mut); }
+  .main p { font: 600 22px/1.1 var(--display); letter-spacing: -.01em; margin-bottom: 12px; }
+  .cal { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; }
   .cal i { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 500 13px var(--sans); color: var(--fg); background: var(--dot-off); }
   .cal i.on { background: var(--focus); color: var(--on-brand); font-weight: 700; }
-  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; } .nums .num { height: 34px; margin-bottom: 12px; } .nums p { font-size: 15px; }
-  .spoke { gap: 22px; } .spoke h2 { margin: 0; font-size: 22px; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; } .nums .num { height: 28px; margin-bottom: 8px; } .nums p { font-size: 15px; }
+  .spoke h2 { margin: 0; font-size: 20px; }
   /* duas peças encostadas: em cima o título, em baixo o que o completa */
   .end, .helps { background: var(--fig); }
-  .end { grid-area: end; margin: 0; flex-direction: row; justify-content: flex-start; align-items: center; gap: 22px; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; } .end .num { align-self: center; flex: none; }
+  .end { grid-area: end; margin: 0; flex-direction: row; justify-content: flex-start; align-items: center; gap: 18px; font-size: 26px; line-height: 1.1; letter-spacing: -.02em; } .end .num { align-self: center; flex: none; }
   .helps { grid-area: helps; display: grid; grid-template-columns: 256px 1fr; gap: 24px; }
   .helps p { font-weight: 700; }
   .helps ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .helps li { font-size: 17px; line-height: 1.35; }
+  .helps li { font-size: 16px; line-height: 1.35; }
   dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; padding: 0; border: 0; border-radius: 24px; background: transparent; color: var(--fg); overflow: auto; }
   dialog::backdrop { background: rgba(6, 18, 20, .6); }
   dialog section { background: var(--surface2); border-radius: 24px; padding: 28px; }
@@ -57,18 +57,24 @@
   .file { position: relative; display: inline-grid; place-items: center; height: 46px; margin: 0; padding: 0 20px; border: 1px solid var(--bd-strong); border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--fg); overflow: hidden; } .file:hover { background: var(--fig); } .file:focus-within { outline: 2px solid var(--focus-text); outline-offset: 2px; }
   dialog .code { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--fig); } dialog .code strong { white-space: nowrap; letter-spacing: .04em; }
   dialog .ok { margin: 14px 0 0; }
-  .send { background: var(--surface2); border-radius: 24px; padding: 28px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
-  .send p { margin: 0 0 4px; font-size: 17px; line-height: 1.45; } .send p.ok { font-size: 15px; margin-top: 12px; min-height: 0; } .send p.ok:empty { display: none; } .send a { display: inline; margin: 0; font-size: inherit; color: inherit; }
-  .send :is(input, select, textarea) { background-color: var(--field); border-color: var(--bd-strong); } .send label { font-size: 15px; color: var(--fg); } .send details { border-bottom: 1px solid var(--bd); padding-bottom: 14px; }
-  .send summary { margin: 0; padding: 12px 0 0; font-size: 16px; } .send pre { background: var(--fig); overflow-wrap: anywhere; }
+  /* outro assunto: fica à parte, com o botão como a maior ação da página */
+  .send { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
+  .send > div { background: var(--surface2); border-radius: 22px; padding: 20px 22px; }
+  .send h2 { font-size: 24px; margin: 0 0 6px; } .send p { margin: 0; font-size: 16px; line-height: 1.45; } .send p.ok { font-size: 15px; margin-top: 8px; min-height: 0; } .send p.ok:empty { display: none; } .send a { display: inline; margin: 0; font-size: inherit; color: inherit; }
+  #share { margin: 0; padding: 20px 22px; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 18px; min-height: 150px; max-height: 210px; background: var(--brand); color: var(--on-brand); font: 600 26px/1.05 var(--display); letter-spacing: -.02em; text-align: left; transition: background .15s; }
+  #share.sent { background: var(--fig); color: var(--fg); }
+  #share:not(.sent):hover { background: var(--brand-hover); } #share:disabled { opacity: .5; cursor: default; } #share svg { align-self: flex-end; width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #unshare { width: auto; padding: 0 18px; height: 42px; margin-top: 12px; }
+  .send :is(input, select, textarea) { background-color: var(--field); border-color: var(--bd-strong); } .send label { font-size: 15px; color: var(--fg); } .send details { border-top: 1px solid var(--bd); padding-bottom: 12px; } .send details:first-of-type { margin-top: 14px; }
+  .send summary { margin: 0; padding: 12px 0 0; font-size: 15px; } .send pre { background: var(--fig); overflow-wrap: anywhere; }
   textarea { min-height: 60px; }
   pre { white-space: pre-wrap; background: var(--surface2); padding: 18px; border-radius: 14px; font: 14px/1.6 var(--sans); margin: 8px 0 0; }
   summary { cursor: pointer; font-weight: 600; margin: 18px 0 0; padding: 6px 0; }
   .act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
   .act button { width: auto; margin: 0; padding: 0 20px; height: 46px; } .act button.cut { padding: 0; } .act .cut span { padding: 0 24px; }
   .ok { font-size: 15px; min-height: 1.5em; }
-  @media (max-width: 860px) { .send { grid-template-columns: 1fr; } .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "end end" auto "helps helps" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } .helps { grid-template-columns: 1fr; gap: 20px; } }
-  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" "helps helps" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { font-size: 23px; gap: 16px; } .helps { gap: 16px; } .helps ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .send { grid-template-columns: minmax(0, 1fr) 220px; } .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "end end" auto "helps helps" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } .helps { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .send { grid-template-columns: 1fr; } #share { min-height: 128px; } .cal { grid-template-columns: repeat(8, 1fr); } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" "helps helps" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { font-size: 23px; gap: 16px; } .helps { gap: 16px; } .helps ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -86,15 +92,10 @@
   <section class="send" aria-labelledby="sendTitle">
     <div>
       <h2 id="sendTitle">Help Norte get better</h2>
-      <p>Press the button and this month’s numbers go to UX Messy. No name, no email, no sites, no tasks.</p>
-      <div class="act">
-        <button id="share" type="button" class="cut"><span id="shareText">Share this month</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
-        <button class="ghost" id="unshare" type="button" hidden>Delete what I shared</button>
-      </div>
+      <p>This month’s numbers go to UX Messy. No name, no email, no sites, no tasks.</p>
       <p class="ok" id="shareState"></p>
       <p class="ok" id="ok" role="status"></p>
-    </div>
-    <div>
+      <button class="ghost" id="unshare" type="button" hidden>Delete what I shared</button>
       <details><summary>Add an answer (optional)</summary>
         <label for="score">From 1 to 5, did Norte help you this month?</label>
         <select id="score"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
@@ -106,9 +107,10 @@
       </details>
       <details><summary>See exactly what is sent</summary><pre id="preview"></pre>
         <div class="act"><button class="ghost" id="copy">Copy text</button><button class="ghost" id="download">Download (.json)</button></div>
+        <p class="ok">We keep it for up to 12 months. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
       </details>
-      <p class="ok">We keep it for up to 12 months. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
     </div>
+    <button id="share" type="button"><span id="shareText">Share this month</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
   </section>
 
   <dialog id="avatar" aria-labelledby="avatarTitle">

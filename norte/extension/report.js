@@ -155,7 +155,7 @@ function drawShare() {
   const key = $("month").value, has = !!shared[key];
   $("shareText").textContent = has ? "Share it again" : "Share this month";
   $("share").disabled = !stats[key]?.activeDays.length;
-  $("unshare").hidden = !has;
+  $("unshare").hidden = !has; $("share").classList.toggle("sent", has);
   $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "Nothing has been sent.";
 }
 $("month").addEventListener("input", () => { drawShare(); done(""); });
