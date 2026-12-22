@@ -101,7 +101,7 @@ extension View {
     func muted(_ size: CGFloat = 12) -> some View { font(Theme.body(size)).foregroundColor(Theme.muted) }
 }
 
-/// Duas peças que se tocam, como os botões do uxmessy.com: o símbolo e o texto.
+/// Duas peças que se tocam, como os botões do uxmessy.com: o texto e, à direita, o símbolo.
 struct CutButton: View {
     enum Symbol { case mark, arrow, check }
     let symbol: Symbol
@@ -111,11 +111,11 @@ struct CutButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 0) {
-                icon.frame(width: 38, height: 38).background(piece)
                 Text(title).font(Theme.body(13, .semibold))
-                    .padding(.trailing, 38)
+                    .padding(.leading, 38)
                     .frame(maxWidth: .infinity, minHeight: 38)
                     .background(piece)
+                icon.frame(width: 38, height: 38).background(piece)
             }
             .foregroundColor(Theme.onBrand)
             .contentShape(Rectangle())
