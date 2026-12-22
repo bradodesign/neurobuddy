@@ -72,6 +72,7 @@ function drawTiles(key) {
   drawPerson(fig);
   fig.prepend(halo());
   fig.append(who());
+  document.querySelector(".send").hidden = !days; // sem números não há nada para partilhar
   if (!key || !days) {
     const t = el("div", "tile main empty");
     t.append(el("h2", "", "Nothing here yet"), el("p", "", "Norte starts counting when you plan a day or start a session."));
@@ -134,10 +135,10 @@ function drawShare() {
   $("shareSub").textContent = has ? "Change it or delete it" : "Add feedback if you like";
   $("openShare").classList.toggle("sent", has);
   $("openShare").disabled = !stats[key]?.activeDays.length;
-  $("attached").textContent = `${name} is attached`;
+  $("attached").textContent = name;
   $("sendText").textContent = has ? "Send again" : "Send";
   $("unshare").hidden = !has;
-  $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "Nothing is sent until you press Send. We keep it for up to 12 months, and you can delete it before.";
+  $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "We keep it for up to 12 months. You can delete it before.";
   $("auto").checked = !!auto; $("autoState").textContent = auto ? "On" : "Off";
   $("autoFrom").textContent = `, starting with ${monthName(auto?.since ?? monthKey())}`;
 }

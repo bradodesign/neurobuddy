@@ -21,9 +21,15 @@ struct Carry: Codable {
 }
 
 enum DayLogic {
+    /// O dia só vira a esta hora: quem trabalha depois da meia-noite ainda está no mesmo dia. Igual a core.json → day.startHour.
+    static let startHour = 5
+
     /// Data local AAAA-MM-DD (o dia é o teu, não UTC).
-    static func key(_ d: Date = Date()) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+    static func key(_ now: Date = Date()) -> String {
+        let cal = Calendar.current
+        let late = cal.component(.hour, from: now) < startHour
+        let d = late ? (cal.date(byAdding: .day, value: -1, to: now) ?? now) : now
+        let c = cal.dateComponents([.year, .month, .day], from: d)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 

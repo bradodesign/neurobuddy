@@ -14,6 +14,7 @@ async function render() {
   const { session, prefs = {}, plan, carry } = await chrome.storage.local.get(["session", "prefs", "plan", "carry"]);
   const { last, drift } = await chrome.storage.session.get(["last", "drift"]);
   const now = Date.now();
+  if (session && now >= session.endsAt) { await send("check"); if (!(await chrome.storage.local.get(["session"])).session) return render(); }
 
   $("hello").textContent = prefs.name ? `Hi, ${prefs.name}` : core.appName;
   const fresh = last && now < last.until;
@@ -37,7 +38,7 @@ function renderRunning(session, drift, now) {
   $("info").textContent = session.minutes ? `${session.minutes} min session` : "";
   drawWaves();
   drawDots(session.minutes ? 1 - left / session.minutes : 0);
-  $("snoozeText").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Mute 15 min";
+  $("snoozeText").textContent = drift && isSnoozed(drift, now) ? `Unmute (${Math.ceil((drift.snoozeUntil - now) / 60000)} min)` : "Mute 15 min";
 }
 
 /** Círculos de pontos à volta, muito leves, só no foco. Parados. */
@@ -111,11 +112,12 @@ $("planGo").onclick = async () => {
   await send("plan", { goals: [...document.querySelectorAll("#morning .g")].map((el) => el.value) });
   render();
 };
+document.querySelectorAll("#morning .g").forEach((el) => { el.onkeydown = (e) => { if (e.key === "Enter") $("planGo").click(); }; });
 $("planSkip").onclick = async () => { await send("plan", { goals: [] }); render(); };
 
 $("start").onclick = async () => {
   const task = $("task").value.trim();
-  if (!task) return $("task").focus();
+  if (!task) { $("msg").hidden = false; $("msg").textContent = "Write what you are going to do first."; return $("task").focus(); }
   await send("start", { task, minutes: Number($("mins").value) });
   render();
 };

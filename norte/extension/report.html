@@ -59,6 +59,7 @@
   dialog .ok { margin: 14px 0 0; }
   /* outro assunto: uma faixa pequena à parte, com um só botão */
   .send { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+  .send[hidden] { display: none; }
   .send > div { background: var(--surface2); border-radius: 22px; padding: 18px 22px; }
   .send h2 { font-size: 22px; margin: 0; } .send p.ok { margin: 4px 0 0; font-size: 15px; line-height: 1.4; min-height: 0; } .send p.ok:empty { display: none; } .send a { display: inline; margin: 0; font-size: inherit; color: inherit; }
   .send .auto { align-items: center; margin: 10px 0 0; font-size: 16px; font-weight: 600; cursor: pointer; } .auto .state { font-size: 15px; font-weight: 500; color: var(--mut); }
@@ -69,13 +70,15 @@
   #openShare { margin: 0; padding: 18px 22px; border-radius: 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; background: var(--brand); color: var(--on-brand); text-align: left; transition: background .15s; }
   #openShare:hover { background: var(--brand-hover); } #openShare:disabled { opacity: .5; cursor: default; } #openShare span { align-self: flex-start; display: grid; gap: 6px; } #openShare b { font: 600 26px/1.05 var(--display); letter-spacing: -.02em; } #openShare small { font-size: 15px; font-weight: 500; }
   #openShare svg { flex: none; width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #openShare.sent { background: var(--fig); color: var(--fg); }
-  dialog label { font-size: 15px; color: var(--fg); font-weight: 600; } dialog textarea { background: var(--field); border-color: var(--bd-strong); font-size: 16px; min-height: 68px; } dialog #noNames { margin-top: 8px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .two label { margin-top: 0; }
+  dialog label { font-size: 15px; color: var(--fg); font-weight: 600; } dialog textarea { background: var(--field); border-color: var(--bd-strong); font-size: 16px; line-height: 1.4; min-height: calc(4.2em + 20px); field-sizing: content; resize: none; }
   .rate { border: 0; margin: 0 0 18px; padding: 0; } .rate legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 600; } #rate { display: grid; grid-template-columns: repeat(5, 1fr); }
   #rate label { position: relative; display: grid; place-items: center; height: 62px; margin: 0; border-radius: 16px; background: var(--fig); cursor: pointer; } #rate .num { height: 28px; align-self: center; pointer-events: none; }
   #rate input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } #rate label:hover { background: var(--soft-hover); } #rate label:has(:checked) { background: var(--focus); } #rate label:has(:checked) .num { fill: var(--on-brand); } #rate label:has(:focus-visible) { outline: 2px solid var(--focus-text); outline-offset: 2px; }
   dialog p.ends-of { display: flex; justify-content: space-between; margin: 6px 2px 0; font-size: 14px; color: var(--mut); }
-  .file-on { display: flex; gap: 14px; align-items: center; } .file-on svg { flex: none; box-sizing: border-box; width: 42px; height: 42px; padding: 9px; border-radius: 50%; background: var(--focus); fill: none; stroke: var(--on-brand); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .file-on span { display: grid; gap: 2px; font-size: 17px; } .file-on small { font-size: 15px; color: var(--mut); }
+  /* o mês preso com um clipe, meio de fora, como um anexo */
+  .file-on { position: relative; margin-top: 6px; padding: 16px 20px 16px 62px; border-radius: 16px; background: var(--fig); } .file-on svg { position: absolute; left: 24px; top: -16px; width: 21px; height: 46px; fill: none; stroke: var(--fg); stroke-width: 1.9; stroke-linecap: round; transform: rotate(-8deg); } .file-on span { display: grid; gap: 2px; font-size: 17px; } .file-on small { font-size: 15px; color: var(--fg); }
+  #shareBox section { padding: 22px 28px; } #shareBox .rate { margin-bottom: 12px; }
+  .foot { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 8px -28px -22px; padding: 10px 28px 22px; background: var(--surface2); border-radius: 0 0 24px 24px; } .foot { flex-wrap: wrap; } dialog .foot p.ok { flex: 1 0 100%; margin: 0; min-height: 0; font-weight: 600; } .foot p.ok:empty { display: none; } .foot p.small { margin: 0; display: grid; gap: 6px; justify-items: start; } .foot button.link { width: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-decoration: underline; cursor: pointer; } .foot .cut { width: auto; margin: 0; flex: none; font-size: 18px; } .foot .cut > * { height: 56px; } .foot .cut > span { padding: 0 40px; } .foot .cut > svg { width: 56px; padding: 16px; }
   dialog summary { font-size: 15px; margin: 12px 0 0; } dialog pre { background: var(--fig); overflow-wrap: anywhere; }
   textarea { min-height: 60px; }
   pre { white-space: pre-wrap; background: var(--surface2); padding: 18px; border-radius: 14px; font: 14px/1.6 var(--sans); margin: 8px 0 0; }
@@ -93,7 +96,7 @@
     .send { margin-top: 32px; grid-template-columns: minmax(0, 1fr) 360px; } .send > div, #openShare { padding: 24px 26px; border-radius: 24px; } #openShare b { font-size: 30px; }
   }
   @media (max-width: 860px) { .send { grid-template-columns: minmax(0, 1fr) 220px; } .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "end end" auto "helps helps" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } .helps { grid-template-columns: 1fr; gap: 20px; } }
-  @media (max-width: 560px) { .two { grid-template-columns: 1fr; }  .top { grid-template-columns: 1fr; } .send { grid-template-columns: 1fr; } .cal { grid-template-columns: repeat(8, 1fr); } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" "helps helps" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { font-size: 23px; gap: 16px; } .helps { gap: 16px; } .helps ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) {  .top { grid-template-columns: 1fr; } .send { grid-template-columns: 1fr; } .cal { grid-template-columns: repeat(8, 1fr); } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" "helps helps" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { font-size: 23px; gap: 16px; } .helps { gap: 16px; } .helps ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -112,7 +115,7 @@
     <div>
       <h2 id="sendTitle">Help Norte get better</h2>
       <label class="tick auto"><input type="checkbox" role="switch" id="auto" aria-describedby="autoNote"><span>Share every month automatically</span><span class="state" id="autoState" aria-hidden="true">Off</span></label>
-      <p class="ok" id="autoNote">Norte sends the numbers when each month ends<span id="autoFrom"></span>. No name, no sites, no tasks. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
+      <p class="ok" id="autoNote">Norte sends the numbers when each month ends<span id="autoFrom"></span>. No name, no sites, no tasks. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">Privacy and terms</a></p>
       <p class="ok" id="autoOk" role="status"></p>
     </div>
     <button id="openShare" type="button" aria-haspopup="dialog"><span><b id="shareText">Share this month</b><small id="shareSub">Add feedback if you like</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
@@ -122,25 +125,23 @@
     <section>
       <button type="button" class="x" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <h2 id="shareTitle">How was your month with Norte?</h2>
-      <p>Every answer is optional.</p>
+      <p id="noNames">Every answer is optional. Leave out names and anything private.</p>
       <fieldset class="rate"><legend>Did Norte help you?</legend>
         <div id="rate"></div>
         <p class="ends-of"><span>Not at all</span><span>A lot</span></p>
       </fieldset>
-      <div class="two">
-        <div><label for="helped">What helped?</label><textarea id="helped" maxlength="500"></textarea></div>
-        <div><label for="annoyed">What can we improve?</label><textarea id="annoyed" maxlength="500" aria-describedby="noNames"></textarea></div>
-      </div>
-      <p class="small" id="noNames">Leave out names and anything private.</p>
+      <label for="helped">What helped?</label>
+      <textarea id="helped" rows="3" maxlength="500"></textarea>
+      <label for="annoyed">What can we improve?</label>
+      <textarea id="annoyed" rows="3" maxlength="500" aria-describedby="noNames"></textarea>
     </section>
     <section>
-      <div class="file-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong id="attached"></strong><small>Goes with your feedback. Numbers only, no name or email.</small></span></div>
+      <div class="file-on"><svg viewBox="0 0 20 44" aria-hidden="true"><path d="M15.5 14v17a5.5 5.5 0 0 1-11 0V11a3.8 3.8 0 0 1 7.6 0v18.5a2 2 0 0 1-4 0V14"/></svg><span><strong id="attached"></strong><small>Attached to your feedback. Numbers only, no name or email.</small></span></div>
       <details><summary>See exactly what is sent</summary><pre id="preview"></pre>
         <div class="act"><button class="ghost" id="copy" type="button">Copy text</button><button class="ghost" id="download" type="button">Download (.json)</button></div>
       </details>
-      <div class="act"><button id="share" type="button" class="cut"><span id="sendText">Send</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><button class="ghost" id="unshare" type="button" hidden>Delete what I shared</button></div>
-      <p class="ok" id="ok" role="status"></p>
       <p class="small" id="shareState"></p>
+      <div class="foot"><p class="ok" id="ok" role="status"></p><p class="small"><a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">Privacy and terms</a><button class="link" id="unshare" type="button" hidden>Delete what I shared</button></p><button id="share" type="button" class="cut"><span id="sendText">Send</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
     </section>
   </dialog>
   <dialog id="avatar" aria-labelledby="avatarTitle">
@@ -156,7 +157,7 @@
       <div class="act"><button id="avatarSend" type="button" class="cut"><span>Send photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
       <p class="ok" id="avatarOk" role="status"></p>
       <p class="code" id="avatarCode" hidden>Your code is <strong id="avatarCodeText"></strong>. Use it to ask about your photo, or to have it deleted.</p>
-      <p class="small">Your photo goes by email to Gustavo, who runs UX Messy. We delete it when we send the drawing, or within 30 days. Changed your mind? Write to <a href="mailto:g.brado@uxmessy.com">g.brado@uxmessy.com</a>. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
+      <p class="small">Your photo goes by email to Gustavo, who runs UX Messy. We delete it when we send the drawing, or within 30 days. Changed your mind? Write to <a href="mailto:g.brado@uxmessy.com">g.brado@uxmessy.com</a>. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">Privacy and terms</a></p>
     </section>
     <section>
       <h3>Got your drawing?</h3>

@@ -49,3 +49,12 @@ test("frases sem nome não deixam vírgulas soltas", () => {
   assert.equal(say("closedEmpty", { name: "Sam" }), "Day closed, Sam. See you tomorrow.");
   assert.throws(() => say("nada"));
 });
+
+test("depois da meia-noite ainda é o mesmo dia, até às 5h", () => {
+  const plan = newPlan(["Finish the slides"], new Date(2026, 9, 19, 22));
+  const night = new Date(2026, 9, 20, 3, 50), morning = new Date(2026, 9, 20, 5, 1);
+  assert.equal(needsMorning(plan, night), false);
+  assert.equal(shouldPromptClose(plan, night), true);
+  assert.equal(needsMorning(plan, morning), true);
+  assert.equal(dayKey(new Date(2027, 0, 1, 1)), "2026-12-31");
+});

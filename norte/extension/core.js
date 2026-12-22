@@ -46,7 +46,8 @@ export default {
   },
   "day": {
     "maxGoals": 3,
-    "closeHour": 17
+    "closeHour": 17,
+    "startHour": 5
   },
   "phrases": {
     "drift": [

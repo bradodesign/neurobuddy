@@ -3,7 +3,7 @@
 // Em disco (storage.local): prefs, plano de hoje, carry (primeiro passo de amanhã), sessão ativa.
 // Só em memória (storage.session): estado de deriva e avisos. Sem registo do que visitas.
 import core from "./core.js";
-import { classify, newState, noteFocus, observeIdle, snooze, tick, activeMinutes } from "./drift.js";
+import { classify, isSnoozed, newState, noteFocus, observeIdle, snooze, tick, activeMinutes } from "./drift.js";
 import { dayKey, needsMorning, shouldPromptClose, newPlan, closeDay } from "./day.js";
 import { say } from "./say.js";
 import { nextClip } from "./voice.js";
@@ -113,6 +113,8 @@ chrome.tabs.onUpdated.addListener((_id, info, tab) => {
   if (info.url && tab.active) onFocus(info.url);
 });
 
+const GONE = 5 * 60000;
+
 async function focusTick() {
   const session = await disk.get("session");
   if (!session) { chrome.alarms.clear("tick"); return; }
@@ -122,6 +124,11 @@ async function focusTick() {
   if (now >= session.endsAt) {
     await disk.del("session");
     chrome.alarms.clear("tick");
+    // Acabou com o Chrome fechado: não sabemos como correu, por isso não conta para lado nenhum.
+    if (now - session.endsAt > GONE) {
+      await ambient(`“${session.task}” ran out of time while Chrome was closed.`, "");
+      return;
+    }
     await track("sessionEnd");
     await deliver(say("end", { name: prefs.name, task: session.task }), "✓", prefs, "end");
     return;
@@ -179,6 +186,15 @@ const ensureDayAlarm = () => chrome.alarms.create("day", { delayInMinutes: 0.1, 
 chrome.runtime.onInstalled.addListener(ensureDayAlarm);
 chrome.runtime.onStartup.addListener(ensureDayAlarm);
 
+// O Chrome pode perder os alarmes ao reiniciar: se há uma sessão a meio, volta a ligá-la.
+async function resumeSession() {
+  if (!(await disk.get("session"))) return;
+  if (!(await chrome.alarms.get("tick"))) chrome.alarms.create("tick", { periodInMinutes: 0.5 });
+}
+chrome.runtime.onInstalled.addListener(resumeSession);
+chrome.runtime.onStartup.addListener(resumeSession);
+resumeSession();
+
 chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name === "tick") return focusTick();
   if (a.name === "day") return dayTick();
@@ -205,15 +221,18 @@ const handlers = {
     await clearAmbient();
     chrome.alarms.create("tick", { periodInMinutes: 0.5 });
   },
+  // A janela abriu depois da hora: fecha já a sessão, sem esperar pelo próximo sinal.
+  async check() { await focusTick(); },
   async stop() {
     if (await disk.get("session")) await track("sessionStop");
     await endSession();
   },
   async snooze() {
     const s = await getDrift();
-    snooze(s, Date.now());
+    const now = Date.now(), undo = isSnoozed(s, now);
+    if (undo) s.snoozeUntil = 0; else snooze(s, now);
     await mem.set("drift", s);
-    await track("snooze");
+    if (!undo) await track("snooze");
   },
   async plan({ goals }) {
     const plan = newPlan(goals);
