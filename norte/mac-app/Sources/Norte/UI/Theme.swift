@@ -195,7 +195,7 @@ struct Ring: View {
     let size: CGFloat
     let line: CGFloat
     var color: Color = Theme.focus
-    private var count: Int { size > 50 ? 24 : 12 }
+    private var count: Int { size > 50 ? 30 : 12 }
     var body: some View {
         ZStack {
             ForEach(0..<count, id: \.self) { i in
@@ -215,7 +215,7 @@ struct DotWaves: View {
     var body: some View {
         Canvas { ctx, size in
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let rings: [(radius: CGFloat, dot: CGFloat, opacity: Double)] = [(92, 1.4, 0.3), (120, 1.8, 0.24), (152, 2.2, 0.18)]
+            let rings: [(radius: CGFloat, dot: CGFloat, opacity: Double)] = [(98, 1.4, 0.3), (126, 1.8, 0.24), (158, 2.2, 0.18)]
             for (radius, dot, opacity) in rings {
                 let n = Int(Double(radius) * 2 * Double.pi / 11)
                 for i in 0..<n {

@@ -372,15 +372,18 @@ struct FocusView: View {
         if let s = m.session {
             VStack(spacing: 8) {
                 ZStack {
-                    Ring(progress: m.progress, size: 108, line: 6)
-                    Text("\(m.minutesLeft)").font(Theme.display(32))
+                    Ring(progress: m.progress, size: 148, line: 7)
+                    VStack(spacing: 9) {
+                        DotNumber(text: "\(m.minutesLeft)", cell: 6.4)
+                        Text("min left").font(Theme.body(12, .semibold))
+                    }
                 }
                 .background(DotWaves())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(m.minutesLeft) of \(s.minutes) minutes left")
                 Text(s.task).font(Theme.display(20)).multilineTextAlignment(.center)
                     .lineLimit(3).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-                Text("min left of \(s.minutes)").muted()
+                Text("\(s.minutes) min session").muted()
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)

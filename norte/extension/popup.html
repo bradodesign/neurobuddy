@@ -16,13 +16,14 @@
   .task { font-size:17px; margin:4px 0; line-height: 1.25; }
   .msg { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--focus-deep); border: 1px solid var(--bd); }
   body { position:relative; overflow-x:hidden; }
-  .now { position:relative; text-align:center; padding: 22px 0 14px; }
+  .now { position:relative; text-align:center; padding: 14px 0 14px; }
   .now .task { font-size:24px; line-height:1.1; letter-spacing:-.02em; margin: 14px 0 6px; }
-  .waves { position:absolute; left:50%; top:76px; width:560px; height:560px; margin:-280px; fill: var(--fg); pointer-events:none;
+  .waves { position:absolute; left:50%; top:92px; width:560px; height:560px; margin:-280px; fill: var(--fg); pointer-events:none;
            -webkit-mask: linear-gradient(#000 55%, transparent 62%); mask: linear-gradient(#000 55%, transparent 62%); }
-  .ring { position:relative; width:108px; height:108px; margin:0 auto; display:grid; place-items:center; font: 600 34px var(--display); }
+  .ring { position:relative; width:156px; height:156px; margin:0 auto; display:grid; place-content:center; justify-items:center; gap:9px; font-size:13px; font-weight:600; }
+  .num { display:block; height:46px; fill: var(--fg); }
   .now ~ * { position:relative; background: var(--surface); }
-  .ring svg { position:absolute; inset:0; fill: var(--dot-off); }
+  #dots { position:absolute; inset:0; fill: var(--dot-off); }
   .ring .on { fill: var(--focus); }
   .row { display:flex; justify-content:space-between; margin-top:12px; }
   .row a { margin:0; }
@@ -60,7 +61,7 @@
   <section id="running" hidden>
     <div class="now">
       <svg class="waves" id="waves" viewBox="-280 -280 560 560" aria-hidden="true"></svg>
-      <div class="ring"><svg id="dots" viewBox="0 0 84 84" aria-hidden="true"></svg><span id="left"></span></div>
+      <div class="ring"><svg id="dots" viewBox="0 0 156 156" aria-hidden="true"></svg><span id="left"></span><span>min left</span></div>
       <div class="task" id="curTask"></div><div class="mut" id="info"></div>
     </div>
     <div class="pair"><button class="ghost" id="snooze">Mute 15 min</button><button class="ghost" id="stop">End session</button></div>
