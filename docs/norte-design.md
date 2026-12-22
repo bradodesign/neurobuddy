@@ -45,6 +45,6 @@ The colours live in `norte/extension/ui.css` and `norte/mac-app/Sources/Norte/UI
 
 ![Your month in Norte: 18 days, 79% of sessions finished, 71% of goals done, shown as dots. Example numbers.](images/norte-month.png)
 
-The pieces fit together with no gap, and the big numbers are written in dots, as in the [Cases](https://uxmessy.com/cases/) on uxmessy.com. Each percentage comes with its count in words. It shows what happened, with no score and no comparison with other people. The numbers above are an example. Sending them is a separate step, lower on the page, and you see every line first.
+The pieces fit together with no gap, and the big numbers are written in dots, as in the [Cases](https://uxmessy.com/cases/) on uxmessy.com. Each percentage comes with its count in words. Two short sentences close the page: one about coming back, one about what stayed open or about next month. They state what happened, with no praise and no blame, and they change every month. To add or edit one, open `norte/extension/notes.js`. It shows what happened, with no score and no comparison with other people. The numbers above are an example. Sending them is a separate step, lower on the page, and you see every line first.
 
 *Illustrations by UX Messy, made with AI. The people in them are invented.*

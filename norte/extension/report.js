@@ -1,3 +1,4 @@
+import { monthNotes } from "./notes.js";
 import core from "./core.js";
 import { buildReport, emptyMonth, prevMonthKey } from "./stats.js";
 
@@ -87,12 +88,14 @@ function drawTiles(key) {
     const d = el("div"); d.append(dotNumber(String(v)), el("p", "", l)); nums.append(d);
   }
   spoke.append(el("h2", "", "When Norte spoke"), nums);
+  const notes = el("div", "notes");
+  notes.append(...monthNotes(key, m).map((t) => el("p", "", t)));
   $("tiles").replaceChildren(fig,
     tile("main", days, plural(days, "day with Norte", "days with Norte"), dots(inMonth, (i) => m.activeDays.includes(i + 1), "dots cal", (i) => i + 1)),
     share("s1", m.sessions.completed, m.sessions.started, "of your focus sessions went to the end", "sessions"),
     share("s2", m.closes.goalsDone, m.plans.goals, "of your goals got done", "goals"),
     tile("step", m.closes.withNextStep, plural(m.closes.withNextStep, "day closed with tomorrow’s first step ready", "days closed with tomorrow’s first step ready")),
-    spoke);
+    spoke, notes);
 }
 
 let current = null;
