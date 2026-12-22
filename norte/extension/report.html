@@ -9,9 +9,9 @@
   body { max-width: 980px; margin: 0 auto; padding: 40px 24px 56px; font-size: 16px; }
   h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1; letter-spacing: -.03em; margin: 0 0 10px; }
   h2 { font-size: 26px; line-height: 1.1; margin: 0 0 8px; }
-  .top { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; margin-bottom: 32px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 24px; align-items: end; margin-bottom: 32px; }
   .top p { font-size: 17px; margin: 0; max-width: 34ch; }
-  .top label { margin-top: 0; } .top select { width: 200px; font-weight: 600; }
+  .top label { margin-top: 0; } .top select { width: 100%; font-weight: 600; }
   /* As peças encaixam umas nas outras, como nos Cases do uxmessy.com: sem espaço, só o canto redondo. */
   .tiles { display: grid; grid-template: "fig main s1" auto "fig main s2" auto "step spoke spoke" auto / 280px minmax(0, 1fr) 232px; }
   .tile { background: var(--surface2); border-radius: 24px; padding: 24px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; box-sizing: border-box; }
