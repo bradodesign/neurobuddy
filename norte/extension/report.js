@@ -124,7 +124,7 @@ function drawShare() {
   $("share").disabled = !stats[key]?.activeDays.length;
   $("unshare").hidden = !has; $("share").classList.toggle("sent", has);
   $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "This month has not been sent.";
-  $("auto").checked = !!auto;
+  $("auto").checked = !!auto; $("autoState").textContent = auto ? "On" : "Off";
   $("autoFrom").textContent = `, starting with ${monthName(auto?.since ?? monthKey())}`;
 }
 $("month").addEventListener("input", () => { drawShare(); done(""); });
@@ -149,5 +149,6 @@ $("auto").addEventListener("change", async () => {
   const on = $("auto").checked;
   auto = on ? { since: monthKey(), at: new Date().toISOString() } : null;
   await (on ? chrome.storage.local.set({ auto }) : chrome.storage.local.remove(["auto", "autoTry"]));
+  drawShare();
   done(on ? `On. Norte sends ${monthName(auto.since)} when the month ends.` : "Off. Norte sends nothing by itself.");
 });

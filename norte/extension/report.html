@@ -66,7 +66,11 @@
   #share.sent { background: var(--fig); color: var(--fg); }
   #share:not(.sent):hover { background: var(--brand-hover); } #share:disabled { opacity: .5; cursor: default; } #share svg { align-self: flex-end; width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #unshare { width: auto; padding: 0 18px; height: 42px; margin-top: 12px; }
-  .send .auto { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--bd); font-size: 16px; font-weight: 600; cursor: pointer; } .send #autoNote { margin: 4px 0 0 34px; }
+  .send .auto { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--bd); font-size: 16px; font-weight: 600; cursor: pointer; } .send .auto { align-items: center; } .auto .state { font-size: 15px; font-weight: 500; color: var(--mut); } .send #autoNote { margin: 4px 0 0; max-width: 56ch; }
+  .send #auto { position: relative; display: block; width: 52px; height: 30px; margin: 0; border: 1.5px solid var(--fg); border-radius: 15px; background: var(--field); cursor: pointer; transition: background .15s; }
+  .send #auto::before { content: ""; position: absolute; top: 4px; left: 4px; width: 19px; height: 19px; border-radius: 50%; background: var(--fg); transition: transform .15s; }
+  .send #auto:checked { background: var(--focus); border-color: var(--focus); } .send #auto:checked::before { transform: translateX(22px); background: var(--on-brand); } .send #auto:checked::after { content: none; }
+  @media (prefers-reduced-motion: reduce) { .send #auto, .send #auto::before { transition: none; } }
   .send :is(select, textarea) { background-color: var(--field); border-color: var(--bd-strong); } .send label { font-size: 15px; color: var(--fg); } .send details { border-top: 1px solid var(--bd); padding-bottom: 12px; } .send details:first-of-type { margin-top: 14px; }
   .send summary { margin: 0; padding: 12px 0 0; font-size: 15px; } .send pre { background: var(--fig); overflow-wrap: anywhere; }
   textarea { min-height: 60px; }
@@ -107,7 +111,7 @@
       <p class="ok" id="shareState"></p>
       <p class="ok" id="ok" role="status"></p>
       <button class="ghost" id="unshare" type="button" hidden>Delete what I shared</button>
-      <label class="tick auto"><input type="checkbox" id="auto" aria-describedby="autoNote"><span>Share every month automatically</span></label>
+      <label class="tick auto"><input type="checkbox" role="switch" id="auto" aria-describedby="autoNote"><span>Share every month automatically</span><span class="state" id="autoState" aria-hidden="true">Off</span></label>
       <p class="ok" id="autoNote">When a month ends, Norte sends its numbers<span id="autoFrom"></span>. Never your written answers. You can turn it off any time.</p>
       <details><summary>Add an answer (optional)</summary>
         <label for="score">From 1 to 5, did Norte help you this month?</label>
