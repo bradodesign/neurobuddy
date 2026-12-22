@@ -17,6 +17,12 @@
   .tile { background: var(--surface2); border-radius: 24px; padding: 24px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; box-sizing: border-box; }
   .fig { grid-area: fig; padding: 0; overflow: hidden; background: var(--fig); justify-content: flex-end; } .fig img { width: 100%; height: auto; display: block; }
   .fig { position: relative; } .fig picture { position: relative; } .halo { position: absolute; left: -11%; bottom: 0; width: 100%; aspect-ratio: 1; fill: var(--focus); overflow: visible; }
+  .who { position: absolute; z-index: 1; top: 12px; left: 12px; right: 12px; display: grid; justify-items: end; pointer-events: none; }
+  .who button { width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface2); color: var(--fg); cursor: pointer; pointer-events: auto; }
+  .who svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .who span { visibility: hidden; margin-top: 6px; padding: 8px 12px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 15px; line-height: 1.3; }
+  .who button:hover + span, .who button:focus-visible + span { visibility: visible; } .who.shut span { visibility: hidden !important; }
+  .fig .mine { position: relative; max-height: 100%; object-fit: contain; object-position: bottom; }
   .main { grid-area: main; } .s1 { grid-area: s1; } .s2 { grid-area: s2; } .step { grid-area: step; } .spoke { grid-area: spoke; }
   .empty { grid-area: 1 / 2 / 3 / 4; justify-content: center; gap: 0; }
   .num { fill: var(--fg); display: block; align-self: flex-start; height: 52px; } .main .num { height: 92px; }
@@ -34,6 +40,19 @@
   .helps p { font-weight: 700; }
   .helps ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .helps li { font-size: 17px; line-height: 1.35; }
+  dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; padding: 0; border: 0; border-radius: 24px; background: transparent; color: var(--fg); overflow: auto; }
+  dialog::backdrop { background: rgba(6, 18, 20, .6); }
+  dialog section { background: var(--surface2); border-radius: 24px; padding: 28px; }
+  dialog h2 { padding-right: 52px; } dialog h3 { margin: 0 0 4px; font: 600 20px/1.2 var(--display); }
+  dialog p { margin: 0 0 16px; font-size: 16px; line-height: 1.5; } dialog p.small { font-size: 15px; margin: 16px 0 0; } dialog a { display: inline; margin: 0; font-size: inherit; color: inherit; }
+  #avatarClose { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; margin: 0; padding: 10px; border-radius: 50%; background: var(--fig); color: var(--fg); } #avatarClose svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .drop { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 132px; margin: 0; padding: 16px; box-sizing: border-box; border: 2px dashed var(--bd-strong); border-radius: 18px; color: var(--fg); font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; }
+  .drop.over, .drop:hover { background: var(--fig); } .drop:focus-within { outline: 2px solid var(--focus-text); outline-offset: 2px; }
+  .drop input, .file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; }
+  .drop img { display: none; width: 100px; height: 100px; border-radius: 50%; object-fit: cover; } .drop.has img { display: block; }
+  .tick { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; font-size: 16px; line-height: 1.45; color: var(--fg); } .tick input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; }
+  .file { position: relative; display: inline-grid; place-items: center; height: 46px; margin: 0; padding: 0 20px; border: 1px solid var(--bd-strong); border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--fg); overflow: hidden; } .file:hover { background: var(--fig); } .file:focus-within { outline: 2px solid var(--focus-text); outline-offset: 2px; }
+  dialog .ok { margin: 14px 0 0; }
   .send { margin-top: 56px; max-width: 620px; }
   .send > p { max-width: 52ch; }
   textarea { min-height: 60px; }
@@ -75,6 +94,28 @@
     </div>
     <p class="ok" id="ok" role="status"></p>
   </section>
+
+  <dialog id="avatar" aria-labelledby="avatarTitle">
+    <section>
+      <button type="button" id="avatarClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="avatarTitle">Personalise your avatar</h2>
+      <p>Send us a photo and we draw you in her place. You get the drawing by email.</p>
+      <label class="drop" id="drop"><img id="photoView" alt="The photo you chose"><span id="dropText">Drop a photo of you here, or choose one</span><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+      <label for="avatarEmail">Your email</label>
+      <input type="email" id="avatarEmail" autocomplete="email" maxlength="254">
+      <label class="tick"><input type="checkbox" id="isMe"><span>I am 18 or older, and this is a photo of me.</span></label>
+      <label class="tick"><input type="checkbox" id="agree"><span>I agree that UX Messy uses my photo only to make this drawing, with an AI tool, and sends it to my email.</span></label>
+      <div class="act"><button id="avatarSend" type="button" class="cut"><span>Send photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
+      <p class="ok" id="avatarOk" role="status"></p>
+      <p class="small">Your photo goes by email to Gustavo, who runs UX Messy. We delete it when we send the drawing, or within 30 days. Changed your mind? Write to <a href="mailto:g.brado@uxmessy.com">g.brado@uxmessy.com</a>. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
+    </section>
+    <section>
+      <h3>Got your drawing?</h3>
+      <p>Add the file here. It stays in this browser.</p>
+      <div class="act"><label class="file">Add drawing<input type="file" id="drawing" accept="image/png,image/webp,image/jpeg"></label><button type="button" class="ghost" id="avatarReset" hidden>Use the first drawing</button></div>
+    </section>
+  </dialog>
+
   <script type="module" src="report.js"></script>
 </body>
 </html>

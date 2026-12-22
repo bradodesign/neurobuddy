@@ -1,9 +1,12 @@
 import { monthNotes } from "./notes.js";
+import { setupAvatar } from "./avatar.js";
 import core from "./core.js";
 import { buildReport, emptyMonth, prevMonthKey } from "./stats.js";
 
 const $ = (id) => document.getElementById(id);
-const { stats = {}, prefs = {} } = await chrome.storage.local.get(["stats", "prefs"]);
+const store = await chrome.storage.local.get(["stats", "prefs", "avatar"]), { stats = {}, prefs = {} } = store;
+let avatar = store.avatar ?? null;
+const panel = setupAvatar((url) => { avatar = url; drawPerson(document.querySelector(".fig")); });
 const months = Object.keys(stats).sort().reverse();
 const preferred = months.includes(prevMonthKey()) ? prevMonthKey() : months[0];
 const monthName = (k) => new Date(`${k}-15T12:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
@@ -61,6 +64,23 @@ function halo() {
   }
   return svg;
 }
+/** Botão redondo com balão, para trocar a pessoa do desenho. O balão abre com rato ou teclado; Escape fecha-o. */
+function who() {
+  const box = el("div", "who"), b = el("button"), tip = el("span", "", "Personalise your avatar");
+  b.type = "button"; b.setAttribute("aria-label", tip.textContent); b.setAttribute("aria-haspopup", "dialog"); tip.setAttribute("aria-hidden", "true");
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.6 2 7.2 6"/></svg>';
+  b.addEventListener("click", () => panel.open(!!avatar));
+  b.addEventListener("keydown", (e) => { if (e.key === "Escape") box.classList.add("shut"); });
+  for (const t of ["blur", "pointerenter"]) b.addEventListener(t, () => box.classList.remove("shut"));
+  box.append(b, tip);
+  return box;
+}
+/** A senhora da bússola, ou o desenho que a pessoa juntou. */
+function drawPerson(fig) {
+  fig.querySelector("picture, .mine")?.remove();
+  if (avatar) fig.append(Object.assign(el("img", "mine"), { src: avatar, alt: "" }));
+  else fig.insertAdjacentHTML("beforeend", '<picture><source media="(prefers-color-scheme: dark)" srcset="woman-dark.webp"><img src="woman-light.webp" alt="" width="618" height="511"></picture>');
+}
 function tile(cls, big, line, ...rest) {
   const t = el("div", `tile ${cls}`), words = el("div", "words");
   words.append(el("p", "", line), ...rest);
@@ -75,8 +95,9 @@ function share(cls, part, total, line, what) {
 function drawTiles(key) {
   const m = stats[key] ?? emptyMonth(), n = m.nudges, days = m.activeDays.length;
   const fig = el("div", "tile fig");
-  fig.innerHTML = '<picture><source media="(prefers-color-scheme: dark)" srcset="woman-dark.webp"><img src="woman-light.webp" alt="" width="618" height="511"></picture>';
+  drawPerson(fig);
   fig.prepend(halo());
+  fig.append(who());
   if (!key || !days) {
     const t = el("div", "tile main empty");
     t.append(el("h2", "", "Nothing here yet"), el("p", "", "Norte starts counting when you plan a day or start a session."));

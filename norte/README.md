@@ -8,7 +8,7 @@
 
 Norte follows your computer: lilac in light mode, dark teal in dark mode. [How it looks, and why](../docs/norte-design.md). This look is in the code and comes with the next release. The 0.6.0 download still has the old one.
 
-Everything stays on your device. Norte keeps: settings, today's goals, tomorrow's first step, minutes per goal and app for the last 14 days, and monthly counters. **It never stores window titles**: they are read, compared and forgotten.
+Everything stays on your device, unless you choose to send us a photo for your avatar. Norte keeps: settings, today's goals, tomorrow's first step, minutes per goal and app for the last 14 days, and monthly counters. **It never stores window titles**: they are read, compared and forgotten.
 
 ---
 
@@ -91,7 +91,7 @@ Thresholds and phrases live in one file, `shared/core.json`, shared by the exten
 |---|---|---|
 | The front window title, the app name, idle time | Today's goals, tomorrow's first step, minutes per goal and app (14 days), monthly counters (3 months) | Window titles, sites, what you typed elsewhere, times of day in the report |
 
-Nothing leaves the device. The **monthly report** has numbers only and is sent only if you export it or press Send in your own email.
+Norte sends nothing by itself. The **monthly report** has numbers only and is sent only if you export it or press Send in your own email.
 
 ---
 
@@ -111,7 +111,7 @@ scripts/sync.sh          copies core.json to the extension and the app (run afte
 extension/
   drift.js day.js context.js stats.js   pure logic (tested in Node)
   background.js                          connects Chrome to the logic
-  popup.* options.* report.* ui.css      interface (report = your month)
+  popup.* options.* report.* ui.css  avatar.js notes.js      interface (report = your month)
   fonts/ woman-*.webp                    letters and illustration, kept inside
 mac-app/Sources/Norte/
   Core/    Core, DriftEngine, ContextEngine, Day, Phrases, Prefs, Stats, WeekHistory

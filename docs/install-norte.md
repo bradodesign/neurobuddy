@@ -1,6 +1,6 @@
 # Install Norte
 
-Pick one. Each takes a few minutes. Everything stays on your device.
+Pick one. Each takes a few minutes. Your work stays on your device.
 
 | You want | Do this |
 |---|---|

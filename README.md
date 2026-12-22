@@ -50,7 +50,7 @@ The day runs in three modes: **start, focus and close**.
 
 **Privacy by design**
 
-- Everything runs locally. There is no server, account or telemetry.
+- Norte runs locally, with no account and no telemetry. The one exception is optional: you can send us a photo to be drawn as your avatar. See [PRIVACY](PRIVACY.md).
 - Norte keeps what you type (settings, today's goals, tomorrow's first step) and minutes per goal and per app for 14 days, on your device.
 - It never keeps window titles or websites. See [PRIVACY](PRIVACY.md).
 - The optional monthly report holds only counts (sessions, nudges by type, goals done). It leaves the device only if you choose to send it yourself.
