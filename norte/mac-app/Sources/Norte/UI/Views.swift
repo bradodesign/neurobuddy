@@ -389,8 +389,12 @@ struct FocusView: View {
             .padding(.vertical, 14)
             .clipped()
             HStack(spacing: 0) {
-                Button(m.snoozed ? "Snoozed" : "Snooze") { m.toggleSnooze() }.norte(.ghost)
-                Button("End") { m.stop() }.norte(.ghost)
+                Button { m.toggleSnooze() } label: {   // símbolos nas pontas, um de cada lado
+                    HStack(spacing: 8) { Image(systemName: "speaker.slash"); Text(m.snoozed ? "Snoozed" : "Snooze") }
+                }.norte(.ghost)
+                Button { m.stop() } label: {
+                    HStack(spacing: 8) { Text("End session"); Image(systemName: "stop.fill") }
+                }.norte(.ghost)
             }
         }
         Rectangle().fill(Theme.line).frame(height: 1)
