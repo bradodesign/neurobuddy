@@ -112,7 +112,6 @@ struct CutButton: View {
         Button(action: action) {
             HStack(spacing: 0) {
                 Text(title).font(Theme.body(13, .semibold))
-                    .padding(.leading, 38)
                     .frame(maxWidth: .infinity, minHeight: 38)
                     .background(piece)
                 icon.frame(width: 38, height: 38).background(piece)

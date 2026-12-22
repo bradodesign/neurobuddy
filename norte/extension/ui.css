@@ -44,7 +44,7 @@ button.cut { display: flex; padding: 0; background: none; color: var(--on-brand)
 button.cut > * { box-sizing: border-box; height: 46px; border-radius: 14px; background: var(--brand); transition: background .15s; }
 button.cut > svg { flex: none; width: 46px; padding: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 button.cut > svg.mark { padding: 10px; fill: currentColor; stroke: none; }
-button.cut > span { flex: 1; display: grid; place-items: center; padding-left: 46px; }
+button.cut > span { flex: 1; display: grid; place-items: center; }
 button.cut:hover > * { background: var(--brand-hover); }
 button.cut:focus-visible { border-radius: 14px; }
 .pair { display: flex; }
