@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Estilo UX Messy (uxmessy.com): fundo quase preto, baixo estímulo, texto branco quente.
-/// Verde (ADHD) = foco e progresso · Roxo (Dyslexia) = voz · Vermelho da marca = só a ação principal.
+/// Estilo UX Messy (uxmessy.com): fundo petróleo, baixo estímulo, texto branco quente.
+/// Lilás = Norte: foco, progresso e a ação principal · Água = voz.
 extension Color {
     init(hex: UInt32, alpha: Double = 1) {
         self.init(.sRGB,
@@ -13,19 +13,21 @@ extension Color {
 }
 
 enum Theme {
-    static let bg = Color(hex: 0x080808)
-    static let surface = Color(hex: 0x101010)
-    static let surface2 = Color(hex: 0x161616)
-    static let track = Color(hex: 0x1E1E1E)
+    static let bg = Color(hex: 0x0B191B)
+    static let surface = Color(hex: 0x12262A)
+    static let surface2 = Color(hex: 0x183036)
+    static let track = Color(hex: 0x27403F)
     static let line = Color.white.opacity(0.08)
-    static let ink = Color(hex: 0xEDEAE4)
-    static let muted = Color(hex: 0x8F8984)
-    static let soft = Color(hex: 0xC9C3BB)
-    static let focus = Color(hex: 0x1A8A5A)
-    static let focusText = Color(hex: 0x6FCB9E)
-    static let focusDeep = Color(hex: 0x072318)
-    static let voice = Color(hex: 0x6B3FA8)
-    static let brand = Color(hex: 0xC13B2A)
+    static let ink = Color(hex: 0xF1EADF)
+    static let muted = Color(hex: 0x9DB3A7)
+    static let soft = Color(hex: 0xB9C2BC)
+    static let focus = Color(hex: 0xB9B2F7)
+    static let focusText = Color(hex: 0xB9B2F7)
+    static let focusDeep = Color(hex: 0x1D2C3D)
+    static let voice = Color(hex: 0x6FD6CB)
+    static let brand = Color(hex: 0xB9B2F7)
+    static let onBrand = Color(hex: 0x0B2227)
+    static let other = Color(hex: 0x6B857E)
 
     static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .bold) }
     static func body(_ size: CGFloat = 13, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight) }
@@ -34,13 +36,13 @@ enum Theme {
     }
 }
 
-/// Etiqueta pequena em maiúsculas (como no site).
+/// Etiqueta pequena, em minúsculas normais (mais fácil de ler).
 struct Eyebrow: View {
     let text: String
     var color: Color = Theme.muted
     init(_ text: String, color: Color = Theme.muted) { self.text = text; self.color = color }
     var body: some View {
-        Text(text.uppercased()).font(Theme.mono(10)).tracking(1.4).foregroundColor(color)
+        Text(text).font(Theme.body(12, .medium)).foregroundColor(color)
     }
 }
 
@@ -53,21 +55,21 @@ struct NorteButtonStyle: ButtonStyle {
             .font(font)
             .foregroundColor(fg)
             .frame(maxWidth: .infinity, minHeight: kind == .quiet ? 26 : 34)
-            .background(RoundedRectangle(cornerRadius: 9).fill(bg).opacity(configuration.isPressed ? 0.8 : 1))
-            .overlay(RoundedRectangle(cornerRadius: 9).stroke(kind == .ghost ? Color.white.opacity(0.14) : Color.clear))
+            .background(RoundedRectangle(cornerRadius: 12).fill(bg).opacity(configuration.isPressed ? 0.8 : 1))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(kind == .ghost ? Color.white.opacity(0.14) : Color.clear))
             .contentShape(Rectangle())
     }
     private var font: Font {
         switch kind {
-        case .primary: return Theme.mono(11, .bold)
+        case .primary: return Theme.body(13, .semibold)
         case .solid: return Theme.body(13, .semibold)
         default: return Theme.body(13)
         }
     }
     private var fg: Color {
         switch kind {
-        case .primary: return Theme.ink
-        case .solid: return Theme.bg
+        case .primary: return Theme.onBrand
+        case .solid: return Theme.onBrand
         case .ghost: return Theme.ink
         case .quiet: return Theme.muted
         }
@@ -75,7 +77,7 @@ struct NorteButtonStyle: ButtonStyle {
     private var bg: Color {
         switch kind {
         case .primary: return Theme.brand
-        case .solid: return Theme.ink
+        case .solid: return Theme.brand
         default: return Color.clear
         }
     }
@@ -160,7 +162,7 @@ struct Segments: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(0..<max(total, 1), id: \.self) { i in
-                Capsule().fill(i < done ? Theme.focus : Color(hex: 0x2A2A2A)).frame(height: 4)
+                Capsule().fill(i < done ? Theme.focus : Theme.track).frame(height: 4)
             }
         }
         .frame(width: width)

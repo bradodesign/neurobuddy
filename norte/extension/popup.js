@@ -32,7 +32,7 @@ function renderRunning(session, drift, now) {
   show("running");
   $("curTask").textContent = session.task;
   $("info").textContent = `Faltam ${Math.max(0, Math.round((session.endsAt - now) / 60000))} min`;
-  $("snooze").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Silenciar 15 min";
+  $("snooze").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Mute for 15 min";
 }
 
 function renderMorning(prevPlan, carry) {

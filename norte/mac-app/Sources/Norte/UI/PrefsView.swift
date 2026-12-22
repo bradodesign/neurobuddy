@@ -74,7 +74,7 @@ struct PrefsView: View {
                 section("Context") {
                     Toggle("Read the title of the front window", isOn: readTitlesBinding)
                     HStack(spacing: 8) {
-                        Circle().fill(m.titlesAllowed ? Theme.focus : Theme.brand).frame(width: 8, height: 8)
+                        Circle().fill(m.titlesAllowed ? Theme.focus : Theme.other).frame(width: 8, height: 8)
                         Text(m.titlesAllowed ? "Accessibility permission on" : "Accessibility permission missing").font(Theme.body(12))
                         Spacer()
                         if !m.titlesAllowed {
@@ -88,7 +88,7 @@ struct PrefsView: View {
                 }
 
                 HStack(spacing: 8) {
-                    Button { m.setPrefs(draft); close() } label: { Text("SAVE").tracking(1.4) }.norte(.primary)
+                    Button { m.setPrefs(draft); close() } label: { Text("Save") }.norte(.primary)
                     Button("Cancel") { close() }.norte(.ghost)
                 }
                 Text("Norte v\(Core.shared.version) · a UX Messy project").font(Theme.mono(10)).foregroundColor(Theme.muted)
@@ -149,7 +149,7 @@ final class PrefsWindow {
         w.titleVisibility = .hidden
         w.isReleasedWhenClosed = false
         w.appearance = NSAppearance(named: .darkAqua)
-        w.backgroundColor = NSColor(red: 8 / 255, green: 8 / 255, blue: 8 / 255, alpha: 1)
+        w.backgroundColor = NSColor(red: 11 / 255, green: 25 / 255, blue: 27 / 255, alpha: 1)
         w.contentView = NSHostingView(rootView: PrefsView(close: { [weak w] in w?.close() }).environmentObject(model))
         w.center()
         window = w

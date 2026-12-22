@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#171717"/>
-      <stop offset="1" stop-color="#0A0A0A"/>
+      <stop offset="0" stop-color="#C3BDF9"/>
+      <stop offset="1" stop-color="#AEA6F2"/>
     </linearGradient>
   </defs>
   <!-- grelha de ícones macOS: 824×824 centrado -->
   <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
   <rect x="100.5" y="100.5" width="823" height="823" rx="184.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.09"/>
-  <!-- anel de foco: pista + 3/4 em verde, a começar no norte -->
-  <circle cx="512" cy="512" r="250" fill="none" stroke="#1E1E1E" stroke-width="56"/>
-  <circle cx="512" cy="512" r="250" fill="none" stroke="#1A8A5A" stroke-width="56" stroke-linecap="round"
+  <!-- anel de foco: pista + 3/4 em petróleo, a começar no norte -->
+  <circle cx="512" cy="512" r="250" fill="none" stroke="#0B2227" stroke-opacity="0.18" stroke-width="56"/>
+  <circle cx="512" cy="512" r="250" fill="none" stroke="#0B2227" stroke-width="56" stroke-linecap="round"
           stroke-dasharray="1178 1571" transform="rotate(-90 512 512)"/>
   <!-- agulha a apontar para norte -->
-  <path d="M512 318 L560 512 L464 512 Z" fill="#EDEAE4"/>
-  <path d="M512 706 L560 512 L464 512 Z" fill="#4A4542"/>
-  <circle cx="512" cy="512" r="14" fill="#101010"/>
+  <path d="M512 318 L560 512 L464 512 Z" fill="#0B2227"/>
+  <path d="M512 706 L560 512 L464 512 Z" fill="#0B2227" fill-opacity="0.45"/>
+  <circle cx="512" cy="512" r="14" fill="#B9B2F7"/>
 </svg>

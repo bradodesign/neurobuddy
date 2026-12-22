@@ -32,7 +32,8 @@ const getDrift = async () => (await mem.get("drift")) ?? newState(Date.now());
 // ── Saída: ambiente primeiro (ícone + frase), voz só se ligares ──────────────
 
 async function ambient(text, badge) {
-  await chrome.action.setBadgeBackgroundColor({ color: "#1A8A5A" });
+  await chrome.action.setBadgeBackgroundColor({ color: "#B9B2F7" });
+  chrome.action.setBadgeTextColor?.({ color: "#0B2227" });
   await chrome.action.setBadgeText({ text: badge });
   await chrome.action.setTitle({ title: text });
   await mem.set("last", { text, until: Date.now() + T.ambient * 1000 });

@@ -94,7 +94,7 @@ struct OnboardingName: View {
         Text("Norte uses your name in what it says to you. Everything stays on this Mac.")
             .muted().fixedSize(horizontal: false, vertical: true)
         Field(placeholder: "e.g. Sam", text: $name) { m.saveName(name) }
-        Button { m.saveName(name) } label: { Text("CONTINUE").tracking(1.4) }.norte(.primary)
+        Button { m.saveName(name) } label: { Text("Continue") }.norte(.primary)
         Button("Skip") { m.saveName("") }.norte(.quiet)
     }
 }
@@ -135,7 +135,7 @@ struct OnboardingApps: View {
             }
         }
         .frame(height: min(300, CGFloat(max(apps.count, 1)) * 52))
-        Button { m.saveClasses(classes) } label: { Text("SAVE").tracking(1.4) }.norte(.primary)
+        Button { m.saveClasses(classes) } label: { Text("Save") }.norte(.primary)
         Button("Cancel") { m.cancelClassify() }.norte(.quiet)
             .onAppear {
                 apps = m.runningApps()
@@ -179,7 +179,7 @@ struct MorningView: View {
             }
         }
         Text("The order is the priority. Only three, on purpose.").muted(11)
-        Button { m.startDay(goals) } label: { Text("START THE DAY").tracking(1.4) }.norte(.primary)
+        Button { m.startDay(goals) } label: { Text("Start the day") }.norte(.primary)
         HStack(spacing: 6) {
             Button("Skip today") { m.skipDay() }.norte(.quiet)
             Button("Not now") { m.morningLater() }.norte(.quiet)
@@ -210,7 +210,7 @@ struct PermissionView: View {
         .foregroundColor(Theme.soft)
         Text("macOS will open Settings → Privacy → Accessibility. Turn Norte on in the list.")
             .muted(11).fixedSize(horizontal: false, vertical: true)
-        Button { m.allowTitles() } label: { Text("ALLOW").tracking(1.4) }.norte(.primary)
+        Button { m.allowTitles() } label: { Text("Allow") }.norte(.primary)
         Button("Not now (I'll only see the app)") { m.skipTitles() }.norte(.quiet)
     }
 }
@@ -311,7 +311,7 @@ struct DoneCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("You did what you said you'd do.").font(Theme.display(16)).fixedSize(horizontal: false, vertical: true)
             Text("All three are done. One more, or close here?").font(Theme.body(12)).foregroundColor(Theme.soft)
-            Button { m.openClose() } label: { Text("CLOSE THE DAY").font(Theme.mono(11, .bold)).tracking(1.4) }.norte(.solid)
+            Button { m.openClose() } label: { Text("Close the day") }.norte(.solid)
             Button("One more (opens a 4th)") { m.extraGoalOpen = true }.norte(.ghost)
         }
         .padding(14)
@@ -412,7 +412,7 @@ struct TimeSummary: View {
                     TimeBar(label: m.goals[i].text, minutes: L.minutes(goal: i), color: Theme.focus, max: maxMinutes)
                 }
                 ForEach(others.indices, id: \.self) { i in
-                    TimeBar(label: others[i].app, minutes: others[i].minutes, color: Color(hex: 0x7A7570), max: maxMinutes)
+                    TimeBar(label: others[i].app, minutes: others[i].minutes, color: Theme.other, max: maxMinutes)
                 }
             }
             .padding(10)
@@ -482,7 +482,7 @@ struct CloseView: View {
             Eyebrow("Tomorrow's first step", color: Theme.focusText)
             Field(placeholder: "e.g. open file X and review screen 3", text: $next) { submit() }
         }
-        Button { submit() } label: { Text("CLOSE THE DAY").tracking(1.4) }.norte(.primary)
+        Button { submit() } label: { Text("Close the day") }.norte(.primary)
         Button("Not now") { m.showClose = false }.norte(.quiet)
     }
 
@@ -510,7 +510,7 @@ struct PillView: View {
                 if !m.goals.isEmpty {
                     HStack(spacing: 2) {
                         ForEach(m.goals.indices, id: \.self) { i in
-                            Circle().fill(m.goals[i].done ? Theme.focus : Color(hex: 0x2A2A2A)).frame(width: 6, height: 6)
+                            Circle().fill(m.goals[i].done ? Theme.focus : Theme.track).frame(width: 6, height: 6)
                         }
                     }
                 }
@@ -644,7 +644,7 @@ struct WeekView: View {
                 .frame(height: 92)
                 HStack(spacing: 12) {
                     Legend(color: Theme.focus, text: "goals")
-                    Legend(color: Color(hex: 0x7A7570), text: "off goals")
+                    Legend(color: Theme.other, text: "off goals")
                 }
             }
             .padding(10)
@@ -655,7 +655,7 @@ struct WeekView: View {
                     Eyebrow("Off goals")
                     let top = r.topApps
                     ForEach(top.indices, id: \.self) { i in
-                        TimeBar(label: top[i].app, minutes: top[i].minutes, color: Color(hex: 0x7A7570), max: top.first?.minutes ?? 1)
+                        TimeBar(label: top[i].app, minutes: top[i].minutes, color: Theme.other, max: top.first?.minutes ?? 1)
                     }
                 }
             }
@@ -699,7 +699,7 @@ struct DayColumn: View {
             GeometryReader { g in
                 VStack(spacing: 1) {
                     Spacer(minLength: 0)
-                    RoundedRectangle(cornerRadius: 2).fill(Color(hex: 0x7A7570))
+                    RoundedRectangle(cornerRadius: 2).fill(Theme.other)
                         .frame(height: g.size.height * CGFloat(day.otherMinutes) / CGFloat(Swift.max(max, 1)))
                     RoundedRectangle(cornerRadius: 2).fill(Theme.focus)
                         .frame(height: g.size.height * CGFloat(day.goalMinutes) / CGFloat(Swift.max(max, 1)))
