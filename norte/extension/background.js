@@ -161,7 +161,7 @@ async function dayTick() {
   const sent = await autoShare(now);
   if (sent) {
     await disk.set("reportPrompted", sent);
-    await ambient("Last month was shared with UX Messy, as you chose. See it or delete it in Report.", "✉");
+    await ambient("Last month was shared with UX Messy, as you chose. See it or delete it in Your month.", "✉");
     return;
   }
 

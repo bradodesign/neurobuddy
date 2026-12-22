@@ -45,7 +45,7 @@
   dialog section { background: var(--surface2); border-radius: 24px; padding: 28px; }
   dialog h2 { padding-right: 52px; } dialog h3 { margin: 0 0 4px; font: 600 20px/1.2 var(--display); }
   dialog p { margin: 0 0 16px; font-size: 16px; line-height: 1.5; } dialog p.small { font-size: 15px; margin: 16px 0 0; } dialog a { display: inline; margin: 0; font-size: inherit; color: inherit; }
-  #avatarClose { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; margin: 0; padding: 10px; border-radius: 50%; background: var(--fig); color: var(--fg); } #avatarClose svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  dialog .x { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; margin: 0; padding: 10px; border-radius: 50%; background: var(--fig); color: var(--fg); } dialog .x svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .drop { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 132px; margin: 0; padding: 16px; box-sizing: border-box; border: 2px dashed var(--bd-strong); border-radius: 18px; color: var(--fg); font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; }
   dialog input[type=email] { background: var(--field); border-color: var(--bd-strong); height: 46px; font-size: 16px; } :is(dialog, .send) input[type=checkbox] { appearance: none; border: 1.5px solid var(--fg); border-radius: 6px; padding: 0; background: var(--field); display: grid; place-items: center; }
   :is(dialog, .send) input[type=checkbox]:checked { background: var(--focus); border-color: var(--focus); } :is(dialog, .send) input[type=checkbox]:checked::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--on-brand); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
@@ -57,22 +57,26 @@
   .file { position: relative; display: inline-grid; place-items: center; height: 46px; margin: 0; padding: 0 20px; border: 1px solid var(--bd-strong); border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--fg); overflow: hidden; } .file:hover { background: var(--fig); } .file:focus-within { outline: 2px solid var(--focus-text); outline-offset: 2px; }
   dialog .code { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--fig); } dialog .code strong { white-space: nowrap; letter-spacing: .04em; }
   dialog .ok { margin: 14px 0 0; }
-  /* outro assunto: fica à parte, com o botão como a maior ação da página */
-  .send { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
-  .send > div { background: var(--surface2); border-radius: 22px; padding: 20px 22px; }
-  .send h2 { font-size: 24px; margin: 0 0 6px; } .send p { margin: 0; font-size: 16px; line-height: 1.45; } .send p.ok { font-size: 15px; margin-top: 8px; min-height: 0; } .send p.ok:empty { display: none; } .send a { display: inline; margin: 0; font-size: inherit; color: inherit; }
-  #share { margin: 0; padding: 20px 22px; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 18px; min-height: 150px; background: var(--brand); color: var(--on-brand); font: 600 26px/1.05 var(--display); letter-spacing: -.02em; text-align: left; transition: background .15s; }
-  .send:has(details[open]) #share { max-height: 330px; }
-  #share.sent { background: var(--fig); color: var(--fg); }
-  #share:not(.sent):hover { background: var(--brand-hover); } #share:disabled { opacity: .5; cursor: default; } #share svg { align-self: flex-end; width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  #unshare { width: auto; padding: 0 18px; height: 42px; margin-top: 12px; }
-  .send .auto { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--bd); font-size: 16px; font-weight: 600; cursor: pointer; } .send .auto { align-items: center; } .auto .state { font-size: 15px; font-weight: 500; color: var(--mut); } .send #autoNote { margin: 4px 0 0; max-width: 56ch; }
-  .send #auto { position: relative; display: block; width: 52px; height: 30px; margin: 0; border: 1.5px solid var(--fg); border-radius: 15px; background: var(--field); cursor: pointer; transition: background .15s; }
+  /* outro assunto: uma faixa pequena à parte, com um só botão */
+  .send { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+  .send > div { background: var(--surface2); border-radius: 22px; padding: 18px 22px; }
+  .send h2 { font-size: 22px; margin: 0; } .send p.ok { margin: 4px 0 0; font-size: 15px; line-height: 1.4; min-height: 0; } .send p.ok:empty { display: none; } .send a { display: inline; margin: 0; font-size: inherit; color: inherit; }
+  .send .auto { align-items: center; margin: 10px 0 0; font-size: 16px; font-weight: 600; cursor: pointer; } .auto .state { font-size: 15px; font-weight: 500; color: var(--mut); }
+  .send #auto { appearance: none; position: relative; flex: none; display: block; width: 52px; height: 30px; margin: 0; padding: 0; border: 1.5px solid var(--fg); border-radius: 15px; background: var(--field); cursor: pointer; transition: background .15s; }
   .send #auto::before { content: ""; position: absolute; top: 4px; left: 4px; width: 19px; height: 19px; border-radius: 50%; background: var(--fg); transition: transform .15s; }
-  .send #auto:checked { background: var(--focus); border-color: var(--focus); } .send #auto:checked::before { transform: translateX(22px); background: var(--on-brand); } .send #auto:checked::after { content: none; }
+  .send #auto:checked { background: var(--focus); border-color: var(--focus); } .send #auto:checked::before { transform: translateX(22px); background: var(--on-brand); }
   @media (prefers-reduced-motion: reduce) { .send #auto, .send #auto::before { transition: none; } }
-  .send :is(select, textarea) { background-color: var(--field); border-color: var(--bd-strong); } .send label { font-size: 15px; color: var(--fg); } .send details { border-top: 1px solid var(--bd); padding-bottom: 12px; } .send details:first-of-type { margin-top: 14px; }
-  .send summary { margin: 0; padding: 12px 0 0; font-size: 15px; } .send pre { background: var(--fig); overflow-wrap: anywhere; }
+  #openShare { margin: 0; padding: 18px 22px; border-radius: 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; background: var(--brand); color: var(--on-brand); text-align: left; transition: background .15s; }
+  #openShare:hover { background: var(--brand-hover); } #openShare:disabled { opacity: .5; cursor: default; } #openShare span { align-self: flex-start; display: grid; gap: 6px; } #openShare b { font: 600 26px/1.05 var(--display); letter-spacing: -.02em; } #openShare small { font-size: 15px; font-weight: 500; }
+  #openShare svg { flex: none; width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #openShare.sent { background: var(--fig); color: var(--fg); }
+  dialog label { font-size: 15px; color: var(--fg); font-weight: 600; } dialog textarea { background: var(--field); border-color: var(--bd-strong); font-size: 16px; min-height: 68px; } dialog #noNames { margin-top: 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .two label { margin-top: 0; }
+  .rate { border: 0; margin: 0 0 18px; padding: 0; } .rate legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 600; } #rate { display: grid; grid-template-columns: repeat(5, 1fr); }
+  #rate label { position: relative; display: grid; place-items: center; height: 62px; margin: 0; border-radius: 16px; background: var(--fig); cursor: pointer; } #rate .num { height: 28px; align-self: center; pointer-events: none; }
+  #rate input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } #rate label:hover { background: var(--soft-hover); } #rate label:has(:checked) { background: var(--focus); } #rate label:has(:checked) .num { fill: var(--on-brand); } #rate label:has(:focus-visible) { outline: 2px solid var(--focus-text); outline-offset: 2px; }
+  dialog p.ends-of { display: flex; justify-content: space-between; margin: 6px 2px 0; font-size: 14px; color: var(--mut); }
+  .file-on { display: flex; gap: 14px; align-items: center; } .file-on svg { flex: none; box-sizing: border-box; width: 42px; height: 42px; padding: 9px; border-radius: 50%; background: var(--focus); fill: none; stroke: var(--on-brand); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .file-on span { display: grid; gap: 2px; font-size: 17px; } .file-on small { font-size: 15px; color: var(--mut); }
+  dialog summary { font-size: 15px; margin: 12px 0 0; } dialog pre { background: var(--fig); overflow-wrap: anywhere; }
   textarea { min-height: 60px; }
   pre { white-space: pre-wrap; background: var(--surface2); padding: 18px; border-radius: 14px; font: 14px/1.6 var(--sans); margin: 8px 0 0; }
   summary { cursor: pointer; font-weight: 600; margin: 18px 0 0; padding: 6px 0; }
@@ -86,10 +90,10 @@
     .num { height: 52px; } .main .num { height: 92px; } .tile p { font-size: 17px; } .main p { font-size: 24px; margin-bottom: 18px; }
     .cal { grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 370px; } .nums .num { height: 34px; margin-bottom: 12px; } .spoke h2 { font-size: 22px; }
     .end { font-size: 30px; } .helps { grid-template-columns: 294px 1fr; gap: 26px; } .helps li { font-size: 17px; }
-    .send { margin-top: 36px; grid-template-columns: minmax(0, 1fr) 320px; } .send > div { padding: 26px; border-radius: 24px; } #share { padding: 26px; border-radius: 24px; font-size: 32px; } #share svg { width: 48px; height: 48px; }
+    .send { margin-top: 32px; grid-template-columns: minmax(0, 1fr) 360px; } .send > div, #openShare { padding: 24px 26px; border-radius: 24px; } #openShare b { font-size: 30px; }
   }
   @media (max-width: 860px) { .send { grid-template-columns: minmax(0, 1fr) 220px; } .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "end end" auto "helps helps" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } .helps { grid-template-columns: 1fr; gap: 20px; } }
-  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .send { grid-template-columns: 1fr; } #share { min-height: 128px; } .cal { grid-template-columns: repeat(8, 1fr); } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" "helps helps" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { font-size: 23px; gap: 16px; } .helps { gap: 16px; } .helps ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; }  .top { grid-template-columns: 1fr; } .send { grid-template-columns: 1fr; } .cal { grid-template-columns: repeat(8, 1fr); } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" "helps helps" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { font-size: 23px; gap: 16px; } .helps { gap: 16px; } .helps ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -107,32 +111,41 @@
   <section class="send" aria-labelledby="sendTitle">
     <div>
       <h2 id="sendTitle">Help Norte get better</h2>
-      <p>This month’s numbers go to UX Messy. No name, no email, no sites, no tasks.</p>
-      <p class="ok" id="shareState"></p>
-      <p class="ok" id="ok" role="status"></p>
-      <button class="ghost" id="unshare" type="button" hidden>Delete what I shared</button>
       <label class="tick auto"><input type="checkbox" role="switch" id="auto" aria-describedby="autoNote"><span>Share every month automatically</span><span class="state" id="autoState" aria-hidden="true">Off</span></label>
-      <p class="ok" id="autoNote">When a month ends, Norte sends its numbers<span id="autoFrom"></span>. Never your written answers. You can turn it off any time.</p>
-      <details><summary>Add an answer (optional)</summary>
-        <label for="score">From 1 to 5, did Norte help you this month?</label>
-        <select id="score"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-        <label for="helped">What helped?</label>
-        <textarea id="helped" maxlength="500"></textarea>
-        <label for="annoyed">What annoyed you or was missing?</label>
-        <textarea id="annoyed" maxlength="500"></textarea>
-        <p class="ok">Leave out names and anything private.</p>
-      </details>
-      <details><summary>See exactly what is sent</summary><pre id="preview"></pre>
-        <div class="act"><button class="ghost" id="copy">Copy text</button><button class="ghost" id="download">Download (.json)</button></div>
-        <p class="ok">We keep it for up to 12 months. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
-      </details>
+      <p class="ok" id="autoNote">Norte sends the numbers when each month ends<span id="autoFrom"></span>. No name, no sites, no tasks. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
+      <p class="ok" id="autoOk" role="status"></p>
     </div>
-    <button id="share" type="button"><span id="shareText">Share this month</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+    <button id="openShare" type="button" aria-haspopup="dialog"><span><b id="shareText">Share this month</b><small id="shareSub">Add feedback if you like</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
   </section>
 
+  <dialog id="shareBox" aria-labelledby="shareTitle">
+    <section>
+      <button type="button" class="x" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="shareTitle">How was your month with Norte?</h2>
+      <p>Every answer is optional.</p>
+      <fieldset class="rate"><legend>Did Norte help you?</legend>
+        <div id="rate"></div>
+        <p class="ends-of"><span>Not at all</span><span>A lot</span></p>
+      </fieldset>
+      <div class="two">
+        <div><label for="helped">What helped?</label><textarea id="helped" maxlength="500"></textarea></div>
+        <div><label for="annoyed">What can we improve?</label><textarea id="annoyed" maxlength="500" aria-describedby="noNames"></textarea></div>
+      </div>
+      <p class="small" id="noNames">Leave out names and anything private.</p>
+    </section>
+    <section>
+      <div class="file-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><strong id="attached"></strong><small>Goes with your feedback. Numbers only, no name or email.</small></span></div>
+      <details><summary>See exactly what is sent</summary><pre id="preview"></pre>
+        <div class="act"><button class="ghost" id="copy" type="button">Copy text</button><button class="ghost" id="download" type="button">Download (.json)</button></div>
+      </details>
+      <div class="act"><button id="share" type="button" class="cut"><span id="sendText">Send</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><button class="ghost" id="unshare" type="button" hidden>Delete what I shared</button></div>
+      <p class="ok" id="ok" role="status"></p>
+      <p class="small" id="shareState"></p>
+    </section>
+  </dialog>
   <dialog id="avatar" aria-labelledby="avatarTitle">
     <section>
-      <button type="button" id="avatarClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" class="x" id="avatarClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <h2 id="avatarTitle">Personalise your avatar</h2>
       <p>Send us a photo and we draw you in her place. You get the drawing by email.</p>
       <label class="drop" id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><img id="photoView" alt="The photo you chose"><span id="dropText">Drop a photo of you here, or choose one</span><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>

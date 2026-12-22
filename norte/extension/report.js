@@ -96,15 +96,25 @@ function drawTiles(key) {
     spoke, title, helps);
 }
 
+/** A nota, de 1 a 5, em pontos. Carregar outra vez na mesma tira-a: é opcional. */
+for (let n = 1; n <= 5; n++) {
+  const l = el("label"), i = Object.assign(document.createElement("input"), { type: "radio", name: "score", value: n });
+  let was = false;
+  l.addEventListener("pointerdown", () => { was = i.checked; });
+  i.addEventListener("click", () => { if (was) { i.checked = false; was = false; render(); } });
+  i.setAttribute("aria-label", `${n} of 5`);
+  const d = dotNumber(String(n)); d.setAttribute("aria-hidden", "true");
+  l.append(i, d); $("rate").append(l);
+}
 let current = null;
 function render() {
   const settings = settingsOf(prefs);
-  const answers = { score: $("score").value || undefined, helped: $("helped").value.trim(), annoyed: $("annoyed").value.trim() };
+  const answers = { score: document.querySelector("#rate :checked")?.value, helped: $("helped").value.trim(), annoyed: $("annoyed").value.trim() };
   current = buildReport(stats, $("month").value, { settings, answers });
   $("preview").textContent = current.text;
   drawTiles($("month").value);
 }
-["month", "score", "helped", "annoyed"].forEach((id) => $(id).addEventListener("input", render));
+["month", "rate", "helped", "annoyed"].forEach((id) => $(id).addEventListener("input", render));
 render();
 
 const done = (t) => { $("ok").textContent = t; };
@@ -119,27 +129,37 @@ $("download").onclick = () => {
 /** Partilhar: ver share.js. O código permite mudar ou apagar depois. */
 let shared = store.shared ?? {}, auto = store.auto ?? null;
 function drawShare() {
-  const key = $("month").value, has = !!shared[key];
-  $("shareText").textContent = has ? "Share it again" : "Share this month";
-  $("share").disabled = !stats[key]?.activeDays.length;
-  $("unshare").hidden = !has; $("share").classList.toggle("sent", has);
-  $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "This month has not been sent.";
+  const key = $("month").value, has = !!shared[key], name = key ? monthName(key) : "";
+  $("shareText").textContent = has ? `${name} is shared` : "Share this month";
+  $("shareSub").textContent = has ? "Change it or delete it" : "Add feedback if you like";
+  $("openShare").classList.toggle("sent", has);
+  $("openShare").disabled = !stats[key]?.activeDays.length;
+  $("attached").textContent = `${name} is attached`;
+  $("sendText").textContent = has ? "Send again" : "Send";
+  $("unshare").hidden = !has;
+  $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "Nothing is sent until you press Send. We keep it for up to 12 months, and you can delete it before.";
   $("auto").checked = !!auto; $("autoState").textContent = auto ? "On" : "Off";
   $("autoFrom").textContent = `, starting with ${monthName(auto?.since ?? monthKey())}`;
 }
-$("month").addEventListener("input", () => { drawShare(); done(""); });
+$("month").addEventListener("input", () => {
+  document.querySelectorAll("#rate :checked").forEach((i) => { i.checked = false; });
+  $("helped").value = $("annoyed").value = ""; render(); drawShare(); done("");
+});
 drawShare();
+$("openShare").onclick = () => { done(""); $("shareBox").showModal(); };
+$("shareClose").onclick = () => $("shareBox").close();
+$("shareBox").addEventListener("click", (e) => { if (e.target === $("shareBox")) $("shareBox").close(); });
 const busy = async (work, fail) => {
   $("share").disabled = $("unshare").disabled = true;
   try { await work(); } catch { done(fail); }
   shared = (await chrome.storage.local.get(["shared"])).shared ?? {};
-  $("unshare").disabled = false; drawShare();
+  $("share").disabled = $("unshare").disabled = false; drawShare();
 };
 $("share").onclick = () => busy(async () => {
   done("Sending…");
   await shareMonth(current.data);
-  done("Thank you. These numbers help us choose what to fix.");
-}, "It did not go through. You can try again later.");
+  done("Sent. Thank you, this helps us choose what to fix.");
+}, "It did not go through. Your answers are still here, so you can try again.");
 $("unshare").onclick = () => busy(async () => {
   await unshareMonth($("month").value);
   done("Deleted. We no longer have this month.");
@@ -150,5 +170,5 @@ $("auto").addEventListener("change", async () => {
   auto = on ? { since: monthKey(), at: new Date().toISOString() } : null;
   await (on ? chrome.storage.local.set({ auto }) : chrome.storage.local.remove(["auto", "autoTry"]));
   drawShare();
-  done(on ? `On. Norte sends ${monthName(auto.since)} when the month ends.` : "Off. Norte sends nothing by itself.");
+  $("autoOk").textContent = (on ? `On. Norte sends ${monthName(auto.since)} when the month ends.` : "Off. Norte sends nothing by itself.");
 });

@@ -14,8 +14,9 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - Focus time is a ring of dots that light up one by one. Nothing moves. The extension shows it too.
 - The extension carries its own fonts, so it no longer asks Google for them.
 - **The clock** in a focus session is bigger, with the minutes written in dots inside the ring. **Mute** and **End session** have a symbol at each end.
+- **Report** is now called **Your month** in the window too.
 - **Buttons** in two pieces close their gap when you point at them.
-- **Your month** (the report) now shows your numbers written in dots, in pieces that fit together, with an illustration. It ends with how often you came back, and two or three small things to try. These change every month. The round button in the picture lets you send a photo, with your consent, and get a drawing of you to put there. **Share this month** sends the numbers to help improve Norte, with one press and no email. You can also choose to share every month automatically: it's off until you turn it on. You can delete what you shared.
+- **Your month** (the report) now shows your numbers written in dots, in pieces that fit together, with an illustration. It ends with how often you came back, and two or three small things to try. These change every month. The round button in the picture lets you send a photo, with your consent, and get a drawing of you to put there. **Share this month** opens a small panel: rate Norte from 1 to 5, say what helped or what to improve, and send it with that month's numbers. No email needed, and every answer is optional. You can also choose to share every month automatically: it's off until you turn it on. You can delete what you shared.
 - GitHub now builds the Mac app and the extension by itself, so nobody needs a terminal to install Norte.
 - Settings are grouped: you, how Norte speaks, your sites.
 - Mac: the week is drawn in dots too.
