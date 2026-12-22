@@ -159,7 +159,7 @@ async function dayTick() {
   // Relatório do mês anterior: aviso discreto, uma vez.
   const due = reportDue((await disk.get("stats")) ?? {}, now, await disk.get("reportPrompted"));
   if (due && !session && !needsMorning(plan, now)) {
-    await ambient("The monthly report is ready. Review it and send it if you want.", "✉");
+    await ambient("The monthly report is ready. Look at it, and share it if you want.", "✉");
     await disk.set("reportPrompted", due);
   }
 }

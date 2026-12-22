@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AVATAR_API, missing, newCode } from "../extension/avatar.js";
+import { AVATAR_API, missing } from "../extension/avatar.js";
+import { newCode } from "../extension/code.js";
 
 const all = { photo: {}, email: "ana@example.com", self: true, consent: true };
 

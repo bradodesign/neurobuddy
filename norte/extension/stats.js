@@ -62,13 +62,15 @@ export function buildReport(stats, key, { platform = "chrome", version = core.ve
     `# Norte — report for ${key}`,
     ``,
     `Numbers only. No sites, apps, tasks or times.`,
+    `Norte ${version}, ${platform}.`,
     ``,
     `- Days used: ${data.activeDays}`,
-    `- Sessions: ${s.started} started, ${s.completed} completed (${r.completedPct}%), ${s.stoppedEarly} stopped early`,
+    `- Sessions: ${s.started} started, ${s.completed} completed (${r.completedPct}%), ${s.stoppedEarly} stopped early, ${s.plannedMin} minutes planned`,
     `- Nudges: ${n.drift} drift, ${n.stuck} stuck, ${n.pause} break (${r.nudgesPerSession} per session)`,
     `- Snooze used: ${m.snoozes} times`,
     `- Start: ${p.made} days with goals, ${p.skipped} skipped, ${p.goals} goals`,
     `- Close: ${c.count} days closed (${r.daysClosedPct}%), ${c.goalsDone} goals done (${r.goalsDonePct}%), ${c.withNextStep} with a first step for tomorrow`,
+    `- Reminders shown: ${m.prompts.morning} to start the day, ${m.prompts.close} to close it`,
     `- Settings: ${Object.entries(settings).map(([k, v]) => `${k}=${v}`).join(", ") || "—"}`,
     ...(answers.helped || answers.annoyed || answers.score
       ? [``, `## Answers`, `- Score: ${answers.score ?? "—"}/5`, `- What helped: ${answers.helped || "—"}`, `- What annoyed: ${answers.annoyed || "—"}`]

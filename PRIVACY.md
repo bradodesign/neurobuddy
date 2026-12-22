@@ -1,6 +1,6 @@
 # Privacy
 
-In plain words: **your work stays on your device.** NeuroBuddy tools don't have accounts or analytics. One optional thing leaves your device: a photo, if you ask us to draw your avatar.
+In plain words: **your work stays on your device.** NeuroBuddy tools don't have accounts or analytics. Two things can leave it, and only when you press a button: a month's numbers, if you share them, and a photo, if you ask us to draw your avatar.
 
 ## Norte
 
@@ -12,7 +12,7 @@ In plain words: **your work stays on your device.** NeuroBuddy tools don't have 
 - **Planned change:** [decision 0004](docs/decisions/0004-where-time-goes.md) says Norte should show time by state (on task, drifting, away), not by app. Until the code changes, Norte keeps app names for the time spent outside your goals.
 - **Norte sends nothing by itself.** No telemetry, no account.
 - **Your avatar (optional).** In Your month you can send us a photo, to be drawn in the picture. Only the photo, your email and a random code go, only when you press Send photo, and only after you tick that you are 18 or older, that the photo is of you, and that you agree. Norte makes the photo smaller first and removes hidden data, such as where it was taken. It goes through uxmessy.com to our mailbox, and we use an AI image tool to make the drawing. We delete the photo when we send you the drawing, or within 30 days. The code is made for that one request. It tells us which drawing is which, and we never use it to follow what you do. The drawing you add stays in your browser. You can change your mind: write to g.brado@uxmessy.com.
-- **The monthly report** has numbers only (sessions, nudges, days with a start and a close). It leaves your device only if you export it or press Send in your own email, and you can read every line first.
+- **The monthly report** has numbers only (sessions, nudges, days with a start and a close). It leaves your device only if you export it or press **Share this month**, one month at a time. You can read every line first. It goes to our database in the EU with a random code, and with no name, email or IP address. If you write an answer, that goes too. We keep it for up to 12 months. Press **Delete what I shared** and it's gone.
 - **Voice** is played on your device. Norte only speaks when headphones are connected, if you ask it to.
 - **Deleting:** remove Norte and its settings folder, and everything is gone.
 

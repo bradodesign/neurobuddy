@@ -1,10 +1,11 @@
 import { monthNotes } from "./notes.js";
 import { setupAvatar } from "./avatar.js";
+import { newCode } from "./code.js";
 import core from "./core.js";
 import { buildReport, emptyMonth, prevMonthKey } from "./stats.js";
 
 const $ = (id) => document.getElementById(id);
-const store = await chrome.storage.local.get(["stats", "prefs", "avatar"]), { stats = {}, prefs = {} } = store;
+const store = await chrome.storage.local.get(["stats", "prefs", "avatar", "shared"]), { stats = {}, prefs = {} } = store;
 let avatar = store.avatar ?? null;
 const panel = setupAvatar((url) => { avatar = url; drawPerson(document.querySelector(".fig")); });
 const months = Object.keys(stats).sort().reverse();
@@ -141,9 +142,37 @@ $("download").onclick = () => {
   a.click();
   done("Downloaded.");
 };
-$("email").onclick = () => {
-  const to = core.report?.feedbackEmail ?? "";
-  const subject = encodeURIComponent(`Norte — report ${current.data.month}`);
-  location.href = `mailto:${to}?subject=${subject}&body=${encodeURIComponent(current.text)}`;
-  done("I opened your email. It's only sent if you press Send.");
+
+/** Partilhar: só ao carregar no botão, um mês de cada vez. O código permite mudar ou apagar depois. */
+const REPORT_API = "https://uxmessy.com/api/report";
+const post = async (body) => {
+  // text/plain: o browser envia direto, sem pedir licença antes ao servidor
+  const r = await fetch(REPORT_API, { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "text/plain" }, credentials: "omit", referrerPolicy: "no-referrer" });
+  if (!r.ok) throw new Error(r.status);
 };
+const shared = store.shared ?? {};
+function drawShare() {
+  const key = $("month").value, has = !!shared[key];
+  $("shareText").textContent = has ? "Share it again" : "Share this month";
+  $("share").disabled = !stats[key]?.activeDays.length;
+  $("unshare").hidden = !has;
+  $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "Nothing has been sent.";
+}
+$("month").addEventListener("input", () => { drawShare(); done(""); });
+drawShare();
+const busy = async (work, fail) => {
+  $("share").disabled = $("unshare").disabled = true;
+  try { await work(); await chrome.storage.local.set({ shared }); } catch { done(fail); }
+  $("unshare").disabled = false; drawShare();
+};
+$("share").onclick = () => busy(async () => {
+  const key = current.data.month, code = shared[key] ?? newCode();
+  done("Sending…");
+  await post({ code, report: current.data });
+  shared[key] = code; done("Thank you. These numbers help us choose what to fix.");
+}, "It did not go through. You can try again later.");
+$("unshare").onclick = () => busy(async () => {
+  const key = $("month").value;
+  await post({ code: shared[key], remove: true });
+  delete shared[key]; done("Deleted. We no longer have this month.");
+}, "It was not deleted. Try again later.");

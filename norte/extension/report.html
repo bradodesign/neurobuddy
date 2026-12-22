@@ -57,15 +57,17 @@
   .file { position: relative; display: inline-grid; place-items: center; height: 46px; margin: 0; padding: 0 20px; border: 1px solid var(--bd-strong); border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--fg); overflow: hidden; } .file:hover { background: var(--fig); } .file:focus-within { outline: 2px solid var(--focus-text); outline-offset: 2px; }
   dialog .code { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--fig); } dialog .code strong { white-space: nowrap; letter-spacing: .04em; }
   dialog .ok { margin: 14px 0 0; }
-  .send { margin-top: 56px; max-width: 620px; }
-  .send > p { max-width: 52ch; }
+  .send { background: var(--surface2); border-radius: 24px; padding: 28px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
+  .send p { margin: 0 0 4px; font-size: 17px; line-height: 1.45; } .send p.ok { font-size: 15px; margin-top: 12px; min-height: 0; } .send p.ok:empty { display: none; } .send a { display: inline; margin: 0; font-size: inherit; color: inherit; }
+  .send :is(input, select, textarea) { background-color: var(--field); border-color: var(--bd-strong); } .send label { font-size: 15px; color: var(--fg); } .send details { border-bottom: 1px solid var(--bd); padding-bottom: 14px; }
+  .send summary { margin: 0; padding: 12px 0 0; font-size: 16px; } .send pre { background: var(--fig); overflow-wrap: anywhere; }
   textarea { min-height: 60px; }
   pre { white-space: pre-wrap; background: var(--surface2); padding: 18px; border-radius: 14px; font: 14px/1.6 var(--sans); margin: 8px 0 0; }
   summary { cursor: pointer; font-weight: 600; margin: 18px 0 0; padding: 6px 0; }
   .act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
   .act button { width: auto; margin: 0; padding: 0 20px; height: 46px; } .act button.cut { padding: 0; } .act .cut span { padding: 0 24px; }
   .ok { font-size: 15px; min-height: 1.5em; }
-  @media (max-width: 860px) { .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "end end" auto "helps helps" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } .helps { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 860px) { .send { grid-template-columns: 1fr; } .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "end end" auto "helps helps" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } .helps { grid-template-columns: 1fr; gap: 20px; } }
   @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" "helps helps" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { font-size: 23px; gap: 16px; } .helps { gap: 16px; } .helps ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
@@ -73,7 +75,7 @@
   <header class="top">
     <div>
       <h1>Your month</h1>
-      <p>What happened, in numbers. No score, no streak. It stays in this browser.</p>
+      <p>What happened, in numbers. No score, no streak. It stays in this browser, unless you share it.</p>
     </div>
     <div><label for="month">Month</label>
       <select id="month"></select></div>
@@ -81,22 +83,32 @@
 
   <main class="tiles" id="tiles"></main>
 
-  <section class="send">
-    <h2>Want to help Norte get better?</h2>
-    <p>You can send us these numbers. Nothing has been sent. You see every line first, and you decide.</p>
-    <label for="score">From 1 to 5, did Norte help you this month?</label>
-    <select id="score"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-    <label for="helped">What helped? (optional)</label>
-    <textarea id="helped" maxlength="500"></textarea>
-    <label for="annoyed">What annoyed you or was missing? (optional)</label>
-    <textarea id="annoyed" maxlength="500"></textarea>
-    <details><summary>See exactly what would be sent</summary><pre id="preview"></pre></details>
-    <div class="act">
-      <button id="email" class="cut"><span>Send by email</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
-      <button class="ghost" id="copy">Copy text</button>
-      <button class="ghost" id="download">Download (.json)</button>
+  <section class="send" aria-labelledby="sendTitle">
+    <div>
+      <h2 id="sendTitle">Help Norte get better</h2>
+      <p>Press the button and this month’s numbers go to UX Messy. No name, no email, no sites, no tasks.</p>
+      <div class="act">
+        <button id="share" type="button" class="cut"><span id="shareText">Share this month</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <button class="ghost" id="unshare" type="button" hidden>Delete what I shared</button>
+      </div>
+      <p class="ok" id="shareState"></p>
+      <p class="ok" id="ok" role="status"></p>
     </div>
-    <p class="ok" id="ok" role="status"></p>
+    <div>
+      <details><summary>Add an answer (optional)</summary>
+        <label for="score">From 1 to 5, did Norte help you this month?</label>
+        <select id="score"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        <label for="helped">What helped?</label>
+        <textarea id="helped" maxlength="500"></textarea>
+        <label for="annoyed">What annoyed you or was missing?</label>
+        <textarea id="annoyed" maxlength="500"></textarea>
+        <p class="ok">Leave out names and anything private.</p>
+      </details>
+      <details><summary>See exactly what is sent</summary><pre id="preview"></pre>
+        <div class="act"><button class="ghost" id="copy">Copy text</button><button class="ghost" id="download">Download (.json)</button></div>
+      </details>
+      <p class="ok">We keep it for up to 12 months. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
+    </div>
   </section>
 
   <dialog id="avatar" aria-labelledby="avatarTitle">

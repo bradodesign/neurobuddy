@@ -1,17 +1,12 @@
 /**
  * "Personalise your avatar": trocar a senhora da bússola por um desenho da própria pessoa.
  * 1) a pessoa escolhe uma foto e, com consentimento, envia-a à UX Messy; 2) recebe o desenho por email; 3) junta-o aqui.
- * É a única coisa que o Norte envia, e só ao carregar em "Send photo". O desenho fica neste browser.
+ * Só sai do computador ao carregar em "Send photo". O desenho fica neste browser.
  */
+import { newCode } from "./code.js";
+
 export const AVATAR_API = "https://uxmessy.com/api/avatar";
 export const EMAIL = /^[^\s@<>"(),;:\\]+@[^\s@<>"(),;:\\]+\.[^\s@<>"(),;:\\]+$/;
-
-/** Código ao acaso, um por pedido e só criado ao enviar. Junta o desenho ao pedido sem dizer quem é a pessoa. Sem letras que se confundem. */
-export function newCode() {
-  const abc = "ABCDEFGHJKMNPQRSTVWXYZ23456789", n = [];
-  while (n.length < 12) for (const b of crypto.getRandomValues(new Uint8Array(24))) if (b < 240 && n.length < 12) n.push(abc[b % 30]);
-  return n.join("").replace(/(.{4})(?=.)/g, "$1-");
-}
 
 /** O que falta para poder enviar, ou null se está tudo. */
 export function missing({ photo, email, self, consent }) {
