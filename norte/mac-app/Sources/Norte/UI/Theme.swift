@@ -215,11 +215,14 @@ struct DotWaves: View {
     var body: some View {
         Canvas { ctx, size in
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            for (radius, dot, opacity) in [(92.0, 1.4, 0.3), (120.0, 1.8, 0.24), (152.0, 2.2, 0.18)] {
-                let n = Int(2 * Double.pi * radius / 11)
+            let rings: [(radius: CGFloat, dot: CGFloat, opacity: Double)] = [(92, 1.4, 0.3), (120, 1.8, 0.24), (152, 2.2, 0.18)]
+            for (radius, dot, opacity) in rings {
+                let n = Int(Double(radius) * 2 * Double.pi / 11)
                 for i in 0..<n {
-                    let a = Double(i) / Double(n) * 2 * Double.pi
-                    let box = CGRect(x: c.x + radius * sin(a) - dot, y: c.y - radius * cos(a) - dot, width: dot * 2, height: dot * 2)
+                    let turn: Double = Double(i) / Double(n) * 2 * Double.pi
+                    let dx: CGFloat = radius * CGFloat(sin(turn))
+                    let dy: CGFloat = radius * CGFloat(cos(turn))
+                    let box = CGRect(x: c.x + dx - dot, y: c.y - dy - dot, width: dot * 2, height: dot * 2)
                     ctx.fill(Path(ellipseIn: box), with: .color(Theme.ink.opacity(opacity)))
                 }
             }
@@ -282,7 +285,10 @@ struct DotNumber: View {
                 let rows = (Self.glyphs[ch] ?? "").split(separator: " ")
                 for (y, row) in rows.enumerated() {
                     for (x, on) in row.enumerated() where on == "1" {
-                        let box = CGRect(x: CGFloat(k * 6 + x) * cell, y: CGFloat(y) * cell, width: cell * 0.84, height: cell * 0.84)
+                        let left: CGFloat = CGFloat(k * 6 + x) * cell
+                        let top: CGFloat = CGFloat(y) * cell
+                        let side: CGFloat = cell * 0.84
+                        let box = CGRect(x: left, y: top, width: side, height: side)
                         ctx.fill(Path(ellipseIn: box), with: .color(Theme.ink))
                     }
                 }

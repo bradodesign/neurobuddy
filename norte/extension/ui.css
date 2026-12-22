@@ -10,7 +10,7 @@
   --bd: rgba(11,34,39,0.3); --bd-strong: rgba(11,34,39,0.7); --ph: #4A5A68;
   --focus: #0B2227; --focus-text: #0B2227; --focus-deep: #D3CEFB; --dot-off: rgba(11,34,39,0.28);
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2227' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
-  --fig: #A59DEB; --voice: #0B4F4B;
+  --fig: #A59DEB; --field: #F6F4FF; --voice: #0B4F4B;
   --brand: #0B2227; --brand-hover: #1C3A41; --on-brand: #CFCAFB;
   --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, sans-serif;
   --display: "Bricolage Grotesque", system-ui, sans-serif;
@@ -24,7 +24,7 @@
   --bd: rgba(241,234,223,0.16);
   --focus: #B9B2F7; --focus-text: #B9B2F7; --focus-deep: #183036; --dot-off: #46625F;
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1EADF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
-  --fig: #0F2124; --voice: #6FD6CB;
+  --fig: #0F2124; --field: #0B1719; --voice: #6FD6CB;
   --brand: #B9B2F7; --brand-hover: #CFCAFB; --on-brand: #0B2227;
   --bd-strong: rgba(241,234,223,0.4); --ph: #8CA297;
 } }

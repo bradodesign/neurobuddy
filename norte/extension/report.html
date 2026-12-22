@@ -47,6 +47,9 @@
   dialog p { margin: 0 0 16px; font-size: 16px; line-height: 1.5; } dialog p.small { font-size: 15px; margin: 16px 0 0; } dialog a { display: inline; margin: 0; font-size: inherit; color: inherit; }
   #avatarClose { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; margin: 0; padding: 10px; border-radius: 50%; background: var(--fig); color: var(--fg); } #avatarClose svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .drop { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 132px; margin: 0; padding: 16px; box-sizing: border-box; border: 2px dashed var(--bd-strong); border-radius: 18px; color: var(--fg); font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; }
+  dialog input[type=email] { background: var(--field); border-color: var(--bd-strong); height: 46px; font-size: 16px; } dialog input[type=checkbox] { appearance: none; border: 1.5px solid var(--fg); border-radius: 6px; padding: 0; background: var(--field); display: grid; place-items: center; }
+  dialog input[type=checkbox]:checked { background: var(--focus); border-color: var(--focus); } dialog input[type=checkbox]:checked::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--on-brand); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .drop { background: var(--field); flex-direction: column; gap: 10px; } .drop.has { flex-direction: row; gap: 18px; } .drop svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .drop.has svg { display: none; }
   .drop.over, .drop:hover { background: var(--fig); } .drop:focus-within { outline: 2px solid var(--focus-text); outline-offset: 2px; }
   .drop input, .file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; }
   .drop img { display: none; width: 100px; height: 100px; border-radius: 50%; object-fit: cover; } .drop.has img { display: block; }
@@ -100,7 +103,7 @@
       <button type="button" id="avatarClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <h2 id="avatarTitle">Personalise your avatar</h2>
       <p>Send us a photo and we draw you in her place. You get the drawing by email.</p>
-      <label class="drop" id="drop"><img id="photoView" alt="The photo you chose"><span id="dropText">Drop a photo of you here, or choose one</span><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+      <label class="drop" id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><img id="photoView" alt="The photo you chose"><span id="dropText">Drop a photo of you here, or choose one</span><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
       <label for="avatarEmail">Your email</label>
       <input type="email" id="avatarEmail" autocomplete="email" maxlength="254">
       <label class="tick"><input type="checkbox" id="isMe"><span>I am 18 or older, and this is a photo of me.</span></label>
