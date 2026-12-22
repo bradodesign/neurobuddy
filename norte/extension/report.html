@@ -55,6 +55,7 @@
   .drop img { display: none; width: 100px; height: 100px; border-radius: 50%; object-fit: cover; } .drop.has img { display: block; }
   .tick { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; font-size: 16px; line-height: 1.45; color: var(--fg); } .tick input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; }
   .file { position: relative; display: inline-grid; place-items: center; height: 46px; margin: 0; padding: 0 20px; border: 1px solid var(--bd-strong); border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--fg); overflow: hidden; } .file:hover { background: var(--fig); } .file:focus-within { outline: 2px solid var(--focus-text); outline-offset: 2px; }
+  dialog .code { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--fig); } dialog .code strong { white-space: nowrap; letter-spacing: .04em; }
   dialog .ok { margin: 14px 0 0; }
   .send { margin-top: 56px; max-width: 620px; }
   .send > p { max-width: 52ch; }
@@ -110,6 +111,7 @@
       <label class="tick"><input type="checkbox" id="agree"><span>I agree that UX Messy uses my photo only to make this drawing, with an AI tool, and sends it to my email.</span></label>
       <div class="act"><button id="avatarSend" type="button" class="cut"><span>Send photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
       <p class="ok" id="avatarOk" role="status"></p>
+      <p class="code" id="avatarCode" hidden>Your code is <strong id="avatarCodeText"></strong>. Use it to ask about your photo, or to have it deleted.</p>
       <p class="small">Your photo goes by email to Gustavo, who runs UX Messy. We delete it when we send the drawing, or within 30 days. Changed your mind? Write to <a href="mailto:g.brado@uxmessy.com">g.brado@uxmessy.com</a>. <a href="https://uxmessy.com/privacy/" target="_blank" rel="noopener">How we handle your data</a></p>
     </section>
     <section>

@@ -6,6 +6,13 @@
 export const AVATAR_API = "https://uxmessy.com/api/avatar";
 export const EMAIL = /^[^\s@<>"(),;:\\]+@[^\s@<>"(),;:\\]+\.[^\s@<>"(),;:\\]+$/;
 
+/** Código ao acaso, um por pedido e só criado ao enviar. Junta o desenho ao pedido sem dizer quem é a pessoa. Sem letras que se confundem. */
+export function newCode() {
+  const abc = "ABCDEFGHJKMNPQRSTVWXYZ23456789", n = [];
+  while (n.length < 12) for (const b of crypto.getRandomValues(new Uint8Array(24))) if (b < 240 && n.length < 12) n.push(abc[b % 30]);
+  return n.join("").replace(/(.{4})(?=.)/g, "$1-");
+}
+
 /** O que falta para poder enviar, ou null se está tudo. */
 export function missing({ photo, email, self, consent }) {
   if (!photo) return "Add a photo first.";
@@ -40,6 +47,8 @@ export function setupAvatar(onChange) {
     try { setPhoto(await shrink(file, 1100, "image/jpeg", 0.85)); say("Photo added. Nothing has been sent yet."); }
     catch { say("This file did not open as a photo. Try a JPG or PNG."); }
   };
+  const showCode = (code) => { $("avatarCode").hidden = !code; $("avatarCodeText").textContent = code ?? ""; };
+  chrome.storage.local.get(["avatarCode"]).then((s) => showCode(s.avatarCode));
   $("photo").addEventListener("change", (e) => { take(e.target.files[0]); e.target.value = ""; });
   for (const t of ["dragenter", "dragover"]) drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); });
   for (const t of ["dragleave", "drop"]) drop.addEventListener(t, () => drop.classList.remove("over"));
@@ -50,13 +59,15 @@ export function setupAvatar(onChange) {
   $("avatarSend").addEventListener("click", async () => {
     const v = { photo, email: $("avatarEmail").value.trim(), self: $("isMe").checked, consent: $("agree").checked }, gap = missing(v);
     if (gap) return say(gap);
-    const body = new FormData();
+    const body = new FormData(), code = newCode();
+    body.set("code", code);
     body.set("email", v.email); body.set("self", "yes"); body.set("consent", "yes"); body.set("photo", photo, "photo.jpg");
     $("avatarSend").disabled = true; say("Sending…");
     try {
       const r = await fetch(AVATAR_API, { method: "POST", body, credentials: "omit", referrerPolicy: "no-referrer" });
       if (!r.ok) throw new Error(r.status);
       setPhoto(null); $("isMe").checked = $("agree").checked = false;
+      await chrome.storage.local.set({ avatarCode: code }); showCode(code);
       say("Sent. We will email you the drawing. Then add it below.");
     } catch { say("The photo was not sent. It is still here, so you can try again later."); }
     $("avatarSend").disabled = false;
