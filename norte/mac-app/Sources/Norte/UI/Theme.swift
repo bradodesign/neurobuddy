@@ -103,31 +103,44 @@ extension View {
 
 /// Duas peças que se tocam, como os botões do uxmessy.com: o texto e, à direita, o símbolo.
 struct CutButton: View {
-    enum Symbol { case mark, arrow, check }
+    enum Symbol { case mark, arrow, check, mute, stop }
     let symbol: Symbol
     let title: String
+    let soft: Bool      // mais calma, para ações secundárias
+    let leading: Bool   // símbolo à esquerda
     let action: () -> Void
+    @State private var hover = false
+
+    init(symbol: Symbol, title: String, soft: Bool = false, leading: Bool = false, action: @escaping () -> Void) {
+        self.symbol = symbol; self.title = title; self.soft = soft; self.leading = leading; self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 0) {
+                if leading { iconPiece }
                 Text(title).font(Theme.body(13, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 38)
                     .background(piece)
-                icon.frame(width: 38, height: 38).background(piece)
+                if !leading { iconPiece }
             }
-            .foregroundColor(Theme.onBrand)
+            .background(piece.opacity(hover ? 1 : 0))   // ao passar o rato, o corte fecha
+            .foregroundColor(soft ? Theme.ink : Theme.onBrand)
             .contentShape(Rectangle())
         }
         .buttonStyle(CutPress())
+        .onHover { hover = $0 }
         .accessibilityLabel(title)
     }
-    private var piece: some View { RoundedRectangle(cornerRadius: 12).fill(Theme.brand) }
+    private var piece: some View { RoundedRectangle(cornerRadius: 12).fill(soft ? Theme.surface2 : Theme.brand) }
+    private var iconPiece: some View { icon.frame(width: 38, height: 38).background(piece) }
     @ViewBuilder private var icon: some View {
         switch symbol {
         case .mark: NorteMark(size: 22, color: Theme.onBrand)
         case .arrow: Image(systemName: "arrow.right").font(.system(size: 13, weight: .bold))
         case .check: Image(systemName: "checkmark").font(.system(size: 13, weight: .bold))
+        case .mute: Image(systemName: "speaker.slash").font(.system(size: 13, weight: .semibold))
+        case .stop: Image(systemName: "stop.fill").font(.system(size: 12, weight: .bold))
         }
     }
 }
