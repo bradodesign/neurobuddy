@@ -6,37 +6,37 @@
 <title>Norte — monthly report</title>
 <link rel="stylesheet" href="ui.css">
 <style>
-  body { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; font-size: 16px; }
+  body { max-width: 980px; margin: 0 auto; padding: 40px 24px 56px; font-size: 16px; }
   h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1; letter-spacing: -.03em; margin: 0 0 10px; }
   h2 { font-size: 26px; line-height: 1.1; margin: 0 0 8px; }
-  .top { display: grid; grid-template-columns: 1fr 280px; align-items: end; gap: 20px; }
-  .top img { width: 100%; height: auto; display: block; }
-  .top > div { padding-bottom: 28px; }
-  .top p { font-size: 17px; margin: 0 0 14px; max-width: 34ch; }
-  .top select { width: 180px; font-weight: 600; }
-  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .tile { background: var(--surface2); border-radius: 22px; padding: 22px; min-width: 0; }
-  .tile.wide { grid-column: 1 / -1; }
-  .tile b { display: block; font: 600 64px/1 var(--display); letter-spacing: -.04em; }
-  .tile p { margin: 6px 0 18px; font-size: 17px; } .tile p.count { margin: 14px 0 0; font-size: 15px; color: var(--mut); }
-  .dots { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
-  .dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--dot-off); }
-  .dots i.on { background: var(--focus); }
-  .cal { gap: 6px; }
-  .cal i { width: 28px; height: 28px; display: grid; place-items: center; font: 500 12px var(--sans); color: var(--fg); }
-  .cal i.on { color: var(--on-brand); font-weight: 700; }
-  .nums { display: flex; gap: 28px; flex-wrap: wrap; }
-  .nums b { font-size: 34px; } .nums p { margin: 2px 0 0; font-size: 15px; }
-  .send { margin-top: 48px; }
+  .top { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; margin-bottom: 32px; }
+  .top p { font-size: 17px; margin: 0; max-width: 34ch; }
+  .top label { margin-top: 0; } .top select { width: 200px; font-weight: 600; }
+  /* As peças encaixam umas nas outras, como nos Cases do uxmessy.com: sem espaço, só o canto redondo. */
+  .tiles { display: grid; grid-template: "fig main s1" auto "fig main s2" auto "step spoke spoke" auto / 280px minmax(0, 1fr) 232px; }
+  .tile { background: var(--surface2); border-radius: 24px; padding: 24px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; box-sizing: border-box; }
+  .fig { grid-area: fig; padding: 0; overflow: hidden; background: var(--fig); justify-content: flex-end; } .fig img { width: 100%; height: auto; display: block; }
+  .fig { position: relative; } .fig picture { position: relative; } .halo { position: absolute; left: -11%; bottom: 0; width: 100%; aspect-ratio: 1; fill: var(--focus); overflow: visible; }
+  .main { grid-area: main; } .s1 { grid-area: s1; } .s2 { grid-area: s2; } .step { grid-area: step; } .spoke { grid-area: spoke; }
+  .empty { grid-area: 1 / 2 / 3 / 4; justify-content: center; gap: 0; }
+  .num { fill: var(--fg); display: block; align-self: flex-start; height: 52px; } .main .num { height: 92px; }
+  .tile p { margin: 0; font-size: 17px; line-height: 1.35; } .tile p.count { margin: 8px 0 0; font-size: 15px; color: var(--mut); }
+  .main p { font: 600 24px/1.1 var(--display); letter-spacing: -.01em; margin-bottom: 18px; }
+  .cal { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 330px; }
+  .cal i { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 500 13px var(--sans); color: var(--fg); background: var(--dot-off); }
+  .cal i.on { background: var(--focus); color: var(--on-brand); font-weight: 700; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; } .nums .num { height: 34px; margin-bottom: 12px; } .nums p { font-size: 15px; }
+  .spoke { gap: 22px; } .spoke h2 { margin: 0; font-size: 22px; }
+  .send { margin-top: 56px; max-width: 620px; }
   .send > p { max-width: 52ch; }
-  .top picture { align-self: end; }
   textarea { min-height: 60px; }
   pre { white-space: pre-wrap; background: var(--surface2); padding: 18px; border-radius: 14px; font: 14px/1.6 var(--sans); margin: 8px 0 0; }
   summary { cursor: pointer; font-weight: 600; margin: 18px 0 0; padding: 6px 0; }
   .act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
   .act button { width: auto; margin: 0; padding: 0 20px; height: 46px; } .act button.cut { padding: 0; } .act .cut span { padding: 0 24px; }
   .ok { font-size: 15px; min-height: 1.5em; }
-  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .top img { max-width: 240px; } .top > div { padding: 0; } .tiles { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } }
+  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -44,10 +44,9 @@
     <div>
       <h1>Your month</h1>
       <p>What happened, in numbers. No score, no streak. It stays in this browser.</p>
-      <label for="month">Month</label>
-      <select id="month"></select>
     </div>
-    <picture><source media="(prefers-color-scheme: dark)" srcset="woman-dark.webp"><img src="woman-light.webp" alt="" width="818" height="703"></picture>
+    <div><label for="month">Month</label>
+      <select id="month"></select></div>
   </header>
 
   <main class="tiles" id="tiles"></main>

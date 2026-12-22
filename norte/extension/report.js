@@ -18,37 +18,81 @@ function dots(total, on, cls = "dots", label = () => "") {
   for (let i = 0; i < Math.min(total, 93); i++) box.append(el("i", on(i) ? "on" : "", label(i)));
   return box;
 }
+const GLYPHS = {
+  "0": "01110 10001 10011 10101 11001 10001 01110",
+  "1": "00100 01100 00100 00100 00100 00100 01110",
+  "2": "01110 10001 00001 00110 01000 10000 11111",
+  "3": "11110 00001 00001 01110 00001 00001 11110",
+  "4": "00010 00110 01010 10010 11111 00010 00010",
+  "5": "11111 10000 11110 00001 00001 10001 01110",
+  "6": "00110 01000 10000 11110 10001 10001 01110",
+  "7": "11111 00001 00010 00100 01000 01000 01000",
+  "8": "01110 10001 10001 01110 10001 10001 01110",
+  "9": "01110 10001 10001 01111 00001 00010 01100",
+  "%": "11000 11001 00010 00100 01000 10011 00011",
+};
+/** Um número escrito em pontos, cinco por sete, como nos Cases do uxmessy.com. O texto fica para leitores de ecrã. */
+function dotNumber(text) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${text.length * 24 - 4} 28`);
+  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", text); svg.setAttribute("class", "num");
+  svg.style.aspectRatio = `${text.length * 24 - 4} / 28`;
+  [...text].forEach((ch, k) => GLYPHS[ch].split(" ").forEach((row, y) => [...row].forEach((on, x) => {
+    if (on === "0") return;
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", k * 24 + x * 4 + 2); c.setAttribute("cy", y * 4 + 2); c.setAttribute("r", 1.65);
+    svg.append(c);
+  })));
+  return svg;
+}
+/** Pontos à volta dela, em anéis que se apagam para fora. Só decoração, não se mexem. */
+function halo() {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "-140 -140 280 280"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "halo");
+  for (let k = 0; k < 13; k++) {
+    const R = 72 + k * 15, n = Math.round(R * 2 * Math.PI / 14);
+    for (let i = 0; i < n; i++) {
+      const a = ((i + (k % 2) / 2) / n) * 2 * Math.PI, c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", R * Math.sin(a)); c.setAttribute("cy", -R * Math.cos(a));
+      c.setAttribute("r", 3.4 - k * 0.17); c.setAttribute("opacity", 1 - k * 0.07);
+      svg.append(c);
+    }
+  }
+  return svg;
+}
 function tile(cls, big, line, ...rest) {
-  const t = el("div", `tile ${cls}`);
-  t.append(el("b", "", String(big)), el("p", "", line), ...rest);
+  const t = el("div", `tile ${cls}`), words = el("div", "words");
+  words.append(el("p", "", line), ...rest);
+  t.append(dotNumber(String(big)), words);
   return t;
 }
-/** Um cartão com a percentagem em grande, a conta por extenso e os pontos. */
-function share(part, total, line, what) {
-  if (!total) return tile("", "0", `${what} this month`);
-  const t = tile("", `${Math.min(100, Math.round((100 * part) / total))}%`, line, dots(total, (i) => i < part));
-  t.append(el("p", "count", `${part} of ${total} ${what}`));
-  return t;
+/** A percentagem em pontos e a conta por extenso. */
+function share(cls, part, total, line, what) {
+  if (!total) return tile(cls, "0", `${what} this month`);
+  return tile(cls, `${Math.min(100, Math.round((100 * part) / total))}%`, line, el("p", "count", `${part} of ${total} ${what}`));
 }
 function drawTiles(key) {
   const m = stats[key] ?? emptyMonth(), n = m.nudges, days = m.activeDays.length;
+  const fig = el("div", "tile fig");
+  fig.innerHTML = '<picture><source media="(prefers-color-scheme: dark)" srcset="woman-dark.webp"><img src="woman-light.webp" alt="" width="618" height="511"></picture>';
+  fig.prepend(halo());
   if (!key || !days) {
-    const t = el("div", "tile wide");
+    const t = el("div", "tile main empty");
     t.append(el("h2", "", "Nothing here yet"), el("p", "", "Norte starts counting when you plan a day or start a session."));
-    return $("tiles").replaceChildren(t);
+    return $("tiles").replaceChildren(fig, t);
   }
   const [y, mo] = key.split("-").map(Number), inMonth = new Date(y, mo, 0).getDate();
-  const nudges = el("div", "tile wide"), nums = el("div", "nums");
+  const spoke = el("div", "tile spoke"), nums = el("div", "nums");
   for (const [v, l] of [[n.drift, "when you drifted"], [n.stuck, "when you were stuck"], [n.pause, "to take a break"], [m.snoozes, plural(m.snoozes, "time muted", "times muted")]]) {
-    const d = el("div"); d.append(el("b", "", String(v)), el("p", "", l)); nums.append(d);
+    const d = el("div"); d.append(dotNumber(String(v)), el("p", "", l)); nums.append(d);
   }
-  nudges.append(el("h2", "", "When Norte spoke"), nums);
-  $("tiles").replaceChildren(
-    tile("wide", days, plural(days, "day with Norte", "days with Norte"), dots(inMonth, (i) => m.activeDays.includes(i + 1), "dots cal", (i) => i + 1)),
-    share(m.sessions.completed, m.sessions.started, "of your focus sessions went to the end", "sessions"),
-    share(m.closes.goalsDone, m.plans.goals, "of your goals got done", "goals"),
-    tile("wide", m.closes.withNextStep, plural(m.closes.withNextStep, "day closed with tomorrow’s first step ready", "days closed with tomorrow’s first step ready"), dots(m.closes.withNextStep, () => true)),
-    nudges);
+  spoke.append(el("h2", "", "When Norte spoke"), nums);
+  $("tiles").replaceChildren(fig,
+    tile("main", days, plural(days, "day with Norte", "days with Norte"), dots(inMonth, (i) => m.activeDays.includes(i + 1), "dots cal", (i) => i + 1)),
+    share("s1", m.sessions.completed, m.sessions.started, "of your focus sessions went to the end", "sessions"),
+    share("s2", m.closes.goalsDone, m.plans.goals, "of your goals got done", "goals"),
+    tile("step", m.closes.withNextStep, plural(m.closes.withNextStep, "day closed with tomorrow’s first step ready", "days closed with tomorrow’s first step ready")),
+    spoke);
 }
 
 let current = null;

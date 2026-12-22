@@ -626,9 +626,9 @@ struct WeekView: View {
             Text("No data yet. Norte starts counting when you plan the day or start a session.")
                 .muted().fixedSize(horizontal: false, vertical: true)
         } else {
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {   // peças encaixadas
                 WeekStat(value: hm(r.goalMinutes), label: "on goals")
-                WeekStat(value: "\(r.goalsDone)/\(r.goalsTotal)", label: "goals")
+                WeekStat(value: r.goalsTotal > 0 ? "\(min(100, 100 * r.goalsDone / r.goalsTotal))%" : "0", label: "of \(r.goalsTotal) goals done")
                 WeekStat(value: "\(r.nudges)", label: "nudges")
             }
             VStack(alignment: .leading, spacing: 6) {
@@ -684,13 +684,13 @@ struct WeekStat: View {
     let value: String
     let label: String
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(Theme.display(16))
+        VStack(alignment: .leading, spacing: 10) {
+            DotNumber(text: value, cell: 2.4)
             Text(label).font(Theme.body(11)).foregroundColor(Theme.muted)
         }
-        .padding(8)
+        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.surface2))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.surface2))
     }
 }
 

@@ -256,6 +256,43 @@ struct NorteMark: View {
     }
 }
 
+/// Um número escrito em pontos, cinco por sete, como nos Cases do uxmessy.com.
+struct DotNumber: View {
+    let text: String
+    var cell: CGFloat = 2.6
+    private static let glyphs: [Character: String] = [
+        "0": "01110 10001 10011 10101 11001 10001 01110",
+        "1": "00100 01100 00100 00100 00100 00100 01110",
+        "2": "01110 10001 00001 00110 01000 10000 11111",
+        "3": "11110 00001 00001 01110 00001 00001 11110",
+        "4": "00010 00110 01010 10010 11111 00010 00010",
+        "5": "11111 10000 11110 00001 00001 10001 01110",
+        "6": "00110 01000 10000 11110 10001 10001 01110",
+        "7": "11111 00001 00010 00100 01000 01000 01000",
+        "8": "01110 10001 10001 01110 10001 10001 01110",
+        "9": "01110 10001 10001 01111 00001 00010 01100",
+        "%": "11000 11001 00010 00100 01000 10011 00011",
+        "h": "10000 10000 10110 11001 10001 10001 10001",
+        "m": "00000 00000 11010 10101 10101 10101 10101",
+        "/": "00001 00001 00010 00100 01000 10000 10000",
+    ]
+    var body: some View {
+        Canvas { ctx, _ in
+            for (k, ch) in text.enumerated() {
+                let rows = (Self.glyphs[ch] ?? "").split(separator: " ")
+                for (y, row) in rows.enumerated() {
+                    for (x, on) in row.enumerated() where on == "1" {
+                        let box = CGRect(x: CGFloat(k * 6 + x) * cell, y: CGFloat(y) * cell, width: cell * 0.84, height: cell * 0.84)
+                        ctx.fill(Path(ellipseIn: box), with: .color(Theme.ink))
+                    }
+                }
+            }
+        }
+        .frame(width: CGFloat(max(1, text.count * 6 - 1)) * cell, height: 7 * cell)
+        .accessibilityLabel(text)
+    }
+}
+
 /// Progresso dos objetivos: um ponto por objetivo.
 struct Segments: View {
     let total: Int
