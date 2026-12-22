@@ -50,10 +50,10 @@ The day runs in three modes: **start, focus and close**.
 
 **Privacy by design**
 
-- Norte runs locally, with no account and no telemetry. Two things are optional, and only happen when you press a button: sharing a month's numbers, and sending a photo to be drawn as your avatar. See [PRIVACY](PRIVACY.md).
+- Norte runs locally, with no account and no hidden telemetry. Two things are optional, and only happen if you say so: sharing a month's numbers, and sending a photo to be drawn as your avatar. See [PRIVACY](PRIVACY.md).
 - Norte keeps what you type (settings, today's goals, tomorrow's first step) and minutes per goal and per app for 14 days, on your device.
 - It never keeps window titles or websites. See [PRIVACY](PRIVACY.md).
-- The optional monthly report holds only counts (sessions, nudges by type, goals done). It leaves the device only if you press Share.
+- The optional monthly report holds only counts (sessions, nudges by type, goals done). It leaves the device only if you press Share, or turn on automatic sharing, which is off by default.
 
 Requirements: macOS 13+ for the app, Chrome for the extension. See [Install Norte](docs/install-norte.md). The interface and voice lines are in English.
 

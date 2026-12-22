@@ -8,6 +8,7 @@ import { dayKey, needsMorning, shouldPromptClose, newPlan, closeDay } from "./da
 import { say } from "./say.js";
 import { nextClip } from "./voice.js";
 import { record, reportDue } from "./stats.js";
+import { autoShare } from "./share.js";
 
 const T = core.timing;
 const DEFAULT_PREFS = { name: "", voiceOn: false, volume: 0.6, sensitivity: 2, closeHour: core.day.closeHour };
@@ -155,6 +156,14 @@ async function dayTick() {
     shown.close = today;
   }
   await mem.set("shown", shown);
+
+  // Só se a pessoa ligou "Share every month automatically". Diz sempre que enviou.
+  const sent = await autoShare(now);
+  if (sent) {
+    await disk.set("reportPrompted", sent);
+    await ambient("Last month was shared with UX Messy, as you chose. See it or delete it in Report.", "✉");
+    return;
+  }
 
   // Relatório do mês anterior: aviso discreto, uma vez.
   const due = reportDue((await disk.get("stats")) ?? {}, now, await disk.get("reportPrompted"));

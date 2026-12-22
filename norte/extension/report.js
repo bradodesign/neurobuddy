@@ -1,11 +1,10 @@
 import { monthNotes } from "./notes.js";
 import { setupAvatar } from "./avatar.js";
-import { newCode } from "./code.js";
-import core from "./core.js";
-import { buildReport, emptyMonth, prevMonthKey } from "./stats.js";
+import { settingsOf, shareMonth, unshareMonth } from "./share.js";
+import { buildReport, emptyMonth, monthKey, prevMonthKey } from "./stats.js";
 
 const $ = (id) => document.getElementById(id);
-const store = await chrome.storage.local.get(["stats", "prefs", "avatar", "shared"]), { stats = {}, prefs = {} } = store;
+const store = await chrome.storage.local.get(["stats", "prefs", "avatar", "shared", "auto"]), { stats = {}, prefs = {} } = store;
 let avatar = store.avatar ?? null;
 const panel = setupAvatar((url) => { avatar = url; drawPerson(document.querySelector(".fig")); });
 const months = Object.keys(stats).sort().reverse();
@@ -125,7 +124,7 @@ function drawTiles(key) {
 
 let current = null;
 function render() {
-  const settings = { sensitivity: prefs.sensitivity ?? 2, voice: prefs.voiceOn ? "on" : "off", closeAt: prefs.closeHour ?? core.day.closeHour };
+  const settings = settingsOf(prefs);
   const answers = { score: $("score").value || undefined, helped: $("helped").value.trim(), annoyed: $("annoyed").value.trim() };
   current = buildReport(stats, $("month").value, { settings, answers });
   $("preview").textContent = current.text;
@@ -143,36 +142,38 @@ $("download").onclick = () => {
   done("Downloaded.");
 };
 
-/** Partilhar: só ao carregar no botão, um mês de cada vez. O código permite mudar ou apagar depois. */
-const REPORT_API = "https://uxmessy.com/api/report";
-const post = async (body) => {
-  // text/plain: o browser envia direto, sem pedir licença antes ao servidor
-  const r = await fetch(REPORT_API, { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "text/plain" }, credentials: "omit", referrerPolicy: "no-referrer" });
-  if (!r.ok) throw new Error(r.status);
-};
-const shared = store.shared ?? {};
+/** Partilhar: ver share.js. O código permite mudar ou apagar depois. */
+let shared = store.shared ?? {}, auto = store.auto ?? null;
 function drawShare() {
   const key = $("month").value, has = !!shared[key];
   $("shareText").textContent = has ? "Share it again" : "Share this month";
   $("share").disabled = !stats[key]?.activeDays.length;
   $("unshare").hidden = !has; $("share").classList.toggle("sent", has);
-  $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "Nothing has been sent.";
+  $("shareState").textContent = has ? `You shared this month. Your code is ${shared[key]}.` : "This month has not been sent.";
+  $("auto").checked = !!auto;
+  $("autoFrom").textContent = `, starting with ${monthName(auto?.since ?? monthKey())}`;
 }
 $("month").addEventListener("input", () => { drawShare(); done(""); });
 drawShare();
 const busy = async (work, fail) => {
   $("share").disabled = $("unshare").disabled = true;
-  try { await work(); await chrome.storage.local.set({ shared }); } catch { done(fail); }
+  try { await work(); } catch { done(fail); }
+  shared = (await chrome.storage.local.get(["shared"])).shared ?? {};
   $("unshare").disabled = false; drawShare();
 };
 $("share").onclick = () => busy(async () => {
-  const key = current.data.month, code = shared[key] ?? newCode();
   done("Sending…");
-  await post({ code, report: current.data });
-  shared[key] = code; done("Thank you. These numbers help us choose what to fix.");
+  await shareMonth(current.data);
+  done("Thank you. These numbers help us choose what to fix.");
 }, "It did not go through. You can try again later.");
 $("unshare").onclick = () => busy(async () => {
-  const key = $("month").value;
-  await post({ code: shared[key], remove: true });
-  delete shared[key]; done("Deleted. We no longer have this month.");
+  await unshareMonth($("month").value);
+  done("Deleted. We no longer have this month.");
 }, "It was not deleted. Try again later.");
+// O consentimento fica com a data. Desligar apaga-o e para logo.
+$("auto").addEventListener("change", async () => {
+  const on = $("auto").checked;
+  auto = on ? { since: monthKey(), at: new Date().toISOString() } : null;
+  await (on ? chrome.storage.local.set({ auto }) : chrome.storage.local.remove(["auto", "autoTry"]));
+  done(on ? `On. Norte sends ${monthName(auto.since)} when the month ends.` : "Off. Norte sends nothing by itself.");
+});

@@ -47,8 +47,8 @@
   dialog p { margin: 0 0 16px; font-size: 16px; line-height: 1.5; } dialog p.small { font-size: 15px; margin: 16px 0 0; } dialog a { display: inline; margin: 0; font-size: inherit; color: inherit; }
   #avatarClose { position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; margin: 0; padding: 10px; border-radius: 50%; background: var(--fig); color: var(--fg); } #avatarClose svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .drop { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 132px; margin: 0; padding: 16px; box-sizing: border-box; border: 2px dashed var(--bd-strong); border-radius: 18px; color: var(--fg); font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; }
-  dialog input[type=email] { background: var(--field); border-color: var(--bd-strong); height: 46px; font-size: 16px; } dialog input[type=checkbox] { appearance: none; border: 1.5px solid var(--fg); border-radius: 6px; padding: 0; background: var(--field); display: grid; place-items: center; }
-  dialog input[type=checkbox]:checked { background: var(--focus); border-color: var(--focus); } dialog input[type=checkbox]:checked::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--on-brand); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  dialog input[type=email] { background: var(--field); border-color: var(--bd-strong); height: 46px; font-size: 16px; } :is(dialog, .send) input[type=checkbox] { appearance: none; border: 1.5px solid var(--fg); border-radius: 6px; padding: 0; background: var(--field); display: grid; place-items: center; }
+  :is(dialog, .send) input[type=checkbox]:checked { background: var(--focus); border-color: var(--focus); } :is(dialog, .send) input[type=checkbox]:checked::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--on-brand); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
   .drop { flex-direction: column; gap: 10px; } .drop.has { flex-direction: row; gap: 18px; } .drop svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .drop.has svg { display: none; }
   .drop.over, .drop:hover { background: var(--fig); } .drop:focus-within { outline: 2px solid var(--focus-text); outline-offset: 2px; }
   .drop input, .file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; }
@@ -61,11 +61,13 @@
   .send { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
   .send > div { background: var(--surface2); border-radius: 22px; padding: 20px 22px; }
   .send h2 { font-size: 24px; margin: 0 0 6px; } .send p { margin: 0; font-size: 16px; line-height: 1.45; } .send p.ok { font-size: 15px; margin-top: 8px; min-height: 0; } .send p.ok:empty { display: none; } .send a { display: inline; margin: 0; font-size: inherit; color: inherit; }
-  #share { margin: 0; padding: 20px 22px; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 18px; min-height: 150px; max-height: 250px; background: var(--brand); color: var(--on-brand); font: 600 26px/1.05 var(--display); letter-spacing: -.02em; text-align: left; transition: background .15s; }
+  #share { margin: 0; padding: 20px 22px; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 18px; min-height: 150px; background: var(--brand); color: var(--on-brand); font: 600 26px/1.05 var(--display); letter-spacing: -.02em; text-align: left; transition: background .15s; }
+  .send:has(details[open]) #share { max-height: 330px; }
   #share.sent { background: var(--fig); color: var(--fg); }
   #share:not(.sent):hover { background: var(--brand-hover); } #share:disabled { opacity: .5; cursor: default; } #share svg { align-self: flex-end; width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #unshare { width: auto; padding: 0 18px; height: 42px; margin-top: 12px; }
-  .send :is(input, select, textarea) { background-color: var(--field); border-color: var(--bd-strong); } .send label { font-size: 15px; color: var(--fg); } .send details { border-top: 1px solid var(--bd); padding-bottom: 12px; } .send details:first-of-type { margin-top: 14px; }
+  .send .auto { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--bd); font-size: 16px; font-weight: 600; cursor: pointer; } .send #autoNote { margin: 4px 0 0 34px; }
+  .send :is(select, textarea) { background-color: var(--field); border-color: var(--bd-strong); } .send label { font-size: 15px; color: var(--fg); } .send details { border-top: 1px solid var(--bd); padding-bottom: 12px; } .send details:first-of-type { margin-top: 14px; }
   .send summary { margin: 0; padding: 12px 0 0; font-size: 15px; } .send pre { background: var(--fig); overflow-wrap: anywhere; }
   textarea { min-height: 60px; }
   pre { white-space: pre-wrap; background: var(--surface2); padding: 18px; border-radius: 14px; font: 14px/1.6 var(--sans); margin: 8px 0 0; }
@@ -73,6 +75,15 @@
   .act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
   .act button { width: auto; margin: 0; padding: 0 20px; height: 46px; } .act button.cut { padding: 0; } .act .cut span { padding: 0 24px; }
   .ok { font-size: 15px; min-height: 1.5em; }
+  /* ecrãs altos: a mesma página, com mais ar */
+  @media (min-width: 1140px) and (min-height: 1000px) {
+    body { max-width: 1100px; padding-top: 40px; } h1 { font-size: 52px; } .top { grid-template-columns: minmax(0, 1fr) 256px; margin-bottom: 28px; } .top p { font-size: 17px; }
+    .tiles { grid-template-columns: 320px minmax(0, 1fr) 256px; } .tile { padding: 24px 26px; border-radius: 24px; gap: 26px; } .fig { padding: 0; }
+    .num { height: 52px; } .main .num { height: 92px; } .tile p { font-size: 17px; } .main p { font-size: 24px; margin-bottom: 18px; }
+    .cal { grid-template-columns: repeat(8, 1fr); gap: 6px; max-width: 370px; } .nums .num { height: 34px; margin-bottom: 12px; } .spoke h2 { font-size: 22px; }
+    .end { font-size: 30px; } .helps { grid-template-columns: 294px 1fr; gap: 26px; } .helps li { font-size: 17px; }
+    .send { margin-top: 36px; grid-template-columns: minmax(0, 1fr) 320px; } .send > div { padding: 26px; border-radius: 24px; } #share { padding: 26px; border-radius: 24px; font-size: 32px; } #share svg { width: 48px; height: 48px; }
+  }
   @media (max-width: 860px) { .send { grid-template-columns: minmax(0, 1fr) 220px; } .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "end end" auto "helps helps" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } .helps { grid-template-columns: 1fr; gap: 20px; } }
   @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .send { grid-template-columns: 1fr; } #share { min-height: 128px; } .cal { grid-template-columns: repeat(8, 1fr); } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" "helps helps" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { font-size: 23px; gap: 16px; } .helps { gap: 16px; } .helps ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
 </style>
@@ -96,6 +107,8 @@
       <p class="ok" id="shareState"></p>
       <p class="ok" id="ok" role="status"></p>
       <button class="ghost" id="unshare" type="button" hidden>Delete what I shared</button>
+      <label class="tick auto"><input type="checkbox" id="auto" aria-describedby="autoNote"><span>Share every month automatically</span></label>
+      <p class="ok" id="autoNote">When a month ends, Norte sends its numbers<span id="autoFrom"></span>. Never your written answers. You can turn it off any time.</p>
       <details><summary>Add an answer (optional)</summary>
         <label for="score">From 1 to 5, did Norte help you this month?</label>
         <select id="score"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>

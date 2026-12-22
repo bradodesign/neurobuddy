@@ -91,7 +91,7 @@ Thresholds and phrases live in one file, `shared/core.json`, shared by the exten
 |---|---|---|
 | The front window title, the app name, idle time | Today's goals, tomorrow's first step, minutes per goal and app (14 days), monthly counters (3 months) | Window titles, sites, what you typed elsewhere, times of day in the report |
 
-Norte sends nothing by itself. The **monthly report** has numbers only. It leaves the device only if you export it or press Share this month, and you can delete it later.
+Norte sends nothing unless you ask it to. The **monthly report** has numbers only. It leaves the device only if you export it press Share this month, or turn on automatic sharing, which is off by default. You can delete it later.
 
 ---
 
@@ -111,7 +111,7 @@ scripts/sync.sh          copies core.json to the extension and the app (run afte
 extension/
   drift.js day.js context.js stats.js   pure logic (tested in Node)
   background.js                          connects Chrome to the logic
-  popup.* options.* report.* ui.css  avatar.js notes.js code.js      interface (report = your month)
+  popup.* options.* report.* ui.css  avatar.js notes.js share.js code.js      interface (report = your month)
   fonts/ woman-*.webp                    letters and illustration, kept inside
 mac-app/Sources/Norte/
   Core/    Core, DriftEngine, ContextEngine, Day, Phrases, Prefs, Stats, WeekHistory
