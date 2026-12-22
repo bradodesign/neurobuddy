@@ -639,13 +639,15 @@ struct WeekView: View {
                 }
                 HStack(alignment: .bottom, spacing: 6) {
                     ForEach(r.days.indices, id: \.self) { i in
-                        DayColumn(day: r.days[i], max: maxDay(r))
+                        DayColumn(day: r.days[i], unit: dotMinutes(r))
                     }
                 }
-                .frame(height: 92)
+                .frame(height: 122)
                 HStack(spacing: 12) {
                     Legend(color: Theme.focus, text: "goals")
                     Legend(color: Theme.other, text: "off goals")
+                    Spacer()
+                    Text("1 dot = \(dotMinutes(r)) min").muted(11)
                 }
             }
             .padding(10)
@@ -666,9 +668,11 @@ struct WeekView: View {
             }
         }
         Text("Only minutes per app and per goal, on this Mac. Never titles. Kept for 14 days.")
-            .muted(10).fixedSize(horizontal: false, vertical: true)
+            .muted(11).fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Quantos minutos vale um ponto, para o dia mais cheio caber em 8.
+    private func dotMinutes(_ r: WeekReport) -> Int { [15, 30, 60, 90, 120, 180].first { maxDay(r) <= $0 * 8 } ?? 240 }
     private func maxDay(_ r: WeekReport) -> Int { max(1, r.days.map { $0.goalMinutes + $0.otherMinutes }.max() ?? 1) }
 
     private func hm(_ minutes: Int) -> String {
@@ -682,7 +686,7 @@ struct WeekStat: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(Theme.display(16))
-            Text(label).font(Theme.body(10)).foregroundColor(Theme.muted)
+            Text(label).font(Theme.body(11)).foregroundColor(Theme.muted)
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -690,27 +694,29 @@ struct WeekStat: View {
     }
 }
 
+/// Um dia em pontos, de baixo para cima: primeiro os objetivos, depois o resto.
 struct DayColumn: View {
     let day: DaySummary
-    let max: Int
-    private static let letters = ["D", "S", "T", "Q", "Q", "S", "S"]
+    let unit: Int
+    private static let letters = ["S", "M", "T", "W", "T", "F", "S"]
 
     var body: some View {
-        VStack(spacing: 4) {
-            GeometryReader { g in
-                VStack(spacing: 1) {
-                    Spacer(minLength: 0)
-                    RoundedRectangle(cornerRadius: 2).fill(Theme.other)
-                        .frame(height: g.size.height * CGFloat(day.otherMinutes) / CGFloat(Swift.max(max, 1)))
-                    RoundedRectangle(cornerRadius: 2).fill(Theme.focus)
-                        .frame(height: g.size.height * CGFloat(day.goalMinutes) / CGFloat(Swift.max(max, 1)))
-                }
-            }
-            Text(letter).font(Theme.mono(9)).foregroundColor(Theme.muted)
+        VStack(spacing: 3) {
+            Spacer(minLength: 0)
+            ForEach(0..<count(day.otherMinutes), id: \.self) { _ in dot(Theme.other) }
+            ForEach(0..<count(day.goalMinutes), id: \.self) { _ in dot(Theme.focus) }
+            if day.goalMinutes + day.otherMinutes == 0 { dot(Theme.dotOff) }
+            Text(letter).font(Theme.body(11)).foregroundColor(Theme.muted).padding(.top, 3)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(day.date): \(day.goalMinutes) minutes on goals, \(day.otherMinutes) off")
+    }
+
+    private func dot(_ color: Color) -> some View { Circle().fill(color).frame(width: 8, height: 8) }
+    /// Arredonda, mas algum tempo nunca aparece como zero.
+    private func count(_ minutes: Int) -> Int {
+        minutes == 0 ? 0 : max(1, Int((Double(minutes) / Double(unit)).rounded()))
     }
 
     private var letter: String {
@@ -726,8 +732,8 @@ struct Legend: View {
     let text: String
     var body: some View {
         HStack(spacing: 4) {
-            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 8, height: 8)
-            Text(text).font(Theme.body(10)).foregroundColor(Theme.muted)
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(text).font(Theme.body(11)).foregroundColor(Theme.muted)
         }
     }
 }

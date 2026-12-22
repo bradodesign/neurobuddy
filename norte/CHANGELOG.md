@@ -13,6 +13,10 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - New icon: the dot compass from uxmessy.com, lilac on dark.
 - Focus time is a ring of dots that light up one by one. Nothing moves. The extension shows it too.
 - The extension carries its own fonts, so it no longer asks Google for them.
+- **Your month** (the report) now shows your numbers as dots, with an illustration. Sending them is a separate step.
+- Settings are grouped: you, how Norte speaks, your sites.
+- Mac: the week is drawn in dots too.
+- New guides: [Install Norte](../docs/install-norte.md) and [How Norte looks, and why](../docs/norte-design.md).
 - Three texts that were still in Portuguese are now in English.
 
 ## v0.6.0 (current)

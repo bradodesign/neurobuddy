@@ -4,13 +4,17 @@
 
 **A focus companion for macOS (menu bar app) and Chrome.** You say what you're going to do and for how long. Norte reads *the context* (the title of the front window) to tell whether what you're doing has to do with it, and only speaks up when you drift. Today's close leaves tomorrow's first step, and tomorrow starts there.
 
-![Norte onboarding](../docs/images/norte-onboarding.gif)
+![The four moments of Norte: start the day, choose a task, focus, close the day. Lilac on top, dark below.](../docs/images/norte-look.png)
 
-Everything stays on your device. Norte keeps: settings, today's goals, tomorrow's first step, minutes per goal/app for the last 7 days, and monthly counters. **It never stores window titles**: they are read, compared and forgotten.
+Norte follows your computer: lilac in light mode, dark teal in dark mode. [How it looks, and why](../docs/norte-design.md). This look is in the code and comes with the next release. The 0.6.0 download still has the old one.
+
+Everything stays on your device. Norte keeps: settings, today's goals, tomorrow's first step, minutes per goal and app for the last 14 days, and monthly counters. **It never stores window titles**: they are read, compared and forgotten.
 
 ---
 
 ## Try it in 2 minutes
+
+Step by step, with updates, removal and fixes: **[Install Norte](../docs/install-norte.md)**.
 
 **Mac app (recommended)** — macOS 13+, Apple Silicon.
 
@@ -20,7 +24,7 @@ Everything stays on your device. Norte keeps: settings, today's goals, tomorrow'
 
 1. Download or clone this repo.
 2. In the `norte` folder, double-click **Install Norte.command**. If macOS blocks it: right-click → Open.
-3. The installer builds the app, puts it in `~/Applications/Norte.app` and opens it. You'll see ◎ in the menu bar and a small widget in the corner.
+3. The installer builds the app, puts it in `~/Applications/Norte.app` and opens it. You'll see a small compass in the menu bar and a small widget in the corner.
 4. Optional: allow **Accessibility** when asked, so Norte can read window titles. You can refuse; Norte then only sees app names.
 
 It needs Apple's command line tools (the installer asks for them if they're missing). The app isn't signed yet: the first time, right-click → Open.
@@ -40,9 +44,9 @@ The extension and the Mac app don't share data yet: each has its own plan for th
 
 ```mermaid
 flowchart LR
-    A["Start<br/>(Arranque)<br/>up to 3 goals"] --> B["Focus<br/>(Foco)<br/>task + time"]
+    A["Start<br/>up to 3 goals"] --> B["Focus<br/>task + time"]
     B --> B
-    B --> C["Close<br/>(Fecho)<br/>what got done +<br/>tomorrow's first step"]
+    B --> C["Close<br/>what got done +<br/>tomorrow's first step"]
     C -.->|next morning| A
 ```
 
@@ -85,7 +89,7 @@ Thresholds and phrases live in one file, `shared/core.json`, shared by the exten
 
 | Norte reads | Norte stores | Norte never stores |
 |---|---|---|
-| The front window title, the app name, idle time | Today's goals, tomorrow's first step, minutes per goal/app (7 days), monthly counters (3 months) | Window titles, sites, what you typed elsewhere, times of day in the report |
+| The front window title, the app name, idle time | Today's goals, tomorrow's first step, minutes per goal and app (14 days), monthly counters (3 months) | Window titles, sites, what you typed elsewhere, times of day in the report |
 
 Nothing leaves the device. The **monthly report** has numbers only and is sent only if you export it or press Send in your own email.
 
@@ -97,7 +101,7 @@ Nothing leaves the device. The **monthly report** has numbers only and is sent o
 node --test tests/*.test.mjs
 ```
 
-42 tests, including 10 simulated journeys (`tests/journeys.test.mjs`): pure focus, AI in the browser on the task, unrelated tabs, YouTube, forgetting the task, reading without moving, working without a session, "it's part of it", ignored nudges, where the time went. The Swift engine (`ContextEngine.swift`, `DriftEngine.swift`) mirrors the JavaScript one line by line.
+48 tests, including 10 simulated journeys (`tests/journeys.test.mjs`): pure focus, AI in the browser on the task, unrelated tabs, YouTube, forgetting the task, reading without moving, working without a session, "it's part of it", ignored nudges, where the time went. The Swift engine (`ContextEngine.swift`, `DriftEngine.swift`) mirrors the JavaScript one line by line.
 
 ## Structure
 
@@ -107,7 +111,8 @@ scripts/sync.sh          copies core.json to the extension and the app (run afte
 extension/
   drift.js day.js context.js stats.js   pure logic (tested in Node)
   background.js                          connects Chrome to the logic
-  popup.* options.* report.* ui.css      interface
+  popup.* options.* report.* ui.css      interface (report = your month)
+  fonts/ woman-*.webp                    letters and illustration, kept inside
 mac-app/Sources/Norte/
   Core/    Core, DriftEngine, ContextEngine, Day, Phrases, Prefs, Stats, WeekHistory
   UI/      MenuBar, Views, Panels, Dialogs, PrefsView, Theme

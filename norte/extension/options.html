@@ -6,52 +6,61 @@
 <title>Norte Settings</title>
 <link rel="stylesheet" href="ui.css">
 <style>
-  body { max-width: 480px; margin: 40px auto; padding: 0 16px; font-size: 15px; }
-  h1 { font-size: 26px; margin-bottom: 4px; }
-  label { margin-top: 20px; }
-  label:has(input[type=checkbox]) { font: 15px var(--sans); color: var(--fg); display: flex; gap: 8px; align-items: center; }
-  .hint { color: var(--mut); font-size: 13px; margin: 4px 0 8px; }
+  body { max-width: 620px; margin: 0 auto; padding: 32px 20px 48px; font-size: 16px; }
+  h1 { font-size: clamp(34px, 6vw, 48px); line-height: 1; letter-spacing: -.03em; margin: 0 0 24px; display: flex; align-items: center; gap: 14px; }
+  h1 svg { width: 46px; height: 46px; fill: var(--focus); }
+  h2 { font-size: 22px; margin: 0 0 4px; }
+  fieldset { border: 0; margin: 0 0 6px; padding: 22px; min-width: 0; background: var(--surface2); border-radius: 22px; }
+  legend { float: left; width: 100%; padding: 0; font: 600 22px/1.2 var(--display); } legend + * { clear: both; padding-top: 14px; }
+  fieldset :is(input:not([type=checkbox]):not([type=range]), select, textarea) { background: var(--surface); }
+  label { margin-top: 16px; color: var(--fg); font-size: 15px; }
+  label:has(input[type=checkbox]) { display: flex; gap: 8px; align-items: center; font-size: 16px; }
+  .hint { color: var(--mut); font-size: 14px; margin: 4px 0 8px; }
   textarea { min-height: 90px; }
-  button { width: auto; padding: 10px 18px; margin-top: 24px; }
-  button.ghost { margin-left: 8px; margin-top: 8px; }
-  #saved { color: var(--focus-text); margin-left: 12px; font: 14px var(--sans); }
-  footer { margin: 40px 0 24px; font: 13px var(--sans); color: var(--mut); }
+  button.ghost { width: auto; padding: 10px 18px; }
+  .act { display: flex; align-items: center; margin-top: 20px; } .act button { width: 240px; margin: 0; }
+  #saved { margin-left: 14px; font-weight: 600; }
+  footer { margin-top: 40px; font-size: 14px; color: var(--mut); }
 </style>
 </head>
 <body>
-  <h1>Norte Settings</h1>
+  <h1><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.40" r="1.35"/><circle cx="16.80" cy="3.69" r="1.35"/><circle cx="20.31" cy="7.20" r="1.35"/><circle cx="21.60" cy="12.00" r="1.35"/><circle cx="20.31" cy="16.80" r="1.35"/><circle cx="16.80" cy="20.31" r="1.35"/><circle cx="12.00" cy="21.60" r="1.35"/><circle cx="7.20" cy="20.31" r="1.35"/><circle cx="3.69" cy="16.80" r="1.35"/><circle cx="2.40" cy="12.00" r="1.35" opacity=".35"/><circle cx="3.69" cy="7.20" r="1.35" opacity=".35"/><circle cx="7.20" cy="3.69" r="1.35" opacity=".35"/><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg>Settings</h1>
 
-  <label for="name">What should I call you?</label>
-  <input id="name" type="text" placeholder="e.g. Sam">
+  <fieldset><legend>You</legend>
+    <label for="name">What should I call you?</label>
+    <input id="name" type="text" placeholder="e.g. Sam">
+    <label for="closeHour">When should Norte suggest closing the day?</label>
+    <select id="closeHour"></select>
+    <div class="hint">Just a quiet badge on the icon, once a day.</div>
+  </fieldset>
 
-  <label for="sens">Nudge sensitivity</label>
-  <select id="sens">
-    <option value="1">Low (nudges rarely)</option>
-    <option value="2">Medium</option>
-    <option value="3">High (nudges early)</option>
-  </select>
-  <div class="hint">If you ignore nudges, Norte spaces them out by itself.</div>
+  <fieldset><legend>How Norte speaks</legend>
+    <label for="sens">How often</label>
+    <select id="sens">
+      <option value="1">Rarely</option>
+      <option value="2">In between</option>
+      <option value="3">Early</option>
+    </select>
+    <div class="hint">If you ignore nudges, Norte spaces them out by itself.</div>
+    <label><input id="voiceOn" type="checkbox"> Speak aloud</label>
+    <div class="hint">Off by default. The extension can’t tell if you have headphones on or are on a call. Turn it on only if you usually work with them.</div>
+    <label for="volume">Volume</label>
+    <input id="volume" type="range" min="0.1" max="1" step="0.1">
+    <button class="ghost" id="test" type="button">Test voice</button>
+  </fieldset>
 
-  <label><input id="voiceOn" type="checkbox"> Speak aloud</label>
-  <div class="hint">Off by default. The extension can't tell if you have headphones on or are on a call; turn it on only if you usually work with them. The Mac app checks this by itself.</div>
-  <input id="volume" type="range" min="0.1" max="1" step="0.1">
-  <button class="ghost" id="test" type="button">Test voice</button>
+  <fieldset><legend>Your sites</legend>
+    <label for="work">Work</label>
+    <div class="hint">One per line. Switching between these doesn’t count as drift.</div>
+    <textarea id="work"></textarea>
+    <label for="dist">Distraction</label>
+    <div class="hint">One per line. Staying here for a while brings a nudge.</div>
+    <textarea id="dist"></textarea>
+  </fieldset>
 
-  <label for="work">Work sites</label>
-  <div class="hint">One per line. Switching between these doesn't count as drift.</div>
-  <textarea id="work"></textarea>
+  <div class="act"><button id="save" type="button" class="cut"><span>Save</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span id="saved" role="status"></span></div>
 
-  <label for="dist">Distraction sites</label>
-  <div class="hint">One per line. Continuous time here triggers a nudge.</div>
-  <textarea id="dist"></textarea>
-
-  <label for="closeHour">From what time should Norte suggest closing the day?</label>
-  <select id="closeHour"></select>
-  <div class="hint">Just a quiet badge on the icon, once a day.</div>
-
-  <button id="save" type="button" class="primary">Save</button><span id="saved"></span>
-
-  <footer>Norte · a UX Messy project</footer>
+  <footer>Norte, a UX Messy project</footer>
   <script type="module" src="options.js"></script>
 </body>
 </html>

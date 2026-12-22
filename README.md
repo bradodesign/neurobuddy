@@ -18,7 +18,7 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 
 ![Norte onboarding: install, plan the day, focus, a gentle nudge when you drift, close the day](docs/images/norte-onboarding.gif)
 
-*Norte in 45 seconds. See [how it works](norte/README.md#how-it-works).*
+*Norte in 45 seconds, in its old colours. See [how it works](norte/README.md#how-it-works).*
 
 ## What's in this repo
 
@@ -42,20 +42,20 @@ Privacy in plain words: [PRIVACY.md](PRIVACY.md).
 
 ## Norte in one minute
 
-The day runs in three modes: **Arranque (start) → Foco (focus) → Fecho (close)**.
+The day runs in three modes: **start, focus and close**.
 
-- **Start:** the first time you sit at the computer, Norte asks for 1 to 3 goals for today, or carries over yesterday's first step.
+- **Start:** the first time you sit at the computer, Norte asks for 1 to 3 goals for today, or carries over the first step you left yesterday.
 - **Focus:** a session is a task plus a time. If you drift to distracting apps, get stuck, or go 90 minutes without a break, Norte nudges you back with a short line, on the icon, as a notification or by voice.
 - **Close:** you mark what got done, what stays open, and the **first step for tomorrow**. Tomorrow's start begins there.
 
 **Privacy by design**
 
 - Everything runs locally. There is no server, account or telemetry.
-- Norte stores only what you type: preferences, today's goals and tomorrow's first step.
-- It does not log apps or sites. Drift state lives only in memory.
+- Norte keeps what you type (settings, today's goals, tomorrow's first step) and minutes per goal and per app for 14 days, on your device.
+- It never keeps window titles or websites. See [PRIVACY](PRIVACY.md).
 - The optional monthly report holds only counts (sessions, nudges by type, goals done). It leaves the device only if you choose to send it yourself.
 
-Requirements: macOS 13+ for the app, Chrome for the extension. See [`norte/README.md`](norte/README.md) to install and build. The interface and voice lines are currently in European Portuguese.
+Requirements: macOS 13+ for the app, Chrome for the extension. See [Install Norte](docs/install-norte.md). The interface and voice lines are in English.
 
 ## Research
 
@@ -77,7 +77,6 @@ Before building more, we asked people how they get back to a task after an inter
 
 - **Grounding loop:** a check-in that hands control back to the person instead of deciding for them (the Yield principle).
 - **Local models:** an optional, on-device AI layer for the re-entry card, so cognitive accessibility doesn't depend on renting a cloud platform.
-- **English localisation** of Norte's interface and voice lines.
 - **Co-design** of the roadmap with a panel of neurodivergent users.
 
 ## Background
