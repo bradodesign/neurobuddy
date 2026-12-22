@@ -13,7 +13,7 @@
   .top p { font-size: 17px; margin: 0; max-width: 34ch; }
   .top label { margin-top: 0; } .top select { width: 100%; font-weight: 600; }
   /* As peças encaixam umas nas outras, como nos Cases do uxmessy.com: sem espaço, só o canto redondo. */
-  .tiles { display: grid; grid-template: "fig main s1" auto "fig main s2" auto "step spoke spoke" auto "here helps helps" auto / 280px minmax(0, 1fr) 232px; }
+  .tiles { display: grid; grid-template: "fig main s1" auto "fig main s2" auto "step spoke spoke" auto "end end end" auto / 280px minmax(0, 1fr) 232px; }
   .tile { background: var(--surface2); border-radius: 24px; padding: 24px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; box-sizing: border-box; }
   .fig { grid-area: fig; padding: 0; overflow: hidden; background: var(--fig); justify-content: flex-end; } .fig img { width: 100%; height: auto; display: block; }
   .fig { position: relative; } .fig picture { position: relative; } .halo { position: absolute; left: -11%; bottom: 0; width: 100%; aspect-ratio: 1; fill: var(--focus); overflow: visible; }
@@ -27,9 +27,11 @@
   .cal i.on { background: var(--focus); color: var(--on-brand); font-weight: 700; }
   .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; } .nums .num { height: 34px; margin-bottom: 12px; } .nums p { font-size: 15px; }
   .spoke { gap: 22px; } .spoke h2 { margin: 0; font-size: 22px; }
-  .here { grid-area: here; } .helps { grid-area: helps; gap: 22px; } .here, .helps { background: var(--fig); }
-  .helps h2 { margin: 0; font-size: 22px; } .helps ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .helps li { font-size: 17px; line-height: 1.35; }
+  .end { grid-area: end; background: var(--fig); display: grid; grid-template-columns: 256px 1fr; gap: 28px 24px; }
+  .end h2 { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; gap: 22px; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; } .end h2 .num { align-self: center; flex: none; }
+  .end p { font-weight: 700; }
+  .end ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .end li { font-size: 17px; line-height: 1.35; }
   .send { margin-top: 56px; max-width: 620px; }
   .send > p { max-width: 52ch; }
   textarea { min-height: 60px; }
@@ -38,8 +40,8 @@
   .act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
   .act button { width: auto; margin: 0; padding: 0 20px; height: 46px; } .act button.cut { padding: 0; } .act .cut span { padding: 0 24px; }
   .ok { font-size: 15px; min-height: 1.5em; }
-  @media (max-width: 860px) { .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "here here" auto "helps helps" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } }
-  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "here here" "helps helps" / 1fr 1fr; } .helps ul { grid-template-columns: 1fr; gap: 14px; } .tile { padding: 20px; gap: 24px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .tiles { grid-template: "fig main" auto "s1 s2" auto "step step" auto "spoke spoke" auto "end end" auto / minmax(0, 2fr) minmax(0, 3fr); } .empty { grid-area: main; } .end { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } .tiles { grid-template: "main main" "fig s1" "fig s2" "step step" "spoke spoke" "end end" / 1fr 1fr; } .tile { padding: 20px; gap: 24px; } .end { gap: 16px; } .end h2 { font-size: 23px; gap: 16px; margin-bottom: 6px; } .end ul { grid-template-columns: 1fr; gap: 12px; } .fig { padding: 0; } .num { height: 40px; } .main .num { height: 72px; } .nums { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
