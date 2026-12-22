@@ -101,6 +101,45 @@ extension View {
     func muted(_ size: CGFloat = 12) -> some View { font(Theme.body(size)).foregroundColor(Theme.muted) }
 }
 
+/// Duas peças que se tocam, como os botões do uxmessy.com: o símbolo e o texto.
+struct CutButton: View {
+    enum Symbol { case mark, arrow, check }
+    let symbol: Symbol
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 0) {
+                icon.frame(width: 38, height: 38).background(piece)
+                Text(title).font(Theme.body(13, .semibold))
+                    .padding(.trailing, 38)
+                    .frame(maxWidth: .infinity, minHeight: 38)
+                    .background(piece)
+            }
+            .foregroundColor(Theme.onBrand)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(CutPress())
+        .accessibilityLabel(title)
+    }
+    private var piece: some View { RoundedRectangle(cornerRadius: 12).fill(Theme.brand) }
+    @ViewBuilder private var icon: some View {
+        switch symbol {
+        case .mark: NorteMark(size: 22, color: Theme.onBrand)
+        case .arrow: Image(systemName: "arrow.right").font(.system(size: 13, weight: .bold))
+        case .check: Image(systemName: "checkmark").font(.system(size: 13, weight: .bold))
+        }
+    }
+}
+
+private struct CutPress: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(!enabled ? 0.45 : configuration.isPressed ? 0.8 : 1)
+    }
+}
+
 struct ChipStyle: ButtonStyle {
     let selected: Bool
     func makeBody(configuration: Configuration) -> some View {
@@ -156,12 +195,13 @@ struct Ring: View {
     let progress: Double
     let size: CGFloat
     let line: CGFloat
+    var color: Color = Theme.focus
     private var count: Int { size > 50 ? 24 : 12 }
     var body: some View {
         ZStack {
             ForEach(0..<count, id: \.self) { i in
                 Circle()
-                    .fill(Double(i) < progress * Double(count) ? Theme.focus : Theme.dotOff)
+                    .fill(Double(i) < progress * Double(count) ? color : Theme.dotOff)
                     .frame(width: line, height: line)
                     .offset(y: -(size - line) / 2)
                     .rotationEffect(.degrees(Double(i) * 360 / Double(count)))
@@ -196,11 +236,12 @@ struct DotWaves: View {
 /// A bússola de pontos do Norte, como no uxmessy.com.
 struct NorteMark: View {
     var size: CGFloat = 20
+    var color: Color = Theme.focus
     var body: some View {
         ZStack {
-            Ring(progress: 1, size: size, line: size * 0.11)
-            needle(up: true).fill(Theme.focus)
-            needle(up: false).fill(Theme.focus.opacity(0.45))
+            Ring(progress: 1, size: size, line: size * 0.11, color: color)
+            needle(up: true).fill(color)
+            needle(up: false).fill(color.opacity(0.45))
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

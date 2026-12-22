@@ -178,8 +178,8 @@ struct MorningView: View {
             }
         }
         Text("The order is the priority. Only three, on purpose.").muted(11)
-        Button { m.startDay(goals) } label: { Text("Start the day") }.norte(.primary)
-        HStack(spacing: 6) {
+        CutButton(symbol: .arrow, title: "Start the day") { m.startDay(goals) }
+        HStack(spacing: 0) {
             Button("Skip today") { m.skipDay() }.norte(.quiet)
             Button("Not now") { m.morningLater() }.norte(.quiet)
                 .onAppear {
@@ -310,7 +310,7 @@ struct DoneCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("You did what you said you'd do.").font(Theme.display(16)).fixedSize(horizontal: false, vertical: true)
             Text("All three are done. One more, or close here?").font(Theme.body(12)).foregroundColor(Theme.soft)
-            Button { m.openClose() } label: { Text("Close the day") }.norte(.solid)
+            CutButton(symbol: .check, title: "Close the day") { m.openClose() }
             Button("One more (opens a 4th)") { m.extraGoalOpen = true }.norte(.ghost)
         }
         .padding(14)
@@ -350,7 +350,7 @@ struct IdleView: View {
                 Button("\(mm)m") { minutes = mm }.buttonStyle(ChipStyle(selected: minutes == mm))
             }
         }
-        Button("Start") { start() }.norte(.solid)
+        CutButton(symbol: .mark, title: "Start") { start() }
             .disabled(task.trimmingCharacters(in: .whitespaces).isEmpty)
         Footer()
     }
@@ -385,7 +385,7 @@ struct FocusView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .clipped()
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button(m.snoozed ? "Snoozed" : "Snooze") { m.toggleSnooze() }.norte(.ghost)
                 Button("End") { m.stop() }.norte(.ghost)
             }
@@ -484,7 +484,7 @@ struct CloseView: View {
             Eyebrow("Tomorrow's first step", color: Theme.focusText)
             Field(placeholder: "e.g. open file X and review screen 3", text: $next) { submit() }
         }
-        Button { submit() } label: { Text("Close the day") }.norte(.primary)
+        CutButton(symbol: .check, title: "Close the day") { submit() }
         Button("Not now") { m.showClose = false }.norte(.quiet)
     }
 
@@ -570,7 +570,7 @@ struct ToastView: View {
     @ViewBuilder private var actions: some View {
         switch n.kind {
         case .drift:
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Going back") { m.nudgeBack() }.norte(.solid)
                 Button("It's part of it") { m.nudgeBelongs() }.norte(.ghost)
                     .help("This is part of the task: Norte learns and won't nudge you for this again")
@@ -578,27 +578,27 @@ struct ToastView: View {
                     .help("I switched tasks: ends the session")
             }
         case .otherGoal(let g):
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Switch there") { m.switchSession(toGoal: g) }.norte(.solid)
                 Button("I'll continue") { m.nudge = nil }.norte(.ghost)
             }
         case .forgotSession(let g):
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Start \(Core.shared.session.defaultMinutes)m") { m.startForgotten(goal: g) }.norte(.solid)
                 Button("Not now") { m.nudge = nil }.norte(.ghost)
             }
         case .askHeadphones(let device):
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Headphones") { m.answerHeadphones(device, true) }.norte(.solid)
                 Button("Speaker") { m.answerHeadphones(device, false) }.norte(.ghost)
             }
         case .closePrompt:
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Close the day") { m.openClose() }.norte(.solid)
                 Button("Not now") { m.nudge = nil }.norte(.ghost)
             }
         case .reportReady:
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Export report") { m.exportReport() }.norte(.solid)
                 Button("Later") { m.nudge = nil }.norte(.ghost)
             }

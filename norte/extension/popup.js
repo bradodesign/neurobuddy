@@ -36,7 +36,7 @@ function renderRunning(session, drift, now) {
   $("info").textContent = session.minutes ? `min left of ${session.minutes}` : "min left";
   drawWaves();
   drawDots(session.minutes ? 1 - left / session.minutes : 0);
-  $("snooze").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Mute for 15 min";
+  $("snooze").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Mute 15 min";
 }
 
 /** Círculos de pontos à volta, muito leves, só no foco. Parados. */

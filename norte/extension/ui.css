@@ -39,6 +39,16 @@ button { width: 100%; margin-top: 10px; padding: 10px; border: 0; border-radius:
   font: 600 15px var(--sans); cursor: pointer; }
 button.primary { background: var(--brand); color: var(--on-brand); }
 button.primary:hover { background: var(--brand-hover); }
+/* Duas peças que se tocam, como os botões do uxmessy.com: o símbolo e o texto. */
+button.cut { display: flex; padding: 0; background: none; color: var(--on-brand); }
+button.cut > * { box-sizing: border-box; height: 46px; border-radius: 14px; background: var(--brand); transition: background .15s; }
+button.cut > svg { flex: none; width: 46px; padding: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+button.cut > svg.mark { padding: 10px; fill: currentColor; stroke: none; }
+button.cut > span { flex: 1; display: grid; place-items: center; padding-right: 46px; }
+button.cut:hover > * { background: var(--brand-hover); }
+button.cut:focus-visible { border-radius: 14px; }
+.pair { display: flex; }
+.pair button { flex: 1; margin-top: 12px; }
 button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--bd); }
 button.ghost:hover { border-color: var(--bd-strong); }
 .mut { color: var(--mut); font-size: 13px; }
