@@ -31,8 +31,22 @@ async function render() {
 function renderRunning(session, drift, now) {
   show("running");
   $("curTask").textContent = session.task;
-  $("info").textContent = `Faltam ${Math.max(0, Math.round((session.endsAt - now) / 60000))} min`;
+  const left = Math.max(0, Math.round((session.endsAt - now) / 60000));
+  $("left").textContent = left;
+  $("info").textContent = session.minutes ? `min left of ${session.minutes}` : "min left";
+  drawDots(session.minutes ? 1 - left / session.minutes : 0);
   $("snooze").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Mute for 15 min";
+}
+
+/** O tempo em pontos: acendem um a um, a começar no norte. Não se mexe. */
+function drawDots(progress) {
+  const N = 24;
+  $("dots").replaceChildren(...Array.from({ length: N }, (_, i) => {
+    const a = (i / N) * 2 * Math.PI, c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", 42 + 39 * Math.sin(a)); c.setAttribute("cy", 42 - 39 * Math.cos(a)); c.setAttribute("r", 2.5);
+    if (i < progress * N) c.classList.add("on");
+    return c;
+  }));
 }
 
 function renderMorning(prevPlan, carry) {

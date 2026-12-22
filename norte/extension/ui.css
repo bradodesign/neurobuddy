@@ -9,7 +9,7 @@
   --fg: #F1EADF;            /* branco quente, nunca #FFF (halação) */
   --mut: #9DB3A7;           /* sálvia, com contraste AA em texto pequeno */
   --bd: rgba(241,234,223,0.16);
-  --focus: #B9B2F7; --focus-text: #B9B2F7; --focus-deep: #1D2C3D;
+  --focus: #B9B2F7; --focus-text: #B9B2F7; --focus-deep: #183036; --dot-off: #46625F;
   --voice: #6FD6CB;
   --brand: #B9B2F7; --brand-hover: #CFCAFB; --on-brand: #0B2227;
   --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, sans-serif;

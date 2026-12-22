@@ -373,7 +373,7 @@ struct FocusView: View {
         if let s = m.session {
             HStack(spacing: 14) {
                 ZStack {
-                    Ring(progress: m.progress, size: 84, line: 8)
+                    Ring(progress: m.progress, size: 84, line: 5)
                     Text("\(m.minutesLeft)").font(Theme.display(24))
                 }
                 .accessibilityElement(children: .ignore)
@@ -497,9 +497,9 @@ struct PillView: View {
         Button { m.collapsed = false } label: {
             HStack(spacing: 10) {
                 if m.session != nil {
-                    Ring(progress: m.progress, size: 30, line: 4)
+                    Ring(progress: m.progress, size: 30, line: 3.5)
                 } else {
-                    Image(systemName: "circle.circle").font(.system(size: 20)).foregroundColor(Theme.focusText)
+                    NorteMark(size: 24)
                 }
                 Text(m.session?.task ?? (m.goals.isEmpty ? "Norte" : "\(m.doneCount) of \(m.goals.count) done"))
                     .font(Theme.body(13, .semibold)).lineLimit(1)
@@ -510,7 +510,7 @@ struct PillView: View {
                 if !m.goals.isEmpty {
                     HStack(spacing: 2) {
                         ForEach(m.goals.indices, id: \.self) { i in
-                            Circle().fill(m.goals[i].done ? Theme.focus : Theme.track).frame(width: 6, height: 6)
+                            Circle().fill(m.goals[i].done ? Theme.focus : Theme.dotOff).frame(width: 6, height: 6)
                         }
                     }
                 }
@@ -548,7 +548,7 @@ struct ToastView: View {
     var body: some View {
         Card(width: 340) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "location.north.circle.fill").font(.system(size: 16)).foregroundColor(Theme.focusText)
+                NorteMark(size: 20)
                 Text(n.text).font(Theme.body(14)).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",

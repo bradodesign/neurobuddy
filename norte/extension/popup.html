@@ -14,7 +14,11 @@
           background:transparent; color:var(--fg); border:1px solid var(--bd); }
   .chip.done { text-decoration: line-through; color: var(--mut); }
   .task { font-size:17px; margin:4px 0; line-height: 1.25; }
-  .msg { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--focus-deep); border: 1px solid rgba(185,178,247,.35); }
+  .msg { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--focus-deep); border: 1px solid var(--bd); }
+  .now { display:flex; gap:14px; align-items:center; margin: 4px 0 6px; }
+  .ring { position:relative; flex:none; width:84px; height:84px; display:grid; place-items:center; font: 600 26px var(--display); }
+  .ring svg { position:absolute; inset:0; fill: var(--dot-off); }
+  .ring .on { fill: var(--focus); }
   .row { display:flex; justify-content:space-between; margin-top:12px; }
   .row a { margin:0; }
 </style>
@@ -49,9 +53,10 @@
 
   <!-- Foco -->
   <section id="running" hidden>
-    <div class="eyebrow">Now</div>
-    <div class="task" id="curTask"></div>
-    <div class="mut" id="info"></div>
+    <div class="now">
+      <div class="ring"><svg id="dots" viewBox="0 0 84 84" aria-hidden="true"></svg><span id="left"></span></div>
+      <div><div class="task" id="curTask"></div><div class="mut" id="info"></div></div>
+    </div>
     <button class="ghost" id="snooze">Mute for 15 min</button>
     <button class="ghost" id="stop">End session</button>
   </section>

@@ -23,10 +23,11 @@ enum Theme {
     static let soft = Color(hex: 0xB9C2BC)
     static let focus = Color(hex: 0xB9B2F7)
     static let focusText = Color(hex: 0xB9B2F7)
-    static let focusDeep = Color(hex: 0x1D2C3D)
+    static let focusDeep = Color(hex: 0x183036)
     static let voice = Color(hex: 0x6FD6CB)
     static let brand = Color(hex: 0xB9B2F7)
     static let onBrand = Color(hex: 0x0B2227)
+    static let dotOff = Color(hex: 0x46625F)
     static let other = Color(hex: 0x6B857E)
 
     static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .bold) }
@@ -138,34 +139,59 @@ struct Field: View {
     }
 }
 
+/// Tempo em pontos: acendem um a um, a começar no norte. Não se mexe.
 struct Ring: View {
     let progress: Double
     let size: CGFloat
     let line: CGFloat
+    private var count: Int { size > 50 ? 24 : 12 }
     var body: some View {
         ZStack {
-            Circle().stroke(Theme.track, lineWidth: line)
-            Circle()
-                .trim(from: 0, to: max(0.001, min(1, progress)))
-                .stroke(Theme.focus, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            ForEach(0..<count, id: \.self) { i in
+                Circle()
+                    .fill(Double(i) < progress * Double(count) ? Theme.focus : Theme.dotOff)
+                    .frame(width: line, height: line)
+                    .offset(y: -(size - line) / 2)
+                    .rotationEffect(.degrees(Double(i) * 360 / Double(count)))
+            }
         }
         .frame(width: size, height: size)
     }
 }
 
-/// Barra de progresso dos objetivos: um segmento por objetivo.
+/// A bússola de pontos do Norte, como no uxmessy.com.
+struct NorteMark: View {
+    var size: CGFloat = 20
+    var body: some View {
+        ZStack {
+            Ring(progress: 1, size: size, line: size * 0.11)
+            needle(up: true).fill(Theme.focus)
+            needle(up: false).fill(Theme.focus.opacity(0.45))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+    private func needle(up: Bool) -> Path {
+        let c = size / 2, h = size * 0.29, w = size * 0.09
+        return Path { p in
+            p.move(to: CGPoint(x: c, y: up ? c - h : c + h))
+            p.addLine(to: CGPoint(x: c + w, y: c))
+            p.addLine(to: CGPoint(x: c - w, y: c))
+            p.closeSubpath()
+        }
+    }
+}
+
+/// Progresso dos objetivos: um ponto por objetivo.
 struct Segments: View {
     let total: Int
     let done: Int
-    var width: CGFloat = 72
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 5) {
             ForEach(0..<max(total, 1), id: \.self) { i in
-                Capsule().fill(i < done ? Theme.focus : Theme.track).frame(height: 4)
+                Circle().fill(i < done ? Theme.focus : Theme.dotOff).frame(width: 8, height: 8)
             }
         }
-        .frame(width: width)
     }
 }
 

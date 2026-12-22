@@ -191,7 +191,7 @@ const handlers = {
   async start({ task, minutes }) {
     const now = Date.now();
     await track("sessionStart", { minutes });
-    await disk.set("session", { task, endsAt: now + minutes * 60000 });
+    await disk.set("session", { task, minutes, endsAt: now + minutes * 60000 });
     await mem.set("drift", newState(now));
     await clearAmbient();
     chrome.alarms.create("tick", { periodInMinutes: 0.5 });
