@@ -9,6 +9,7 @@
   --fg: #0B2227; --mut: #2F414D;
   --bd: rgba(11,34,39,0.3); --bd-strong: rgba(11,34,39,0.7); --ph: #4A5A68;
   --focus: #0B2227; --focus-text: #0B2227; --focus-deep: #D3CEFB; --dot-off: rgba(11,34,39,0.28);
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2227' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
   --voice: #0B4F4B;
   --brand: #0B2227; --brand-hover: #1C3A41; --on-brand: #CFCAFB;
   --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, sans-serif;
@@ -22,6 +23,7 @@
   --mut: #9DB3A7;           /* sálvia, com contraste AA em texto pequeno */
   --bd: rgba(241,234,223,0.16);
   --focus: #B9B2F7; --focus-text: #B9B2F7; --focus-deep: #183036; --dot-off: #46625F;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1EADF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
   --voice: #6FD6CB;
   --brand: #B9B2F7; --brand-hover: #CFCAFB; --on-brand: #0B2227;
   --bd-strong: rgba(241,234,223,0.4); --ph: #8CA297;
@@ -31,6 +33,9 @@ h1, h2, .task { font-family: var(--display); font-weight: 600; letter-spacing: -
 label { display: block; font: 500 13px/1.4 var(--sans); color: var(--mut); margin: 12px 0 6px; }
 input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--bd); border-radius: 12px;
   background: var(--surface2); color: inherit; font: inherit; }
+select { appearance: none; -webkit-appearance: none; min-height: 44px; padding-right: 44px; text-overflow: ellipsis; cursor: pointer;
+  background-image: var(--chev); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; }
+select:hover { border-color: var(--bd-strong); }
 input::placeholder, textarea::placeholder { color: var(--ph); }
 input[type=checkbox] { width: auto; accent-color: var(--focus); }
 input[type=range] { accent-color: var(--focus); padding: 0; background: transparent; border: 0; }

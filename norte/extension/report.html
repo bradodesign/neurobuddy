@@ -17,8 +17,8 @@
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .tile { background: var(--surface2); border-radius: 22px; padding: 22px; min-width: 0; }
   .tile.wide { grid-column: 1 / -1; }
-  .tile b { display: block; font: 600 52px/1 var(--display); letter-spacing: -.04em; }
-  .tile p { margin: 4px 0 16px; }
+  .tile b { display: block; font: 600 64px/1 var(--display); letter-spacing: -.04em; }
+  .tile p { margin: 6px 0 18px; font-size: 17px; } .tile p.count { margin: 14px 0 0; font-size: 15px; color: var(--mut); }
   .dots { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
   .dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--dot-off); }
   .dots i.on { background: var(--focus); }
@@ -26,7 +26,7 @@
   .cal i { width: 28px; height: 28px; display: grid; place-items: center; font: 500 12px var(--sans); color: var(--fg); }
   .cal i.on { color: var(--on-brand); font-weight: 700; }
   .nums { display: flex; gap: 28px; flex-wrap: wrap; }
-  .nums b { font-size: 34px; } .nums p { margin: 2px 0 0; }
+  .nums b { font-size: 34px; } .nums p { margin: 2px 0 0; font-size: 15px; }
   .send { margin-top: 48px; }
   .send > p { max-width: 52ch; }
   .top picture { align-self: end; }

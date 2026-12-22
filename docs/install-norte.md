@@ -4,19 +4,34 @@ Pick one. Each takes a few minutes. Everything stays on your device.
 
 | You want | Do this |
 |---|---|
-| The Mac app, the easy way | [Download it](#mac-download-the-app) |
-| The Mac app with the newest look | [Build it](#mac-build-it-yourself) |
+| The Mac app | [Download and drag](#mac-download-and-drag). No terminal, nothing to build. |
 | Chrome, on any computer | [Add the extension](#chrome) |
+| To try a change before it's released | [Test builds](#test-builds) |
+| To change the code | [Build it](#mac-build-it-yourself) |
 
-> The new lilac look is in this repository. It is **not** in the 0.6.0 download yet.
+> The new lilac look comes with the next release. It is **not** in the 0.6.0 download. To see it now, use a [test build](#test-builds).
 
-## Mac: download the app
+## Mac: download and drag
 
 You need macOS 13 or later, on Apple Silicon.
 
 1. Open the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest) and download the `.dmg` file.
-2. Open it and drag Norte to Applications.
-3. The first time, right-click Norte and choose **Open**. The app isn't signed yet, so a double-click won't work.
+2. Open it and drag **Norte** onto **Applications**.
+3. Open Norte. The first time, macOS stops it, because the app isn't signed by Apple yet:
+   - **macOS 15 or later:** close the message. Go to System Settings, **Privacy & Security**, scroll down and press **Open Anyway**.
+   - **macOS 13 or 14:** right-click Norte and choose **Open**.
+
+You only do step 3 once for each version.
+
+## Test builds
+
+GitHub builds Norte for every change, so you can try it before it's released. You need a GitHub account.
+
+1. Open the [Build Norte](https://github.com/bradodesign/neurobuddy/actions/workflows/build.yml) page and choose the run you want.
+2. Scroll to **Artifacts**. Download **Norte for Mac** or **Norte for Chrome** and unzip it.
+3. Follow the steps for [Mac](#mac-download-and-drag) or [Chrome](#chrome).
+
+These are unfinished. Expect rough edges.
 
 ## Mac: build it yourself
 
@@ -38,7 +53,7 @@ If Apple's command line tools are missing, a window opens to install them. It's 
 
 ## Chrome
 
-1. Download `norte-extension` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest) and unzip it. For the newest look, use the `norte/extension` folder of this repository.
+1. Download `norte-extension` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest) and unzip it. 
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Press **Load unpacked** and choose the folder.
 4. Pin Norte: press the puzzle icon, then the pin.
@@ -51,19 +66,19 @@ Norte follows your computer. Light mode is lilac, dark mode is dark teal. To cha
 
 ## Update
 
-- **Mac:** run **Install Norte.command** again from the new folder. macOS may ask for Accessibility access again.
+- **Mac:** download the new `.dmg`, drag Norte onto Applications and choose **Replace**. If you built it yourself, run **Install Norte.command** again. macOS may ask for Accessibility access again.
 - **Chrome:** replace the folder, then press the reload arrow on Norte's card in `chrome://extensions`.
 
 ## Remove
 
-- **Mac:** quit Norte, then delete `Norte.app` and the `Documents/norte` folder. To delete its settings too, run `defaults delete com.uxmessy.norte` in Terminal.
+- **Mac:** quit Norte and delete it from Applications. If you built it yourself, delete the `Documents/norte` folder too. To delete its settings too, run `defaults delete com.uxmessy.norte` in Terminal.
 - **Chrome:** press **Remove** on Norte's card. Its data goes with it.
 
 ## If something goes wrong
 
 | What you see | Try this |
 |---|---|
-| "Norte can't be opened" | Right-click the app and choose **Open**. |
+| "Norte can't be opened" or "Not opened" | See step 3 of [download and drag](#mac-download-and-drag). |
 | "The build failed" | Open `Documents/norte/mac-app/build.log` and paste the lines with `error:` in a [new issue](https://github.com/bradodesign/neurobuddy/issues/new). |
 | Norte doesn't notice when you drift | System Settings, Privacy & Security, Accessibility: turn Norte off and on. |
 | The extension shows the old look | Press the reload arrow on its card in `chrome://extensions`. |

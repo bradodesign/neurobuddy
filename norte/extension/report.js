@@ -23,6 +23,13 @@ function tile(cls, big, line, ...rest) {
   t.append(el("b", "", String(big)), el("p", "", line), ...rest);
   return t;
 }
+/** Um cartão com a percentagem em grande, a conta por extenso e os pontos. */
+function share(part, total, line, what) {
+  if (!total) return tile("", "0", `${what} this month`);
+  const t = tile("", `${Math.min(100, Math.round((100 * part) / total))}%`, line, dots(total, (i) => i < part));
+  t.append(el("p", "count", `${part} of ${total} ${what}`));
+  return t;
+}
 function drawTiles(key) {
   const m = stats[key] ?? emptyMonth(), n = m.nudges, days = m.activeDays.length;
   if (!key || !days) {
@@ -38,8 +45,8 @@ function drawTiles(key) {
   nudges.append(el("h2", "", "When Norte spoke"), nums);
   $("tiles").replaceChildren(
     tile("wide", days, plural(days, "day with Norte", "days with Norte"), dots(inMonth, (i) => m.activeDays.includes(i + 1), "dots cal", (i) => i + 1)),
-    tile("", m.sessions.started, `${plural(m.sessions.started, "focus session", "focus sessions")}, ${m.sessions.completed} to the end`, dots(m.sessions.started, (i) => i < m.sessions.completed)),
-    tile("", m.closes.goalsDone, `${plural(m.closes.goalsDone, "goal done", "goals done")}, of ${m.plans.goals} you wrote`, dots(m.plans.goals, (i) => i < m.closes.goalsDone)),
+    share(m.sessions.completed, m.sessions.started, "of your focus sessions went to the end", "sessions"),
+    share(m.closes.goalsDone, m.plans.goals, "of your goals got done", "goals"),
     tile("wide", m.closes.withNextStep, plural(m.closes.withNextStep, "day closed with tomorrow’s first step ready", "days closed with tomorrow’s first step ready"), dots(m.closes.withNextStep, () => true)),
     nudges);
 }

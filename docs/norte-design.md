@@ -43,8 +43,8 @@ The colours live in `norte/extension/ui.css` and `norte/mac-app/Sources/Norte/UI
 
 ## Your month
 
-![Your month in Norte: 18 days, 34 focus sessions, 29 goals done, shown as dots. Example numbers.](images/norte-month.png)
+![Your month in Norte: 18 days, 79% of sessions finished, 71% of goals done, shown as dots. Example numbers.](images/norte-month.png)
 
-It shows what happened, with no score. The numbers above are an example. Sending them is a separate step, lower on the page, and you see every line first.
+Each card has one big number, the count in words, and the dots. It shows what happened, with no score and no comparison with other people. The numbers above are an example. Sending them is a separate step, lower on the page, and you see every line first.
 
 *Illustrations by UX Messy, made with AI. The people in them are invented.*

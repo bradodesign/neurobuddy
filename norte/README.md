@@ -18,7 +18,7 @@ Step by step, with updates, removal and fixes: **[Install Norte](../docs/install
 
 **Mac app (recommended)** — macOS 13+, Apple Silicon.
 
-**Quickest:** download `Norte-0.6.0.dmg` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest), open it and drag Norte to Applications. The app isn't signed yet: the first time, right-click → Open.
+**Quickest:** download `Norte-0.6.0.dmg` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest), open it and drag Norte to Applications. The app isn't signed yet, so macOS stops it the first time: [how to open it](../docs/install-norte.md#mac-download-and-drag).
 
 **Or build it yourself:**
 

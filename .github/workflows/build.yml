@@ -1,0 +1,52 @@
+# Builds Norte so nobody needs a terminal: a .dmg for Mac and a .zip for Chrome.
+# On a pull request they appear at the end of the run, under "Artifacts".
+# On a tag such as v0.7.0 they go into a draft release, which a person reviews and publishes.
+name: Build Norte
+
+on:
+  pull_request:
+    paths: ["norte/**", ".github/workflows/build.yml"]
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: write   # only used to create the draft release on a tag
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Mac app
+        run: |
+          if ! bash norte/scripts/make_dmg.sh; then
+            tail -60 norte/mac-app/build.log
+            exit 1
+          fi
+      - name: Chrome extension
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('norte/shared/core.json'))['version'])")
+          cd norte
+          mkdir -p dist/norte-extension
+          cp -R extension/. dist/norte-extension/
+          cd dist && zip -qr "norte-extension-$VERSION.zip" norte-extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Norte for Mac
+          path: norte/dist/*.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Norte for Chrome
+          path: norte/dist/norte-extension
+          if-no-files-found: error
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" norte/dist/*.dmg norte/dist/*.zip --draft --title "Norte $GITHUB_REF_NAME" --notes "See norte/CHANGELOG.md" --repo "$GITHUB_REPOSITORY"
