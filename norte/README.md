@@ -1,3 +1,5 @@
+![Illustration of an older woman holding a small compass, next to the words Norte, a quiet companion that remembers what you sat down to do](../docs/images/norte-banner.jpg)
+
 # Norte — v0.6.0
 
 **A focus companion for macOS (menu bar app) and Chrome.** You say what you're going to do and for how long. Norte reads *the context* (the title of the front window) to tell whether what you're doing has to do with it, and only speaks up when you drift. Today's close leaves tomorrow's first step, and tomorrow starts there.
@@ -147,3 +149,5 @@ Note: VoiceStudio's default engine (OmniVoice) has a **non-commercial** licence 
 - Norte handles drift well but not yet **getting back in** after an interruption. A re-entry card is the next milestone.
 
 See the [changelog](CHANGELOG.md) for what changed in each version.
+
+*Illustrations by UX Messy, made with AI. The people in them are invented.*

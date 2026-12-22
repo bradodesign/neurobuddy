@@ -1,5 +1,7 @@
 # Survey round 1: how do you get back to a task? (December 2026)
 
+![Illustration of a woman coming back to her desk and looking at an open notebook, next to the words Where was I?](../images/coming-back.jpg)
+
 **Goal:** understand what people need when they return to a task after an interruption, before designing NeuroBuddy.
 
 ## Method
