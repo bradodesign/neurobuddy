@@ -1,9 +1,21 @@
-/* Norte — estilo UX Messy (uxmessy.com): fundo petróleo, baixo estímulo, texto branco quente.
-   Lilás = Norte: foco, progresso e a ação principal · Água = voz. Letras dentro da extensão: nada é pedido a outros sites. */
+/* Norte — estilo UX Messy (uxmessy.com): lilás com pontos e letras petróleo; no modo escuro
+   do computador, o contrário. Letras dentro da extensão: nada é pedido a outros sites. */
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson-next.woff2") format("woff2"); font-weight: 200 800; }
 @font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; }
 
 :root {
+  color-scheme: light;
+  --bg: #B9B2F7; --surface: #B9B2F7; --surface2: #D3CEFB;
+  --fg: #0B2227; --mut: #2F414D;
+  --bd: rgba(11,34,39,0.3); --bd-strong: rgba(11,34,39,0.7); --ph: #4A5A68;
+  --focus: #0B2227; --focus-text: #0B2227; --focus-deep: #D3CEFB; --dot-off: rgba(11,34,39,0.28);
+  --voice: #0B4F4B;
+  --brand: #0B2227; --brand-hover: #1C3A41; --on-brand: #CFCAFB;
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, sans-serif;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --mono: ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
   color-scheme: dark;
   --bg: #0B191B; --surface: #12262A; --surface2: #183036;
   --fg: #F1EADF;            /* branco quente, nunca #FFF (halação) */
@@ -12,16 +24,14 @@
   --focus: #B9B2F7; --focus-text: #B9B2F7; --focus-deep: #183036; --dot-off: #46625F;
   --voice: #6FD6CB;
   --brand: #B9B2F7; --brand-hover: #CFCAFB; --on-brand: #0B2227;
-  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, sans-serif;
-  --display: "Bricolage Grotesque", system-ui, sans-serif;
-  --mono: ui-monospace, Menlo, monospace;
-}
+  --bd-strong: rgba(241,234,223,0.4); --ph: #8CA297;
+} }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--sans); }
 h1, h2, .task { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; }
 label { display: block; font: 500 13px/1.4 var(--sans); color: var(--mut); margin: 12px 0 6px; }
 input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--bd); border-radius: 12px;
   background: var(--surface2); color: inherit; font: inherit; }
-input::placeholder, textarea::placeholder { color: #8CA297; }
+input::placeholder, textarea::placeholder { color: var(--ph); }
 input[type=checkbox] { width: auto; accent-color: var(--focus); }
 input[type=range] { accent-color: var(--focus); padding: 0; background: transparent; border: 0; }
 :is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--focus-text); outline-offset: 2px; }
@@ -30,7 +40,7 @@ button { width: 100%; margin-top: 10px; padding: 10px; border: 0; border-radius:
 button.primary { background: var(--brand); color: var(--on-brand); }
 button.primary:hover { background: var(--brand-hover); }
 button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--bd); }
-button.ghost:hover { border-color: rgba(241,234,223,0.4); }
+button.ghost:hover { border-color: var(--bd-strong); }
 .mut { color: var(--mut); font-size: 13px; }
 .eyebrow { font: 500 13px/1.4 var(--sans); color: var(--mut); }
 a { color: var(--mut); font-size: 13px; display: inline-block; margin-top: 12px; }

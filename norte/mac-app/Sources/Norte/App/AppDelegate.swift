@@ -16,7 +16,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        NSApp.appearance = NSAppearance(named: .darkAqua)
 
         model.notifier = Notifier(bar: bar)
         model.openPrefs = { [weak self] in self?.openPrefs() }

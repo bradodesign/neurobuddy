@@ -101,7 +101,6 @@ struct PrefsView: View {
         .foregroundColor(Theme.ink)
         .toggleStyle(.switch)
         .tint(Theme.focus)
-        .preferredColorScheme(.dark)
         .onAppear { if !loaded { draft = m.prefs; loaded = true } }
     }
 
@@ -148,8 +147,7 @@ final class PrefsWindow {
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
         w.isReleasedWhenClosed = false
-        w.appearance = NSAppearance(named: .darkAqua)
-        w.backgroundColor = NSColor(red: 11 / 255, green: 25 / 255, blue: 27 / 255, alpha: 1)
+        w.backgroundColor = Theme.nsBg
         w.contentView = NSHostingView(rootView: PrefsView(close: { [weak w] in w?.close() }).environmentObject(model))
         w.center()
         window = w

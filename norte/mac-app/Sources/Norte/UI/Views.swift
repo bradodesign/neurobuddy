@@ -14,7 +14,6 @@ struct WidgetRoot: View {
             }
         }
         .fixedSize()
-        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder private var screen: some View {
@@ -371,18 +370,21 @@ struct FocusView: View {
     var body: some View {
         Header()
         if let s = m.session {
-            HStack(spacing: 14) {
+            VStack(spacing: 8) {
                 ZStack {
-                    Ring(progress: m.progress, size: 84, line: 5)
-                    Text("\(m.minutesLeft)").font(Theme.display(24))
+                    Ring(progress: m.progress, size: 108, line: 6)
+                    Text("\(m.minutesLeft)").font(Theme.display(32))
                 }
+                .background(DotWaves())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(m.minutesLeft) of \(s.minutes) minutes left")
-                VStack(alignment: .leading, spacing: 4) {
-                    Eyebrow("Now · min of \(s.minutes)")
-                    Text(s.task).font(Theme.display(16)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                }
+                Text(s.task).font(Theme.display(20)).multilineTextAlignment(.center)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                Text("min left of \(s.minutes)").muted()
             }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .clipped()
             HStack(spacing: 6) {
                 Button(m.snoozed ? "Snoozed" : "Snooze") { m.toggleSnooze() }.norte(.ghost)
                 Button("End") { m.stop() }.norte(.ghost)
@@ -537,7 +539,6 @@ struct ToastRoot: View {
             if let n = m.nudge { ToastView(n: n).id(n.id) } else { Color.clear.frame(width: 1, height: 1) }
         }
         .fixedSize()
-        .preferredColorScheme(.dark)
     }
 }
 

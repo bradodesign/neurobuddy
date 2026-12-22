@@ -34,8 +34,22 @@ function renderRunning(session, drift, now) {
   const left = Math.max(0, Math.round((session.endsAt - now) / 60000));
   $("left").textContent = left;
   $("info").textContent = session.minutes ? `min left of ${session.minutes}` : "min left";
+  drawWaves();
   drawDots(session.minutes ? 1 - left / session.minutes : 0);
   $("snooze").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Mute for 15 min";
+}
+
+/** Círculos de pontos à volta, muito leves, só no foco. Parados. */
+function drawWaves() {
+  if ($("waves").childElementCount) return;
+  [[92, 1.4, 0.3], [120, 1.8, 0.24], [152, 2.2, 0.18]].forEach(([R, r, o]) => {
+    const n = Math.round((2 * Math.PI * R) / 11);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI, c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", R * Math.sin(a)); c.setAttribute("cy", -R * Math.cos(a)); c.setAttribute("r", r); c.setAttribute("opacity", o);
+      $("waves").append(c);
+    }
+  });
 }
 
 /** O tempo em pontos: acendem um a um, a começar no norte. Não se mexe. */

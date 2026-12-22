@@ -7,7 +7,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 
 **Norte looks like UX Messy.**
 
-- One colour for Norte, lilac: focus, progress and the main button. Green and red are gone. The background is dark teal instead of black.
+- Two looks that follow your computer: lilac with dark teal dots, or dark teal with lilac dots. Green, red and black are gone.
 - Labels are in sentence case and larger. No more capitals.
 - New icon: the dot compass from uxmessy.com, lilac on dark.
 - Focus time is a ring of dots that light up one by one. Nothing moves. The extension shows it too.

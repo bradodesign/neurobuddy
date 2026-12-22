@@ -1,7 +1,8 @@
+import AppKit
 import SwiftUI
 
-/// Estilo UX Messy (uxmessy.com): fundo petróleo, baixo estímulo, texto branco quente.
-/// Lilás = Norte: foco, progresso e a ação principal · Água = voz.
+/// Estilo UX Messy (uxmessy.com): lilás com pontos e letras petróleo.
+/// No modo escuro do Mac, o contrário: fundo petróleo e pontos em lilás.
 extension Color {
     init(hex: UInt32, alpha: Double = 1) {
         self.init(.sRGB,
@@ -12,23 +13,34 @@ extension Color {
     }
 }
 
+private func nsHex(_ hex: UInt32) -> NSColor {
+    NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+}
+
 enum Theme {
-    static let bg = Color(hex: 0x0B191B)
-    static let surface = Color(hex: 0x12262A)
-    static let surface2 = Color(hex: 0x183036)
-    static let track = Color(hex: 0x27403F)
-    static let line = Color.white.opacity(0.08)
-    static let ink = Color(hex: 0xF1EADF)
-    static let muted = Color(hex: 0x9DB3A7)
-    static let soft = Color(hex: 0xB9C2BC)
-    static let focus = Color(hex: 0xB9B2F7)
-    static let focusText = Color(hex: 0xB9B2F7)
-    static let focusDeep = Color(hex: 0x183036)
-    static let voice = Color(hex: 0x6FD6CB)
-    static let brand = Color(hex: 0xB9B2F7)
-    static let onBrand = Color(hex: 0x0B2227)
-    static let dotOff = Color(hex: 0x46625F)
-    static let other = Color(hex: 0x6B857E)
+    /// Cor que segue o modo claro ou escuro do Mac.
+    static func nsDuo(_ light: UInt32, _ dark: UInt32) -> NSColor {
+        NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? nsHex(dark) : nsHex(light) }
+    }
+    static func duo(_ light: UInt32, _ dark: UInt32) -> Color { Color(nsColor: nsDuo(light, dark)) }
+    static let nsBg = nsDuo(0xB9B2F7, 0x0B191B)
+
+    static let bg = duo(0xB9B2F7, 0x0B191B)
+    static let surface = duo(0xB9B2F7, 0x12262A)
+    static let surface2 = duo(0xD3CEFB, 0x183036)
+    static let track = duo(0xA39BEA, 0x27403F)
+    static let line = ink.opacity(0.14)
+    static let ink = duo(0x0B2227, 0xF1EADF)
+    static let muted = duo(0x2F414D, 0x9DB3A7)
+    static let soft = duo(0x24363C, 0xB9C2BC)
+    static let focus = duo(0x0B2227, 0xB9B2F7)
+    static let focusText = duo(0x0B2227, 0xB9B2F7)
+    static let focusDeep = duo(0xD3CEFB, 0x183036)
+    static let voice = duo(0x0B4F4B, 0x6FD6CB)
+    static let brand = duo(0x0B2227, 0xB9B2F7)
+    static let onBrand = duo(0xCFCAFB, 0x0B2227)
+    static let dotOff = duo(0x8D86CC, 0x46625F)
+    static let other = duo(0x5C5694, 0x6B857E)
 
     static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .bold) }
     static func body(_ size: CGFloat = 13, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight) }
@@ -57,7 +69,7 @@ struct NorteButtonStyle: ButtonStyle {
             .foregroundColor(fg)
             .frame(maxWidth: .infinity, minHeight: kind == .quiet ? 26 : 34)
             .background(RoundedRectangle(cornerRadius: 12).fill(bg).opacity(configuration.isPressed ? 0.8 : 1))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(kind == .ghost ? Color.white.opacity(0.14) : Color.clear))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(kind == .ghost ? Theme.ink.opacity(0.3) : Color.clear))
             .contentShape(Rectangle())
     }
     private var font: Font {
@@ -97,7 +109,7 @@ struct ChipStyle: ButtonStyle {
             .foregroundColor(selected ? Theme.bg : Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 28)
             .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Theme.ink : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(selected ? 0 : 0.14)))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.ink.opacity(selected ? 0 : 0.14)))
             .contentShape(Rectangle())
     }
 }
@@ -134,7 +146,7 @@ struct Field: View {
             .padding(.horizontal, 10)
             .frame(height: 34)
             .background(RoundedRectangle(cornerRadius: 8).fill(Theme.surface2))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.12)))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.ink.opacity(0.12)))
             .onSubmit(onSubmit)
     }
 }
@@ -156,6 +168,28 @@ struct Ring: View {
             }
         }
         .frame(width: size, height: size)
+    }
+}
+
+/// Círculos de pontos à volta, muito leves, só no foco. Parados.
+struct DotWaves: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            for (radius, dot, opacity) in [(92.0, 1.4, 0.3), (120.0, 1.8, 0.24), (152.0, 2.2, 0.18)] {
+                let n = Int(2 * Double.pi * radius / 11)
+                for i in 0..<n {
+                    let a = Double(i) / Double(n) * 2 * Double.pi
+                    let box = CGRect(x: c.x + radius * sin(a) - dot, y: c.y - radius * cos(a) - dot, width: dot * 2, height: dot * 2)
+                    ctx.fill(Path(ellipseIn: box), with: .color(Theme.ink.opacity(opacity)))
+                }
+            }
+        }
+        .frame(width: 320, height: 320)
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0.6), .init(color: .clear, location: 0.72)],
+                             startPoint: .top, endPoint: .bottom))   // nunca por trás do texto
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="ui.css">
 <style>
   body { width: 300px; padding: 14px 16px 16px; background: var(--surface); }
-  h1 { font-size: 22px; margin: 0 0 10px; }
+  h1 { font-size: 22px; margin: 0 0 10px; position: relative; z-index: 1; width: fit-content; padding-right: 8px; background: var(--surface); }
   .goal { display:flex; gap:8px; align-items:center; margin:6px 0; }
   .goal { font: 15px var(--sans); color: var(--fg); margin: 4px 0; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
@@ -15,8 +15,13 @@
   .chip.done { text-decoration: line-through; color: var(--mut); }
   .task { font-size:17px; margin:4px 0; line-height: 1.25; }
   .msg { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--focus-deep); border: 1px solid var(--bd); }
-  .now { display:flex; gap:14px; align-items:center; margin: 4px 0 6px; }
-  .ring { position:relative; flex:none; width:84px; height:84px; display:grid; place-items:center; font: 600 26px var(--display); }
+  body { position:relative; overflow-x:hidden; }
+  .now { position:relative; text-align:center; padding: 22px 0 14px; }
+  .now .task { font-size:24px; line-height:1.1; letter-spacing:-.02em; margin: 14px 0 6px; }
+  .waves { position:absolute; left:50%; top:76px; width:560px; height:560px; margin:-280px; fill: var(--fg); pointer-events:none;
+           -webkit-mask: linear-gradient(#000 55%, transparent 62%); mask: linear-gradient(#000 55%, transparent 62%); }
+  .ring { position:relative; width:108px; height:108px; margin:0 auto; display:grid; place-items:center; font: 600 34px var(--display); }
+  .now ~ * { position:relative; background: var(--surface); }
   .ring svg { position:absolute; inset:0; fill: var(--dot-off); }
   .ring .on { fill: var(--focus); }
   .row { display:flex; justify-content:space-between; margin-top:12px; }
@@ -54,8 +59,9 @@
   <!-- Foco -->
   <section id="running" hidden>
     <div class="now">
+      <svg class="waves" id="waves" viewBox="-280 -280 560 560" aria-hidden="true"></svg>
       <div class="ring"><svg id="dots" viewBox="0 0 84 84" aria-hidden="true"></svg><span id="left"></span></div>
-      <div><div class="task" id="curTask"></div><div class="mut" id="info"></div></div>
+      <div class="task" id="curTask"></div><div class="mut" id="info"></div>
     </div>
     <button class="ghost" id="snooze">Mute for 15 min</button>
     <button class="ghost" id="stop">End session</button>
