@@ -1,10 +1,8 @@
 /**
- * As duas frases no fim de "Your month". Dizem o que aconteceu, sem elogio nem culpa.
- * A primeira é sobre voltar; a segunda é sobre o que ficou por acabar, ou sobre o mês que vem.
- * Mudam com o mês e não ao recarregar: dois meses seguidos nunca têm a mesma frase.
+ * O fim de "Your month": um número com uma frase, e duas ou três ajudas para quem quiser.
+ * Dizem o que aconteceu, sem elogio nem culpa. As ajudas saem dos números do mês e só falam do que o Norte faz.
+ * Mudam com o mês e não ao recarregar: dois meses seguidos nunca têm o mesmo texto.
  */
-const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
-const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** Quantas vezes voltou depois de um ou mais dias sem Norte. */
 export function returns(days) {
@@ -12,76 +10,100 @@ export function returns(days) {
   return d.filter((x, i) => i > 0 && x - d[i - 1] > 1).length;
 }
 
+const s = (n, one, many = `${one}s`) => (n === 1 ? one : many);
+
+/** O número aparece antes, em pontos: cada frase continua a partir dele. */
 export const HERE = {
   back: [
-    (n) => `You stopped and came back ${times(n)}.`,
-    (n) => `Some days had no Norte. You returned ${times(n)}.`,
-    (n) => `You started again ${times(n)}. Starting again counts.`,
-    (n) => `Breaks happened. So did coming back, ${times(n)}.`,
-    (n) => `You picked this up again ${times(n)} after time away.`,
-    (n) => `Being away did not end it. You came back ${times(n)}.`,
-    (n) => `You left and returned ${times(n)}. Both are part of a month.`,
-    (n) => `After a gap, you opened Norte again. That happened ${times(n)}.`,
+    (n) => `${s(n, "time")} you stopped and came back`,
+    (n) => `${s(n, "return")} after days without Norte`,
+    (n) => `${s(n, "time")} you started again. Starting again counts`,
+    (n) => `${s(n, "break")} that ended with you coming back`,
+    (n) => `${s(n, "time")} you picked this up after time away`,
+    (n) => `${s(n, "gap")} in the month, and you came back after ${n === 1 ? "it" : "each one"}`,
+    (n) => `fresh ${s(n, "start")} after a pause`,
+    (n) => `${s(n, "time")} you were away, then here again`,
   ],
-  few: [
-    (n) => `You were here ${count(n, "day")}. You can start again from any of them.`,
-    (n) => `A quiet month: ${count(n, "day")}. The next one can start small.`,
-    (n) => `Norte saw you on ${count(n, "day")}. There is nothing to catch up on.`,
-    (n) => `${count(n, "day")} this month. Come back when it is useful.`,
-    (n) => `You used Norte on ${count(n, "day")}. Your place is still here.`,
-    (n) => `Most days went by without Norte. That is fine.`,
-    (n) => `You tried it on ${count(n, "day")}. Nothing you did is lost.`,
-    (n) => `${count(n, "day")} here, the rest somewhere else. That is a month too.`,
+  starts: [
+    (n) => `${s(n, "session")} you began, long or short`,
+    (n) => `${s(n, "time")} you pressed Start`,
+    (n) => `${s(n, "time")} you chose one thing and began`,
+    (n) => `${s(n, "beginning")}, finished or not`,
+    (n) => `${s(n, "time")} you gave one thing your attention`,
+    (n) => `${s(n, "start")}. Getting started can be the hard part`,
+    (n) => `${s(n, "time")} you made room for one task`,
+    (n) => `${s(n, "time")} you went from thinking to doing`,
   ],
-  steady: [
-    (n) => `You made room for your own plan on ${count(n, "day")}.`,
-    (n) => `Norte was part of ${count(n, "day")}. Days off are fine too.`,
-    (n) => `On ${count(n, "day")}, you decided what came first.`,
-    (n) => `You came by on ${count(n, "day")}. You can skip some next month.`,
-    (n) => `${count(n, "day")} had a plan or a session in them.`,
-    (n) => `You gave your attention a direction on ${count(n, "day")}.`,
-    (n) => `You showed up on ${count(n, "day")}. No need to match it.`,
-    (n) => `For ${count(n, "day")}, your goals had a place to live.`,
+  days: [
+    (n) => `${s(n, "day")} here. You can start again from any day`,
+    (n) => `${s(n, "day")} this month. There is nothing to catch up on`,
+    (n) => `${s(n, "day")} with Norte. Your place is still here`,
+    (n) => `${s(n, "day")} here. Next month can start small`,
+    (n) => `${s(n, "day")} you came by. Days away are fine too`,
   ],
 };
 
-export const NEXT = {
+/** Ajudas pequenas. Cada grupo só entra se o mês mostrar que pode fazer sentido. */
+export const HELPS = {
   sessions: [
-    (n) => `${count(n, "session")} ended early. You still began ${n === 1 ? "it" : "them"}.`,
-    (n) => `You stopped ${count(n, "session")} before the end. Stopping is allowed.`,
-    (n) => `${count(n, "session")} did not reach the end. A shorter time might fit better.`,
-    (n) => `Not every session finished: ${n} stopped sooner. The start was real.`,
-    (n) => `${count(n, "session")} got cut short. Life does that.`,
-    (n) => `If ${count(n, "session")} felt too long, try 10 minutes next time.`,
-    (n) => `You left ${count(n, "session")} halfway. The work you did there stays done.`,
+    "Try a shorter session. Ten minutes is enough to begin.",
+    "Stopping early? Pick a smaller piece of the task.",
+    "Choose the time you have, not the time the task needs.",
+    "Name one small thing to do, instead of the whole project.",
   ],
   goals: [
-    (n) => `${count(n, "goal")} stayed open. Keep the ones you still want.`,
-    (n) => `${count(n, "goal")} did not happen. You can let ${n === 1 ? "it" : "some"} go.`,
-    (n) => `You planned more than the days could hold, by ${count(n, "goal")}. Fewer is fine.`,
-    (n) => `Still open: ${count(n, "goal")}. Pick one, or none.`,
-    (n) => `${count(n, "goal")} ${n === 1 ? "is" : "are"} waiting. Waiting is not failing.`,
-    (n) => `An open goal is only a note. You have ${n}.`,
-    (n) => `${count(n, "goal")} moved past the day you planned. Plans change.`,
+    "Plan one or two goals a day. Three is the limit, not the target.",
+    "Let go of a goal that stayed open for many days.",
+    "Write goals you can finish in one sitting.",
+    "Put the goal you care about first. The others are optional.",
+  ],
+  drift: [
+    "Add the sites you need to “Work” in Settings, so Norte stays quiet.",
+    "Before you press Start, close the tabs you don’t need.",
+    "Add the site that pulls you away to “Distraction” in Settings.",
+    "When you drift, read your task again. That is all you need to do.",
+  ],
+  stuck: [
+    "When you are stuck, write down only the next small step.",
+    "Stuck for a while? Switch to an easier part of the task.",
+    "Tell someone what you are stuck on, in one sentence.",
+    "Leave a note where you stopped, then take a short break.",
+  ],
+  step: [
+    "Before you close the day, leave one first step for tomorrow.",
+    "Write tomorrow’s first step while you still remember it.",
+    "Make tomorrow’s first step tiny, like opening one file.",
+    "End the day with one line: where will you start?",
+  ],
+  muted: [
+    "If Norte speaks too much, choose “Rarely” in Settings.",
+    "Muting is fine. You can also make nudges rarer in Settings.",
+    "Nudges at a bad time? Mute Norte for 15 minutes.",
+    "Want more quiet? In Settings, choose “Rarely”.",
   ],
   plain: [
-    () => "Next month starts empty. You decide what goes in it.",
-    () => "One goal is a full plan, if it is the right one.",
-    () => "These numbers describe a month. They do not describe you.",
-    () => "If one thing here helped, keep that one and skip the rest.",
-    () => "You do not need to do more next month.",
-    () => "The next step can be the smallest one you can think of.",
-    () => "Some work never shows up in numbers. It still happened.",
+    "Keep the one thing that helped. Skip the rest.",
+    "You do not need to do more next month.",
+    "Change one thing at a time, so you can tell what helps.",
+    "Use Norte only on the days it is useful.",
   ],
 };
 
-/** As duas frases de um mês ("2026-11"). */
+/** O fecho de um mês ("2026-11"): { n, line, helps }. */
 export function monthNotes(key, m) {
   const [y, mo] = key.split("-").map(Number), i = y * 12 + mo;
-  const days = m.activeDays.length, back = returns(m.activeDays);
-  const here = days <= 4 ? HERE.few[i % 8](days) : back ? HERE.back[i % 8](back) : HERE.steady[i % 8](days);
-  const early = m.sessions.started - m.sessions.completed, open = m.plans.goals - m.closes.goalsDone;
-  const can = [early > 0 && ["sessions", early], open > 0 && ["goals", open], ["plain", 0]].filter(Boolean);
-  const [kind, n] = can[i % can.length];
-  return [here, NEXT[kind][i % 7](n)];
+  const back = returns(m.activeDays);
+  const [kind, n] = back ? ["back", back] : m.sessions.started ? ["starts", m.sessions.started] : ["days", m.activeDays.length];
+  const can = [
+    m.sessions.stoppedEarly > 0 && "sessions",
+    m.plans.goals > m.closes.goalsDone && "goals",
+    m.nudges.drift >= 5 && "drift",
+    m.nudges.stuck >= 3 && "stuck",
+    m.closes.count > m.closes.withNextStep && "step",
+    m.snoozes >= 3 && "muted",
+  ].filter(Boolean);
+  // começa num sítio diferente cada mês; no fim há sempre a hipótese de não mudar nada
+  const picked = can.map((_, k) => can[(i + k) % can.length]).slice(0, 2);
+  if (!picked.length) picked.push(["step", "sessions"][i % 2]);
+  return { n, line: HERE[kind][i % HERE[kind].length](n), helps: [...picked, "plain"].map((k) => HELPS[k][i % 4]) };
 }
