@@ -9,7 +9,7 @@ Pick one. Each takes a few minutes. Your work stays on your device.
 | To try a change before it's released | [Test builds](#test-builds) |
 | To change the code | [Build it](#mac-build-it-yourself) |
 
-> The new lilac look comes with the next release. It is **not** in the 0.6.0 download. To see it now, use a [test build](#test-builds).
+> The new lilac look comes with v1.0. It is **not** in the 0.6.0 download. To see it now, use a [test build](#test-builds).
 
 ## Mac: download and drag
 

@@ -3,7 +3,7 @@
 How Norte has changed, version by version. Newest first. For pictures and the reasons behind them, see [How Norte got here](../docs/norte-evolution.md).
 Norte is a working beta, built and tested daily by its author on macOS.
 
-## Unreleased
+## v1.0.0 (not released yet)
 
 **Norte looks like UX Messy.**
 
@@ -24,6 +24,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - GitHub now builds the Mac app and the extension by itself, so nobody needs a terminal to install Norte.
 - Settings are grouped: you, how Norte speaks, your sites.
 - Mac: the week is drawn in dots too.
+- New tour film, made from the real screens.
 - New guides: [Install Norte](../docs/install-norte.md) and [How Norte looks, and why](../docs/norte-design.md).
 - Three texts that were still in Portuguese are now in English.
 

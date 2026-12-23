@@ -1,6 +1,6 @@
 // GERADO por scripts/sync.sh a partir de shared/core.json. Não editar à mão.
 export default {
-  "version": "0.6.0",
+  "version": "1.0.0",
   "appName": "Norte",
   "levels": {
     "1": {

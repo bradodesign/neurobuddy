@@ -8,7 +8,7 @@
 
 *See [how Norte got here](../docs/norte-evolution.md), version by version.*
 
-Norte follows your computer: lilac in light mode, dark teal in dark mode. [How it looks, and why](../docs/norte-design.md). This look is in the code and comes with the next release. The 0.6.0 download still has the old one.
+Norte follows your computer: lilac in light mode, dark teal in dark mode. [How it looks, and why](../docs/norte-design.md). This look is in the code and comes with v1.0. The 0.6.0 download still has the old one.
 
 Everything stays on your device, unless you choose to share a month's numbers or a photo for your avatar. Norte keeps: settings, today's goals, tomorrow's first step, minutes per goal and app for the last 14 days, and monthly counters. **It never stores window titles**: they are read, compared and forgotten.
 

@@ -5,11 +5,13 @@ The pictures come from the real code of each version, with example data.
 
 For every detail, read the [changelog](../norte/CHANGELOG.md). For the rules behind the design, read [How Norte looks, and why](norte-design.md).
 
-## Now, in 37 seconds
+## Now, in 43 seconds
 
 ![Norte in five steps: start the day, pick one thing, focus, a short question if you drift, close the day. Then your month in numbers.](images/norte-tour.gif)
 
 No sound. [Watch it as a video](images/norte-tour.mp4), if you want to pause it.
+
+The film uses the real screens. The dots around them move only in the film: in Norte, nothing moves by itself while you focus. To film it again after a change, run `python3 norte/scripts/tour/film.py`.
 
 ## The focus screen
 
@@ -21,7 +23,7 @@ No sound. [Watch it as a video](images/norte-tour.mp4), if you want to pause it.
 | **v0.6.0** | English, in literal words. No cheering. | More people can use it. Praise can feel like pressure. |
 | **Step 1** | Dark teal and lilac. No more black, red and green. | Red said "alarm". Norte is a companion, not an alarm. |
 | **Step 2** | A light look. Time as a ring of dots. | You see how much is left without reading a number. |
-| **Next version** | The minutes are in dots too. Both buttons on one line, each with a symbol. | The number you look for is the biggest thing on the screen. |
+| **v1.0** | The minutes are in dots too. Both buttons on one line, each with a symbol. | The number you look for is the biggest thing on the screen. |
 
 ## Starting the day
 
@@ -43,7 +45,7 @@ The questions never changed. The way they look did:
 | **Step 1** | Numbers, dots and an illustration. | The month belongs to the person first. |
 | **Step 2** | Pieces that fit together, as on uxmessy.com. | One picture to look at, not a list to read. |
 | **Step 3** | How often you came back, and a few things to try. One button to share. | Coming back matters more than never stopping. |
-| **Next version** | Fits a laptop screen. Feedback opens only if you ask. | Less on the page, and nothing sent by accident. |
+| **v1.0** | Fits a laptop screen. Feedback opens only if you ask. | Less on the page, and nothing sent by accident. |
 
 ## What we tried and dropped
 
