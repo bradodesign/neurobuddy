@@ -60,7 +60,7 @@ struct Eyebrow: View {
 }
 
 struct NorteButtonStyle: ButtonStyle {
-    enum Kind { case primary, solid, ghost, quiet }
+    enum Kind { case primary, solid, ghost, quiet, soft }
     let kind: Kind
 
     func makeBody(configuration: Configuration) -> some View {
@@ -75,7 +75,7 @@ struct NorteButtonStyle: ButtonStyle {
     private var font: Font {
         switch kind {
         case .primary: return Theme.body(13, .semibold)
-        case .solid: return Theme.body(13, .semibold)
+        case .solid, .soft: return Theme.body(13, .semibold)
         default: return Theme.body(13)
         }
     }
@@ -83,7 +83,7 @@ struct NorteButtonStyle: ButtonStyle {
         switch kind {
         case .primary: return Theme.onBrand
         case .solid: return Theme.onBrand
-        case .ghost: return Theme.ink
+        case .ghost, .soft: return Theme.ink
         case .quiet: return Theme.muted
         }
     }
@@ -91,6 +91,7 @@ struct NorteButtonStyle: ButtonStyle {
         switch kind {
         case .primary: return Theme.brand
         case .solid: return Theme.brand
+        case .soft: return Theme.surface2
         default: return Color.clear
         }
     }

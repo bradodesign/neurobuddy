@@ -17,6 +17,9 @@
   iframe { border: 0; left: 0; top: 0; transform-origin: 0 0; background: var(--surface); box-shadow: 0 18px 44px rgba(11,34,39,.26); }
   #panel { width: 332px; border-radius: 18px; }
   #month { width: 1028px; border-radius: 26px; }
+  #card { --w: 312px; --fig: #9188DF; left: 606px; bottom: -40px; width: 634px; padding: 0; filter: drop-shadow(0 -8px 26px rgba(11,34,39,.22)); }
+  #card .words { background: var(--surface); padding: 24px 22px 62px 50px; } #card .her img { bottom: 40px; } #card .her { overflow: visible; } #card p { font-size: 25px; } #card .cut { margin-top: 16px; font-size: 17px; }
+  #card .pair button { margin: 0; height: 46px; background: var(--surface2); color: var(--fg); }
   #cur { left: 0; top: 0; width: 40px; height: 40px; overflow: visible; }
 </style>
 <canvas id="c"></canvas>
@@ -24,6 +27,8 @@
 <div id="caps"></div>
 <iframe id="panel" src="../../extension/popup.html"></iframe>
 <iframe id="month" src="../../extension/report.html"></iframe>
+<div id="card" class="peek"><div class="her"><img src="../../extension/woman-light.webp" alt=""></div><div class="words"><p>Ana, still on Write the brief?</p>
+  <button class="cut" id="back"><span>Going back</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><div class="pair"><button class="soft">It’s part of it</button><button class="soft">Switched</button></div></div></div>
 <svg id="cur" viewBox="0 0 40 40"><g id="burst"></g><path id="arrow" d="M0 0v25l6.6-6 4.4 10 4.8-2.1-4.4-9.8 8.9-.6z" fill="#0B2227" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
 <script type="module">
 import { GLYPHS } from "../../extension/dots.js";
@@ -97,7 +102,7 @@ const MOVES = [
   [14.0, 1.3, () => [1216, 604], .3],
   // drifting: wide loops, away from the panel
   [21.4, .9, () => [1130, 120], .3], [22.1, .7, () => [640, 96], .35], [22.8, .7, () => [600, 330], .5], [23.4, .6, () => [690, 200], .6], [24.0, .6, () => [560, 150], .6],
-  [25.2, 1.0, at("#curTask", 1.04, .8), -.35],
+  [25.0, .9, () => { const r = $("back").getBoundingClientRect(); return [r.x + r.width * .88, r.y + r.height * .5]; }, -.35, 1],
   [27.5, .9, at("#closeGoals input", .5), -.25, 1],
   [28.7, .8, at("#next", .6), .28, 1],
   [31.4, .8, at("#closeGo", .87), -.3, 1],
@@ -111,8 +116,7 @@ const EVENTS = [
   [9.25, click("#planGo")],
   [10.85, async () => { q("#task").value = "Write the brief"; q(".chip").style.background = "var(--soft-hover)"; }],
   [12.45, click("#start")],
-  [22.5, async () => { window.__off = 16 * 6e4; window.__L = { text: "Ana, still on Write the brief?", until: 9e15 }; await P.__again(); for (let i = 0; i < 6; i++) await wait(); }],
-  [26.1, async () => { S.session = null; window.__L = null; await P.__again(); await click("#closeLink")(); }],
+  [26.1, async () => { S.session = null; await P.__again(); await click("#closeLink")(); }],
   [27.6, async () => { q("#closeGoals input").checked = true; }],
 ];
 const VIEWS = [[5, .5, .2], [9.25, .85, .8], [12.45, .85, .75], [26.1, .5, .45]]; // when a new screen opens, and from which point
@@ -157,7 +161,6 @@ function focusScreen(t) {
     c.setAttribute("r", Math.max(0, born * (4 + 1.1 * soft(lit) + 1.5 * pop))); c.removeAttribute("class"); c.style.fill = lit > .02 ? "var(--focus)" : "var(--dot-off)"; c.style.fillOpacity = lit > .02 ? .35 + .65 * soft(lit * 2) : 1;
   });
   [...q("#waves").children].forEach((c) => { c.r0 ??= +c.getAttribute("r"); const R = Math.hypot(c.cx.baseVal.value, c.cy.baseVal.value); c.setAttribute("r", c.r0 * back((open - (R - 80) / 130) / .7)); });
-  const msg = q("#msg"); if (!msg.hidden) { const p = back((t - 22.5) / .6); msg.style.transform = `scale(${mix(.7, 1, p)})`; msg.style.opacity = cl((t - 22.5) / .25); }
 }
 function panel(t) {
   const f = $("panel"), v = VIEWS.filter(([a]) => t >= a).pop() ?? VIEWS[0], p = soft((t - v[0]) / .75);
@@ -168,10 +171,20 @@ function panel(t) {
     e.h = (e.h ?? 0) + ((inn ? 1 : 0) - (e.h ?? 0)) * .3; const c = `color-mix(in srgb, var(--brand-hover) ${e.h * 100}%, var(--brand))`; e.style.background = e.h > .02 ? `color-mix(in srgb, ${c} ${e.h * 100}%, transparent)` : ""; [...e.children].forEach((k) => (k.style.background = c));
     const hit = MOVES.find((m) => m[4] && t >= m[0] && t < m[0] + .26); e.style.transform = inn && hit ? `scale(${1 - .035 * Math.sin(Math.PI * (t - hit[0]) / .26)})` : ""; }
   focusScreen(t);
+  const away = soft((t - 22.1) / .9) * (1 - soft((t - 25.5) / .7));   // the panel makes room for the question
   const inP = soft((t - 4.8) / 1.2), outP = soft((t - 31.8) / .8), big = soft((t - 12.45) / 1.1) * (1 - soft((t - 26) / .9));
-  const k = Math.min(mix(1.42, 1.62, big), 676 / H) * mix(.5, 1, inP) * mix(1, .3, outP), a = (1 - inP) * 1.5;
-  const x = 930 + 420 * Math.sin(a) - 332 * k / 2, y = 360 + 620 * (1 - Math.cos(a)) + 40 * (1 - inP) + 3 * Math.sin(t * .9) - H * k / 2;
+  const k = Math.min(mix(1.42, 1.62, big), 676 / H) * mix(1, .62, away) * mix(.5, 1, inP) * mix(1, .3, outP), a = (1 - inP) * 1.5;
+  const x = 930 + 420 * Math.sin(a) - 332 * k / 2, y = mix(360, 216, away) + 620 * (1 - Math.cos(a)) + 40 * (1 - inP) + 3 * Math.sin(t * .9) - H * k / 2;
   f.style.height = H + "px"; f.style.transform = `translate(${x}px,${y}px) scale(${k}) rotate(${(1 - inP) * 10}deg)`; f.style.opacity = cl(inP * 3) * (1 - outP); f.style.visibility = t > 4.7 && t < 32.7 ? "visible" : "hidden";
+}
+
+/* the question: half a card, stuck to the bottom of the screen. She looks over the top a moment later */
+function card(t) {
+  const p = back((t - 22.4) / .8) * (1 - soft((t - 25.45) / .5)), her = back((t - 22.75) / .8), c = $("card"), b = $("back");
+  c.style.visibility = t > 22.4 && t < 26 ? "visible" : "hidden"; c.style.transform = `translateY(${(1 - p) * 330}px)`;
+  c.querySelector("img").style.transform = `translateY(${(1 - her) * 120}px) rotate(${(1 - her) * 5}deg)`; c.querySelector("img").style.transformOrigin = "40% 100%";
+  const on = soft((t - 24.8) / .2), h = t - 25; b.style.background = on ? `color-mix(in srgb, var(--brand-hover) ${on * 100}%, transparent)` : ""; [...b.children].forEach((k) => (k.style.background = on ? "var(--brand-hover)" : ""));
+  b.style.transform = h > 0 && h < .26 ? `scale(${1 - .035 * Math.sin(Math.PI * h / .26)})` : "";
 }
 
 /* ── the real month: the pieces come together ── */
@@ -192,7 +205,7 @@ function woman(t) {
 }
 const g = $("c").getContext("2d"), K = devicePixelRatio; $("c").width = 1280 * K; $("c").height = 720 * K; g.scale(K, K);
 window.END = 43;
-window.seek = async (t) => { while (fired < EVENTS.length && t >= EVENTS[fired][0]) await EVENTS[fired++][1](); cursor(t); panel(t); month(t); words(t); woman(t); dots(g, t); };
+window.seek = async (t) => { while (fired < EVENTS.length && t >= EVENTS[fired][0]) await EVENTS[fired++][1](); cursor(t); panel(t); card(t); month(t); words(t); woman(t); dots(g, t); };
 window.ready = true;
 </script>
 </html>

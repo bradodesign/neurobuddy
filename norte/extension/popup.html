@@ -28,6 +28,7 @@
   .ends button { font-size: 13.5px; } .ends button.cut > svg { width: 42px; padding: 12px; stroke-width: 2; }
   .row { display:flex; justify-content:space-between; margin-top:12px; }
   .row a { margin:0; }
+  .peek { margin: 4px -16px -16px; }
 </style>
 </head>
 <body>
@@ -85,6 +86,7 @@
     <a href="#" id="report">Your month</a>
     <a href="#" id="opts">Settings</a>
   </div>
+  <div class="peek" id="nudge" hidden><div class="her" id="her"></div><div class="words"><p id="nudgeText" role="status"></p></div></div>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

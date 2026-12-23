@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.openPrefs = { [weak self] in self?.openPrefs() }
 
         widget = PanelController(root: WidgetRoot().environmentObject(model), anchor: .bottomRight, remember: "norte.widget.corner")
-        toast = PanelController(root: ToastRoot().environmentObject(model), anchor: .above(widget))
+        toast = PanelController(root: ToastRoot().environmentObject(model), anchor: .bottomEdge(beside: widget))
 
         bar.onClick = { [weak self] in self?.toggleVisible() }
         bar.menuProvider = { [weak self] in self?.buildMenu() ?? NSMenu() }

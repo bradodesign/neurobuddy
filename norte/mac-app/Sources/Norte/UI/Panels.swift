@@ -20,7 +20,11 @@ final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
 }
 
 final class PanelController {
-    enum Anchor { case bottomRight, above(PanelController) }
+    enum Anchor {
+        case bottomRight
+        /// Colado ao fundo do ecrã, ao lado do painel se ele lá estiver.
+        case bottomEdge(beside: PanelController)
+    }
 
     let panel: FloatingPanel
     private var host: FirstMouseHostingView<AnyView>?
@@ -44,6 +48,10 @@ final class PanelController {
         panel.hasShadow = true
         panel.isMovableByWindowBackground = true
         panel.hidesOnDeactivate = false
+        if case .bottomEdge = anchor {   // preso ao fundo: não se arrasta, e o desenho não tem sombra a tremer enquanto sobe
+            panel.isMovableByWindowBackground = false
+            panel.hasShadow = false
+        }
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
         // Redimensionar a janela fora do ciclo de atualização do SwiftUI (evita layout reentrante).
@@ -106,18 +114,19 @@ final class PanelController {
                 }
             }
             panel.setFrameOrigin(NSPoint(x: screen.maxX - panel.frame.width - margin, y: screen.minY + margin))
-        case .above(let other):
-            let o = other.panel.frame
-            let y = other.panel.isVisible ? o.maxY + 12 : screen.minY + margin
-            let x = other.panel.isVisible ? o.maxX - panel.frame.width : screen.maxX - panel.frame.width - margin
-            panel.setFrameOrigin(NSPoint(x: x, y: y))
+        case .bottomEdge(let other):
+            let o = other.panel.frame, w = panel.frame.width
+            var x = screen.maxX - w - margin
+            let covers = other.panel.isVisible && o.minY < screen.minY + panel.frame.height && o.maxX > x && o.minX < x + w
+            if covers { x = o.minX - w - 12 >= screen.minX ? o.minX - w - 12 : min(o.maxX + 12, screen.maxX - w) }
+            panel.setFrameOrigin(NSPoint(x: x, y: screen.minY))
         }
         placed = true
     }
 
     func show() {
         refit()
-        if case .above = anchor { place() }   // o cartão acompanha sempre o widget
+        if case .bottomEdge = anchor, !panel.isVisible { place() }   // no ecrã onde está o rato
         guard !panel.isVisible else { return }
         panel.orderFrontRegardless()
     }

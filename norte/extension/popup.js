@@ -11,15 +11,20 @@ let wantClose = false;
 function show(view) { VIEWS.forEach((v) => ($(v).hidden = v !== view)); }
 
 async function render() {
-  const { session, prefs = {}, plan, carry } = await chrome.storage.local.get(["session", "prefs", "plan", "carry"]);
+  const { session, prefs = {}, plan, carry, avatar } = await chrome.storage.local.get(["session", "prefs", "plan", "carry", "avatar"]);
   const { last, drift } = await chrome.storage.session.get(["last", "drift"]);
   const now = Date.now();
   if (session && now >= session.endsAt) { await send("check"); if (!(await chrome.storage.local.get(["session"])).session) return render(); }
 
   $("hello").textContent = prefs.name ? `Hi, ${prefs.name}` : core.appName;
   const fresh = last && now < last.until;
-  $("msg").hidden = !fresh;
-  if (fresh) $("msg").textContent = last.text;
+  $("msg").hidden = true;
+  $("nudge").hidden = !fresh;
+  if (fresh) {
+    $("nudgeText").textContent = last.text;
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    $("her").replaceChildren(Object.assign(new Image(), avatar ? { src: avatar, alt: "", className: "mine" } : { src: `woman-${dark ? "dark" : "light"}.webp`, alt: "" }));
+  }
 
   const today = isToday(plan);
   $("closeLink").hidden = !today || plan.closed || wantClose || !!session;

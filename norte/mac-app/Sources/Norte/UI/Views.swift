@@ -545,23 +545,41 @@ struct ToastRoot: View {
     }
 }
 
+/// Meio cartão, colado ao fundo do ecrã, com a senhora da bússola a espreitar por cima.
 struct ToastView: View {
     @EnvironmentObject var m: NorteModel
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var up = false
     let n: Nudge
 
     var body: some View {
-        Card(width: 340) {
-            HStack(alignment: .top, spacing: 10) {
-                NorteMark(size: 20)
-                Text(n.text).font(Theme.body(14)).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
-                           label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
-                           active: m.prefs.voiceOn) { m.toggleVoice() }
-                IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
+        HStack(spacing: 0) {
+            HalfCard().fill(Theme.track)
+                .frame(width: 184)
+                .frame(maxHeight: .infinity)
+                .overlay(alignment: .bottomLeading) { woman }
+                .zIndex(1)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 4) {
+                    Text(n.text).font(Theme.body(15, .semibold)).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
+                               label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
+                               active: m.prefs.voiceOn) { m.toggleVoice() }
+                    IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
+                }
+                actions
             }
-            actions
+            .padding(EdgeInsets(top: 14, leading: 36, bottom: 14, trailing: 14))
+            .frame(width: 296)
+            .frame(minHeight: 118)
+            .background(HalfCard().fill(Theme.surface))
         }
+        .foregroundColor(Theme.ink)
+        .padding(.top, 44)                 // espaço para a cabeça
+        .offset(y: up || calm ? 0 : 240)   // sobe do fundo, uma vez
+        .onAppear { withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { up = true } }
         .task(id: n.id) {
             // Desaparece sozinho, exceto os que esperam resposta.
             guard !n.sticky else { return }
@@ -570,40 +588,51 @@ struct ToastView: View {
         }
     }
 
+    @ViewBuilder private var woman: some View {
+        if let url = Bundle.module.url(forResource: scheme == .dark ? "woman-dark" : "woman-light", withExtension: "webp", subdirectory: "icons"),
+           let img = NSImage(contentsOf: url) {
+            Image(nsImage: img).resizable().scaledToFit().frame(width: 214)
+                .fixedSize()
+                .accessibilityHidden(true)
+        }
+    }
+
     @ViewBuilder private var actions: some View {
         switch n.kind {
         case .drift:
-            HStack(spacing: 0) {
-                Button("Going back") { m.nudgeBack() }.norte(.solid)
-                Button("It's part of it") { m.nudgeBelongs() }.norte(.ghost)
-                    .help("This is part of the task: Norte learns and won't nudge you for this again")
-                Button("Switched") { m.nudgeSwitched() }.norte(.ghost)
-                    .help("I switched tasks: ends the session")
+            VStack(spacing: 0) {
+                CutButton(symbol: .arrow, title: "Going back") { m.nudgeBack() }
+                HStack(spacing: 0) {
+                    Button("It's part of it") { m.nudgeBelongs() }.norte(.soft)
+                        .help("This is part of the task: Norte learns and won't nudge you for this again")
+                    Button("Switched") { m.nudgeSwitched() }.norte(.soft)
+                        .help("I switched tasks: ends the session")
+                }
             }
         case .otherGoal(let g):
             HStack(spacing: 0) {
                 Button("Switch there") { m.switchSession(toGoal: g) }.norte(.solid)
-                Button("I'll continue") { m.nudge = nil }.norte(.ghost)
+                Button("I'll continue") { m.nudge = nil }.norte(.soft)
             }
         case .forgotSession(let g):
             HStack(spacing: 0) {
                 Button("Start \(Core.shared.session.defaultMinutes)m") { m.startForgotten(goal: g) }.norte(.solid)
-                Button("Not now") { m.nudge = nil }.norte(.ghost)
+                Button("Not now") { m.nudge = nil }.norte(.soft)
             }
         case .askHeadphones(let device):
             HStack(spacing: 0) {
                 Button("Headphones") { m.answerHeadphones(device, true) }.norte(.solid)
-                Button("Speaker") { m.answerHeadphones(device, false) }.norte(.ghost)
+                Button("Speaker") { m.answerHeadphones(device, false) }.norte(.soft)
             }
         case .closePrompt:
             HStack(spacing: 0) {
                 Button("Close the day") { m.openClose() }.norte(.solid)
-                Button("Not now") { m.nudge = nil }.norte(.ghost)
+                Button("Not now") { m.nudge = nil }.norte(.soft)
             }
         case .reportReady:
             HStack(spacing: 0) {
                 Button("Export report") { m.exportReport() }.norte(.solid)
-                Button("Later") { m.nudge = nil }.norte(.ghost)
+                Button("Later") { m.nudge = nil }.norte(.soft)
             }
         default:
             EmptyView()
@@ -611,6 +640,22 @@ struct ToastView: View {
     }
 }
 
+
+/// Só os cantos de cima são redondos: em baixo, encosta ao ecrã.
+struct HalfCard: Shape {
+    var radius: CGFloat = 22
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: r.minX, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.minX, y: r.minY + radius))
+            p.addQuadCurve(to: CGPoint(x: r.minX + radius, y: r.minY), control: CGPoint(x: r.minX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX - radius, y: r.minY))
+            p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY + radius), control: CGPoint(x: r.maxX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            p.closeSubpath()
+        }
+    }
+}
 
 // MARK: - Semana
 
