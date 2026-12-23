@@ -20,7 +20,7 @@
   #logo { left: 500px; top: 166px; width: 280px; text-align: center; } #logo svg { width: 280px; height: 280px; display: block; fill: var(--fg); } #word { left: 0; top: 0; transform-origin: 0 0; font: 600 104px/1.02 var(--display); letter-spacing: -.035em; color: var(--fg); }
   .tag { bottom: 24px; height: 24px; display: flex; align-items: center; color: var(--fg); opacity: .68; font: 400 16px/1.2 var(--sans); }
   #by { left: 84px; } #ux { right: 40px; } #ux svg { height: 20px; width: auto; }
-  #ask { right: 40px; top: 54px; height: 84px; box-sizing: border-box; padding: 0 16px 0 26px; display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 26px; font: 600 24px var(--display); letter-spacing: -.01em; box-shadow: 0 18px 40px rgba(11,34,39,.2); }
+  #ask { right: 40px; top: 66px; height: 84px; box-sizing: border-box; padding: 0 16px 0 26px; display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 26px; font: 600 24px var(--display); letter-spacing: -.01em; box-shadow: 0 18px 40px rgba(11,34,39,.2); }
   #ask b { font-weight: 600; margin-right: 10px; } #ask span { width: 48px; height: 48px; border-radius: 14px; background: var(--surface2); display: grid; place-items: center; }
   #ask svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   #bar { left: 0; right: 0; top: 0; height: 54px; background: var(--surface); display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 74px; font: 600 25px var(--sans); color: var(--fg); }
@@ -75,6 +75,7 @@ function dots(g, t) {
       s = { cx: mix(s.cx, n.cx, p), cy: mix(s.cy, n.cy, p), R: mix(s.R, n.R, p), th: s.th + dt * p + .55 * Math.sin(Math.PI * p), r: mix(s.r, n.r, p), o: mix(s.o, n.o, p) };
     }
     const x = s.cx + s.R * Math.sin(s.th), clear = mix(1, soft((x - 540) / 90), soft((t - 1.3) / 1.2) * (1 - soft((t - 34) / 1) * (1 - soft((t - 40.9) / 1))));  // no dots behind the words
+    if (x > 1100 && s.cy - s.R * Math.cos(s.th) > 662) continue;   // nor behind the logo
     g.fillStyle = `rgba(${INK},${s.o * clear })`; g.beginPath(); g.arc(x, s.cy - s.R * Math.cos(s.th), s.r, 0, TAU); g.fill();
   }
 }
@@ -207,7 +208,7 @@ function bar(t) {
 /* the question, small: it hangs from the bar, and opens into the panel */
 function ask(t) {
   const c = $("ask"), p = back((t - 20.8) / .7) * (1 - soft((t - 23.75) / .35)), h = t - 23.6;
-  c.style.visibility = t > 20.8 && t < 24.2 ? "visible" : "hidden"; c.style.transform = `translateY(${(1 - p) * -110}px)`;
+  c.style.visibility = t > 20.8 && t < 24.2 ? "visible" : "hidden"; c.style.transform = `translateY(${(1 - p) * -160}px)`;
   $("open").style.background = t > 23.4 ? "var(--soft-hover)" : ""; $("open").style.transform = h > 0 && h < .26 ? `scale(${1 - .12 * Math.sin(Math.PI * h / .26)})` : "";
 }
 

@@ -572,7 +572,7 @@ struct ToastRoot: View {
     }
 }
 
-/// Com o Norte escondido: um aviso pequeno, pendurado na barra de menu, por baixo da bússola e do tempo.
+/// Com o Norte escondido: um aviso pequeno, logo abaixo da barra de menu, por baixo da bússola e do tempo.
 struct ToastView: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     @State private var down = false
@@ -584,6 +584,7 @@ struct ToastView: View {
             .frame(width: 300)
             .background(RoundedRectangle(cornerRadius: 18).fill(Theme.surface))
             .foregroundColor(Theme.ink)
+            .padding(.top, 8)   // um espacinho entre a barra e o aviso
             .offset(y: down || calm ? 0 : -140)   // desce da barra, uma vez
             .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { down = true } }
     }

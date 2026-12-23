@@ -25,7 +25,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - Settings are grouped: you, how Norte speaks, your sites.
 - Mac: the week is drawn in dots too.
 - **Three sizes, you choose.** Large shows everything, with today in numbers. Small is one line. Hidden leaves only the compass and the minutes in the menu bar on the Mac, or the minutes on the Norte icon in Chrome and Firefox.
-- **When Norte asks you something**, the question is stuck to its window, at the bottom. If Norte is hidden on the Mac, a small question hangs from the menu bar: say you are going back, or open the large window.
+- **When Norte asks you something**, the question is its own piece, touching the window, with the answers in it: going back, it's part of it, or I switched task. The extension could only show the question before. If Norte is hidden on the Mac, a small question comes down under the menu bar.
 - **Today in numbers:** minutes of focus, sessions finished and goals done. Only today, only on your device.
 - **Norte for Firefox.** The same extension, from the same code.
 - New tour film, made from the real screens.
