@@ -47,4 +47,6 @@ The colours live in `norte/extension/ui.css` and `norte/mac-app/Sources/Norte/UI
 
 The pieces fit together with no gap, and the big numbers are written in dots, as in the [Cases](https://uxmessy.com/cases/) on uxmessy.com. Each percentage comes with its count in words. The last row has the colour behind the illustration. Its title is one number about starting or coming back. Below it are two or three small things to try. The tips come from the numbers of that month, and the last one always leaves room to change nothing. No praise and no blame. The texts change every month. To add or edit one, open `norte/extension/notes.js`. It shows what happened, with no score and no comparison with other people. The numbers above are an example. Sending them is a separate step, lower on the page, and you see every line first.
 
+See how it changed over time in [How Norte got here](norte-evolution.md).
+
 *Illustrations by UX Messy, made with AI. The people in them are invented.*

@@ -1,6 +1,6 @@
 # Changelog — Norte
 
-How Norte has changed, version by version. Newest first.
+How Norte has changed, version by version. Newest first. For pictures and the reasons behind them, see [How Norte got here](../docs/norte-evolution.md).
 Norte is a working beta, built and tested daily by its author on macOS.
 
 ## Unreleased

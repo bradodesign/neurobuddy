@@ -7,7 +7,7 @@
 > **In 5 seconds**
 > - **What:** free, open-source tools that help you get back into your work after an interruption.
 > - **For:** people with non-linear minds: ADHD, autism, dyslexia, or no label at all.
-> - **Try it:** [Norte](norte/README.md#try-it-in-2-minutes), a focus companion for Mac and Chrome. Nothing leaves your device.
+> - **Try it:** [Norte](norte/README.md#try-it-in-2-minutes), a focus companion for Mac and Chrome. Nothing leaves your device unless you say so.
 > - **Who builds it:** a dyslexic designer, with the neurodivergent community, on our own terms. Not a tool to make you fit: a companion that adapts to you.
 
 Most AI and productivity tools are designed for people who think in straight lines: long blocks of text, no pacing, no exit points. For people with ADHD, autism or dyslexia, that design adds load instead of removing it.
@@ -16,9 +16,9 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 
 > Built by [Gustavo Brado](https://brado.design), a product designer and design educator who builds the tools he needs himself.
 
-![Norte onboarding: install, plan the day, focus, a gentle nudge when you drift, close the day](docs/images/norte-onboarding.gif)
+![Norte in five steps: start the day, pick one thing, focus, a short question if you drift, close the day. Then your month in numbers.](docs/images/norte-tour.gif)
 
-*Norte in 45 seconds, in its old colours. See [how it works](norte/README.md#how-it-works).*
+*The next version of Norte, in 37 seconds. See [how it works](norte/README.md#how-it-works) and [how it got here](docs/norte-evolution.md).*
 
 ## What's in this repo
 
