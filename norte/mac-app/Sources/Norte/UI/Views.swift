@@ -281,9 +281,9 @@ struct MorningView: View {
                         .foregroundColor(i == 0 ? Theme.focusText : Theme.muted).frame(width: Theme.s(20), alignment: .leading)
                     Field(placeholder: i == 0 ? "Goal 1" : "Optional", text: $goals[i])
                 }
+                if i == 0 { TipBubble(tip: .goals) { goals[0] = "Write the brief" } }
             }
         }
-        TipBubble(tip: .goals) { goals[0] = "Write the brief" }
         Text("The order is the priority. Only three, on purpose.").muted(11)
         CutButton(symbol: .arrow, title: "Start the day") { m.startDay(goals) }
         HStack(spacing: 0) {
@@ -451,9 +451,9 @@ struct IdleView: View {
         if m.extraGoalOpen {
             Field(placeholder: "Today's 4th (and last)", text: $extra) { m.addGoal(extra); extra = "" }
         }
-        Eyebrow("What are you going to do?")
-        Field(placeholder: m.goals.isEmpty ? "e.g. review screen 3" : "Pick a goal above or type one", text: $task) { start() }
         VStack(alignment: .leading, spacing: 10) {
+            Eyebrow("What are you going to do?")
+            Field(placeholder: m.goals.isEmpty ? "e.g. review screen 3" : "Pick a goal above or type one", text: $task) { start() }
             TipBubble(tip: .task) { task = m.goals.first { !$0.done }?.text ?? "Write the brief" }
             Choice("How long", Core.shared.session.minutes.map { .init($0, "\($0) min") }, $minutes)
             TipBubble(tip: .minutes)
