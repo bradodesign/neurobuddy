@@ -69,10 +69,17 @@ This was a simulation. It finds what is broken. It does not tell us how Norte fe
 
 ## What comes next
 
-1. **Pause**, with one line for "Where did you stop?". See [decision 0006](decisions/0006-resume-card-behaviour.md).
-2. A place to answer when a session ends.
-3. A first screen that says what Norte is.
-4. A ten-minute session.
+**v1.0** is this look, on Mac and Chrome. After it:
+
+**v1.1: a better start**
+
+1. A first screen, when you install Norte: what it is, your name, how it should speak to you.
+2. Settings that are easier to read and more yours: how often it speaks, voice, colours, your picture.
+
+**v1.2: built from what you tell us**
+
+3. We read the feedback from **Share this month** and the notes on GitHub, and change what comes up most. Each change says which feedback it came from.
+4. Already on the list: **Pause**, with one line for "Where did you stop?" ([decision 0006](decisions/0006-resume-card-behaviour.md)), a place to answer when a session ends, and a ten-minute session.
 
 ## Keeping this page alive
 
