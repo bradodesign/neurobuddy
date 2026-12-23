@@ -20,7 +20,11 @@ async function render() {
   const fresh = last && now < last.until;
   $("msg").hidden = true;
   $("nudge").hidden = !fresh;
-  if (fresh) $("nudgeText").textContent = last.text;
+  if (fresh) {
+    $("nudgeText").textContent = last.text;
+    $("nudgeDrift").hidden = !(last.kind === "drift" && session);
+    $("nudgeOther").hidden = !$("nudgeDrift").hidden;
+  }
 
   const today = isToday(plan);
   $("closeLink").hidden = !today || plan.closed || wantClose || !!session;
@@ -143,6 +147,9 @@ $("start").onclick = async () => {
 $("task").onkeydown = (e) => { if (e.key === "Enter") $("start").click(); };
 $("stop").onclick = async () => { await send("stop"); render(); };
 $("snooze").onclick = async () => { await send("snooze"); render(); };
+
+// ── respostas ao aviso ──
+for (const id of ["nudgeBack", "nudgeBelongs", "nudgeSwitched", "nudgeOk"]) $(id).onclick = async () => { await send(id); render(); };
 
 $("closeLink").onclick = (e) => { e.preventDefault(); wantClose = true; render(); };
 $("closeCancel").onclick = () => { wantClose = false; render(); };

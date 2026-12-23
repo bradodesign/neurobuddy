@@ -18,11 +18,9 @@ struct WidgetRoot: View {
                     PillView()
                 }
             } else {
-                Card {
-                    screen
-                    if let n = m.nudge {   // o aviso faz parte do painel: colado em baixo
-                        NudgeStrip(n: n).id(n.id).padding(.horizontal, -14).padding(.bottom, -12)
-                    }
+                VStack(spacing: 0) {   // duas peças encostadas: os cantos entram para dentro onde se tocam
+                    Card { screen }
+                    if let n = m.nudge { NudgeStrip(n: n).id(n.id) }
                 }
             }
         }
@@ -584,7 +582,7 @@ struct ToastView: View {
         SmallNudge(n: n)
             .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(width: 300)
-            .background(HalfCard(radius: 18).fill(Theme.surface).rotationEffect(.degrees(180)))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Theme.surface))
             .foregroundColor(Theme.ink)
             .offset(y: down || calm ? 0 : -140)   // desce da barra, uma vez
             .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { down = true } }
@@ -621,7 +619,7 @@ extension View {
     }
 }
 
-/// O aviso dentro do painel grande: meio cartão, encostado ao fundo, com todas as respostas.
+/// O aviso do painel grande: outra peça, encostada por baixo, com todas as respostas.
 struct NudgeStrip: View {
     @EnvironmentObject var m: NorteModel
     let n: Nudge
@@ -638,8 +636,9 @@ struct NudgeStrip: View {
             if n.asks { NudgeActions(n: n) }
         }
         .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HalfCard(radius: 18).fill(Theme.track))
+        .frame(width: 280, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.track))
+        .foregroundColor(Theme.ink)
         .leavesAlone(n, m)
     }
 }
@@ -687,23 +686,6 @@ struct NudgeActions: View {
             }
         default:
             EmptyView()
-        }
-    }
-}
-
-
-/// Só os cantos de cima são redondos: em baixo, encosta.
-struct HalfCard: Shape {
-    var radius: CGFloat = 22
-    func path(in r: CGRect) -> Path {
-        Path { p in
-            p.move(to: CGPoint(x: r.minX, y: r.maxY))
-            p.addLine(to: CGPoint(x: r.minX, y: r.minY + radius))
-            p.addQuadCurve(to: CGPoint(x: r.minX + radius, y: r.minY), control: CGPoint(x: r.minX, y: r.minY))
-            p.addLine(to: CGPoint(x: r.maxX - radius, y: r.minY))
-            p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY + radius), control: CGPoint(x: r.maxX, y: r.minY))
-            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
-            p.closeSubpath()
         }
     }
 }

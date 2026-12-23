@@ -3,7 +3,7 @@
 // Em disco (storage.local): prefs, plano de hoje, carry (primeiro passo de amanhã), sessão ativa.
 // Só em memória (storage.session): estado de deriva e avisos. Sem registo do que visitas.
 import core from "./core.js";
-import { classify, isSnoozed, newState, noteFocus, observeIdle, snooze, tick, activeMinutes } from "./drift.js";
+import { classify, hostOf, isSnoozed, newState, noteFocus, observeIdle, snooze, tick, activeMinutes } from "./drift.js";
 import { dayKey, needsMorning, shouldPromptClose, newPlan, closeDay } from "./day.js";
 import { say } from "./say.js";
 import { nextClip } from "./voice.js";
@@ -38,12 +38,12 @@ const getDrift = async () => (await mem.get("drift")) ?? newState(Date.now());
 
 // ── Saída: ambiente primeiro (ícone + frase), voz só se ligares ──────────────
 
-async function ambient(text, badge) {
+async function ambient(text, badge, kind = null) {
   await chrome.action.setBadgeBackgroundColor({ color: "#B9B2F7" });
   chrome.action.setBadgeTextColor?.({ color: "#0B2227" });
   await chrome.action.setBadgeText({ text: badge });
   await chrome.action.setTitle({ title: text });
-  await mem.set("last", { text, until: Date.now() + T.ambient * 1000 });
+  await mem.set("last", { text, kind, until: Date.now() + T.ambient * 1000 });
   chrome.alarms.create("ambient", { when: Date.now() + T.ambient * 1000 });
 }
 
@@ -99,7 +99,7 @@ async function speak(text, voiceKind, prefs) {
 }
 
 async function deliver(text, badge, prefs, voiceKind = null) {
-  await ambient(text, badge);
+  await ambient(text, badge, voiceKind);
   if (prefs.voiceOn) await speak(text, voiceKind, prefs);
 }
 
@@ -117,11 +117,15 @@ async function run(ev, session, prefs, s, now) {
 // ── Modo Foco: sinais ────────────────────────────────────────────────────────
 
 async function onFocus(url) {
+  if (url.startsWith(chrome.runtime.getURL(""))) return;   // as páginas do Norte não contam
   const session = await disk.get("session");
   if (!session) return;
   const [prefs, s] = await Promise.all([getPrefs(), getDrift()]);
   const now = Date.now();
-  noteFocus(s, classify(url, prefs), now);
+  // Só em memória: o site à frente e os que disseste que fazem parte desta tarefa.
+  const host = hostOf(url), mine = (await mem.get("mine")) ?? [];
+  if (host) await mem.set("site", host);
+  noteFocus(s, mine.includes(host) ? "work" : classify(url, prefs), now);
   const ev = tick(s, 0, now, prefs.sensitivity);
   await mem.set("drift", s);
   await run(ev, session, prefs, s, now);
@@ -242,6 +246,7 @@ const handlers = {
     await track("sessionStart", { minutes });
     await disk.set("session", { task, minutes, endsAt: now + minutes * 60000 });
     await mem.set("drift", newState(now));
+    await mem.del("mine");
     await clearAmbient();
     chrome.alarms.create("tick", { periodInMinutes: 0.5 });
   },
@@ -262,6 +267,17 @@ const handlers = {
     await mem.set("drift", s);
     if (!undo) await track("snooze");
   },
+  // As respostas ao aviso, iguais às da app Mac.
+  async nudgeBack() { await clearAmbient(); },
+  async nudgeOk() { await clearAmbient(); },
+  async nudgeBelongs() {
+    const [site, mine, s] = [await mem.get("site"), (await mem.get("mine")) ?? [], await getDrift()];
+    if (site && !mine.includes(site)) await mem.set("mine", [...mine, site]);
+    Object.assign(s, { switches: [], distractSince: null, front: "work", streak: 0 });
+    await mem.set("drift", s);
+    await clearAmbient();
+  },
+  async nudgeSwitched() { await handlers.stop(); },
   async plan({ goals }) {
     const plan = newPlan(goals);
     await disk.set("plan", plan);

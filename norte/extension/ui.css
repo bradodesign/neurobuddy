@@ -66,9 +66,14 @@ button.ghost:hover { border-color: var(--bd-strong); }
 .eyebrow { font: 500 13px/1.4 var(--sans); color: var(--mut); }
 a { color: var(--mut); font-size: 13px; display: inline-block; margin-top: 12px; }
 a:hover { color: var(--fg); }
-/* O aviso: meio cartão, colado ao fundo da janela. */
-.peek { background: var(--surface2); border-radius: 22px 22px 0 0; padding: 16px 18px 18px; }
+/* O aviso: outra peça, encostada à janela. Onde as duas se tocam, os cantos entram para dentro. */
+.peek { position: relative; background: var(--surface2); border-radius: 22px 22px 0 0; padding: 16px; }
 .peek p { margin: 0; font: 600 17px/1.25 var(--display); letter-spacing: -.01em; }
+.peek::before, .peek::after { content: ""; position: absolute; top: -22px; left: 0; width: 22px; height: 44px; pointer-events: none;
+  background: radial-gradient(circle 22px at 100% 0, transparent 21.6px, var(--fig) 22px) top / 100% 22px no-repeat, radial-gradient(circle 22px at 100% 100%, transparent 21.6px, var(--fig) 22px) bottom / 100% 22px no-repeat; }
+.peek::after { left: auto; right: 0; transform: scaleX(-1); }
+.peek .soft { background: var(--surface); color: var(--fg); } .peek .soft:hover { background: var(--soft-hover); }
+.peek .pair button { margin-top: 0; font-size: 14px; }
 /* O dia em números, em peças que encaixam. */
 .day { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; }
 .day > div { background: var(--surface2); border-radius: 14px; padding: 12px 10px 10px; font-size: 13px; line-height: 1.25; }
