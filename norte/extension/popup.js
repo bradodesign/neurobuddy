@@ -1,6 +1,7 @@
 import core from "./core.js";
 import { needsMorning, seedGoals, isToday } from "./day.js";
 import { isSnoozed } from "./drift.js";
+import { dotNumber } from "./dots.js";
 
 const $ = (id) => document.getElementById(id);
 const send = (type, data = {}) => chrome.runtime.sendMessage({ type, ...data });
@@ -10,14 +11,20 @@ let wantClose = false;
 function show(view) { VIEWS.forEach((v) => ($(v).hidden = v !== view)); }
 
 async function render() {
-  const { session, prefs = {}, plan, carry } = await chrome.storage.local.get(["session", "prefs", "plan", "carry"]);
+  const { session, prefs = {}, plan, carry, avatar } = await chrome.storage.local.get(["session", "prefs", "plan", "carry", "avatar"]);
   const { last, drift } = await chrome.storage.session.get(["last", "drift"]);
   const now = Date.now();
+  if (session && now >= session.endsAt) { await send("check"); if (!(await chrome.storage.local.get(["session"])).session) return render(); }
 
   $("hello").textContent = prefs.name ? `Hi, ${prefs.name}` : core.appName;
   const fresh = last && now < last.until;
-  $("msg").hidden = !fresh;
-  if (fresh) $("msg").textContent = last.text;
+  $("msg").hidden = true;
+  $("nudge").hidden = !fresh;
+  if (fresh) {
+    $("nudgeText").textContent = last.text;
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    $("her").replaceChildren(Object.assign(new Image(), avatar ? { src: avatar, alt: "", className: "mine" } : { src: `woman-${dark ? "dark" : "light"}.webp`, alt: "" }));
+  }
 
   const today = isToday(plan);
   $("closeLink").hidden = !today || plan.closed || wantClose || !!session;
@@ -31,8 +38,36 @@ async function render() {
 function renderRunning(session, drift, now) {
   show("running");
   $("curTask").textContent = session.task;
-  $("info").textContent = `Faltam ${Math.max(0, Math.round((session.endsAt - now) / 60000))} min`;
-  $("snooze").textContent = drift && isSnoozed(drift, now) ? "Snoozed" : "Silenciar 15 min";
+  const left = Math.max(0, Math.round((session.endsAt - now) / 60000));
+  $("left").replaceChildren(dotNumber(String(left)));
+  $("info").textContent = session.minutes ? `${session.minutes} min session` : "";
+  drawWaves();
+  drawDots(session.minutes ? 1 - left / session.minutes : 0);
+  $("snoozeText").textContent = drift && isSnoozed(drift, now) ? `Unmute (${Math.ceil((drift.snoozeUntil - now) / 60000)} min)` : "Mute 15 min";
+}
+
+/** Círculos de pontos à volta, muito leves, só no foco. Parados. */
+function drawWaves() {
+  if ($("waves").childElementCount) return;
+  [[98, 1.4, 0.3], [126, 1.8, 0.24], [158, 2.2, 0.18]].forEach(([R, r, o]) => {
+    const n = Math.round((2 * Math.PI * R) / 11);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI, c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", R * Math.sin(a)); c.setAttribute("cy", -R * Math.cos(a)); c.setAttribute("r", r); c.setAttribute("opacity", o);
+      $("waves").append(c);
+    }
+  });
+}
+
+/** O tempo em pontos: acendem um a um, a começar no norte. Não se mexe. */
+function drawDots(progress) {
+  const N = 30;
+  $("dots").replaceChildren(...Array.from({ length: N }, (_, i) => {
+    const a = (i / N) * 2 * Math.PI, c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", 78 + 74 * Math.sin(a)); c.setAttribute("cy", 78 - 74 * Math.cos(a)); c.setAttribute("r", 3.6);
+    if (i < progress * N) c.classList.add("on");
+    return c;
+  }));
 }
 
 function renderMorning(prevPlan, carry) {
@@ -82,11 +117,12 @@ $("planGo").onclick = async () => {
   await send("plan", { goals: [...document.querySelectorAll("#morning .g")].map((el) => el.value) });
   render();
 };
+document.querySelectorAll("#morning .g").forEach((el) => { el.onkeydown = (e) => { if (e.key === "Enter") $("planGo").click(); }; });
 $("planSkip").onclick = async () => { await send("plan", { goals: [] }); render(); };
 
 $("start").onclick = async () => {
   const task = $("task").value.trim();
-  if (!task) return $("task").focus();
+  if (!task) { $("msg").hidden = false; $("msg").textContent = "Write what you are going to do first."; return $("task").focus(); }
   await send("start", { task, minutes: Number($("mins").value) });
   render();
 };

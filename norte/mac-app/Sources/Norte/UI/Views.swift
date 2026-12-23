@@ -14,7 +14,6 @@ struct WidgetRoot: View {
             }
         }
         .fixedSize()
-        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder private var screen: some View {
@@ -94,7 +93,7 @@ struct OnboardingName: View {
         Text("Norte uses your name in what it says to you. Everything stays on this Mac.")
             .muted().fixedSize(horizontal: false, vertical: true)
         Field(placeholder: "e.g. Sam", text: $name) { m.saveName(name) }
-        Button { m.saveName(name) } label: { Text("CONTINUE").tracking(1.4) }.norte(.primary)
+        Button { m.saveName(name) } label: { Text("Continue") }.norte(.primary)
         Button("Skip") { m.saveName("") }.norte(.quiet)
     }
 }
@@ -135,7 +134,7 @@ struct OnboardingApps: View {
             }
         }
         .frame(height: min(300, CGFloat(max(apps.count, 1)) * 52))
-        Button { m.saveClasses(classes) } label: { Text("SAVE").tracking(1.4) }.norte(.primary)
+        Button { m.saveClasses(classes) } label: { Text("Save") }.norte(.primary)
         Button("Cancel") { m.cancelClassify() }.norte(.quiet)
             .onAppear {
                 apps = m.runningApps()
@@ -179,8 +178,8 @@ struct MorningView: View {
             }
         }
         Text("The order is the priority. Only three, on purpose.").muted(11)
-        Button { m.startDay(goals) } label: { Text("START THE DAY").tracking(1.4) }.norte(.primary)
-        HStack(spacing: 6) {
+        CutButton(symbol: .arrow, title: "Start the day") { m.startDay(goals) }
+        HStack(spacing: 0) {
             Button("Skip today") { m.skipDay() }.norte(.quiet)
             Button("Not now") { m.morningLater() }.norte(.quiet)
                 .onAppear {
@@ -210,7 +209,7 @@ struct PermissionView: View {
         .foregroundColor(Theme.soft)
         Text("macOS will open Settings → Privacy → Accessibility. Turn Norte on in the list.")
             .muted(11).fixedSize(horizontal: false, vertical: true)
-        Button { m.allowTitles() } label: { Text("ALLOW").tracking(1.4) }.norte(.primary)
+        Button { m.allowTitles() } label: { Text("Allow") }.norte(.primary)
         Button("Not now (I'll only see the app)") { m.skipTitles() }.norte(.quiet)
     }
 }
@@ -311,7 +310,7 @@ struct DoneCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("You did what you said you'd do.").font(Theme.display(16)).fixedSize(horizontal: false, vertical: true)
             Text("All three are done. One more, or close here?").font(Theme.body(12)).foregroundColor(Theme.soft)
-            Button { m.openClose() } label: { Text("CLOSE THE DAY").font(Theme.mono(11, .bold)).tracking(1.4) }.norte(.solid)
+            CutButton(symbol: .check, title: "Close the day") { m.openClose() }
             Button("One more (opens a 4th)") { m.extraGoalOpen = true }.norte(.ghost)
         }
         .padding(14)
@@ -351,7 +350,7 @@ struct IdleView: View {
                 Button("\(mm)m") { minutes = mm }.buttonStyle(ChipStyle(selected: minutes == mm))
             }
         }
-        Button("Start") { start() }.norte(.solid)
+        CutButton(symbol: .mark, title: "Start") { start() }
             .disabled(task.trimmingCharacters(in: .whitespaces).isEmpty)
         Footer()
     }
@@ -371,21 +370,27 @@ struct FocusView: View {
     var body: some View {
         Header()
         if let s = m.session {
-            HStack(spacing: 14) {
+            VStack(spacing: 8) {
                 ZStack {
-                    Ring(progress: m.progress, size: 84, line: 8)
-                    Text("\(m.minutesLeft)").font(Theme.display(24))
+                    Ring(progress: m.progress, size: 148, line: 7)
+                    VStack(spacing: 9) {
+                        DotNumber(text: "\(m.minutesLeft)", cell: 6.4)
+                        Text("min left").font(Theme.body(12, .semibold))
+                    }
                 }
+                .background(DotWaves())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(m.minutesLeft) of \(s.minutes) minutes left")
-                VStack(alignment: .leading, spacing: 4) {
-                    Eyebrow("Now · min of \(s.minutes)")
-                    Text(s.task).font(Theme.display(16)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                }
+                Text(s.task).font(Theme.display(20)).multilineTextAlignment(.center)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                Text("\(s.minutes) min session").muted()
             }
-            HStack(spacing: 6) {
-                Button(m.snoozed ? "Snoozed" : "Snooze") { m.toggleSnooze() }.norte(.ghost)
-                Button("End") { m.stop() }.norte(.ghost)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .clipped()
+            HStack(spacing: 0) {
+                CutButton(symbol: .mute, title: m.snoozed ? "Snoozed" : "Snooze", soft: true, leading: true) { m.toggleSnooze() }
+                CutButton(symbol: .stop, title: "End session", soft: true) { m.stop() }
             }
         }
         Rectangle().fill(Theme.line).frame(height: 1)
@@ -412,7 +417,7 @@ struct TimeSummary: View {
                     TimeBar(label: m.goals[i].text, minutes: L.minutes(goal: i), color: Theme.focus, max: maxMinutes)
                 }
                 ForEach(others.indices, id: \.self) { i in
-                    TimeBar(label: others[i].app, minutes: others[i].minutes, color: Color(hex: 0x7A7570), max: maxMinutes)
+                    TimeBar(label: others[i].app, minutes: others[i].minutes, color: Theme.other, max: maxMinutes)
                 }
             }
             .padding(10)
@@ -482,7 +487,7 @@ struct CloseView: View {
             Eyebrow("Tomorrow's first step", color: Theme.focusText)
             Field(placeholder: "e.g. open file X and review screen 3", text: $next) { submit() }
         }
-        Button { submit() } label: { Text("CLOSE THE DAY").tracking(1.4) }.norte(.primary)
+        CutButton(symbol: .check, title: "Close the day") { submit() }
         Button("Not now") { m.showClose = false }.norte(.quiet)
     }
 
@@ -497,9 +502,9 @@ struct PillView: View {
         Button { m.collapsed = false } label: {
             HStack(spacing: 10) {
                 if m.session != nil {
-                    Ring(progress: m.progress, size: 30, line: 4)
+                    Ring(progress: m.progress, size: 30, line: 3.5)
                 } else {
-                    Image(systemName: "circle.circle").font(.system(size: 20)).foregroundColor(Theme.focusText)
+                    NorteMark(size: 24)
                 }
                 Text(m.session?.task ?? (m.goals.isEmpty ? "Norte" : "\(m.doneCount) of \(m.goals.count) done"))
                     .font(Theme.body(13, .semibold)).lineLimit(1)
@@ -510,7 +515,7 @@ struct PillView: View {
                 if !m.goals.isEmpty {
                     HStack(spacing: 2) {
                         ForEach(m.goals.indices, id: \.self) { i in
-                            Circle().fill(m.goals[i].done ? Theme.focus : Color(hex: 0x2A2A2A)).frame(width: 6, height: 6)
+                            Circle().fill(m.goals[i].done ? Theme.focus : Theme.dotOff).frame(width: 6, height: 6)
                         }
                     }
                 }
@@ -537,27 +542,44 @@ struct ToastRoot: View {
             if let n = m.nudge { ToastView(n: n).id(n.id) } else { Color.clear.frame(width: 1, height: 1) }
         }
         .fixedSize()
-        .preferredColorScheme(.dark)
     }
 }
 
+/// Meio cartão, colado ao fundo do ecrã, com a senhora da bússola a espreitar por cima.
 struct ToastView: View {
     @EnvironmentObject var m: NorteModel
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var up = false
     let n: Nudge
 
     var body: some View {
-        Card(width: 340) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "location.north.circle.fill").font(.system(size: 16)).foregroundColor(Theme.focusText)
-                Text(n.text).font(Theme.body(14)).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
-                           label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
-                           active: m.prefs.voiceOn) { m.toggleVoice() }
-                IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
+        HStack(spacing: 0) {
+            HalfCard().fill(Theme.track)
+                .frame(width: 184)
+                .frame(maxHeight: .infinity)
+                .overlay(alignment: .bottomLeading) { woman }
+                .zIndex(1)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 4) {
+                    Text(n.text).font(Theme.body(15, .semibold)).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
+                               label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
+                               active: m.prefs.voiceOn) { m.toggleVoice() }
+                    IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
+                }
+                actions
             }
-            actions
+            .padding(EdgeInsets(top: 14, leading: 36, bottom: 14, trailing: 14))
+            .frame(width: 296)
+            .frame(minHeight: 118)
+            .background(HalfCard().fill(Theme.surface))
         }
+        .foregroundColor(Theme.ink)
+        .padding(.top, 44)                 // espaço para a cabeça
+        .offset(y: up || calm ? 0 : 240)   // sobe do fundo, uma vez
+        .onAppear { withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { up = true } }
         .task(id: n.id) {
             // Desaparece sozinho, exceto os que esperam resposta.
             guard !n.sticky else { return }
@@ -566,40 +588,51 @@ struct ToastView: View {
         }
     }
 
+    @ViewBuilder private var woman: some View {
+        if let url = Bundle.module.url(forResource: scheme == .dark ? "woman-dark" : "woman-light", withExtension: "webp", subdirectory: "icons"),
+           let img = NSImage(contentsOf: url) {
+            Image(nsImage: img).resizable().scaledToFit().frame(width: 214)
+                .fixedSize()
+                .accessibilityHidden(true)
+        }
+    }
+
     @ViewBuilder private var actions: some View {
         switch n.kind {
         case .drift:
-            HStack(spacing: 6) {
-                Button("Going back") { m.nudgeBack() }.norte(.solid)
-                Button("It's part of it") { m.nudgeBelongs() }.norte(.ghost)
-                    .help("This is part of the task: Norte learns and won't nudge you for this again")
-                Button("Switched") { m.nudgeSwitched() }.norte(.ghost)
-                    .help("I switched tasks: ends the session")
+            VStack(spacing: 0) {
+                CutButton(symbol: .arrow, title: "Going back") { m.nudgeBack() }
+                HStack(spacing: 0) {
+                    Button("It's part of it") { m.nudgeBelongs() }.norte(.soft)
+                        .help("This is part of the task: Norte learns and won't nudge you for this again")
+                    Button("Switched") { m.nudgeSwitched() }.norte(.soft)
+                        .help("I switched tasks: ends the session")
+                }
             }
         case .otherGoal(let g):
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Switch there") { m.switchSession(toGoal: g) }.norte(.solid)
-                Button("I'll continue") { m.nudge = nil }.norte(.ghost)
+                Button("I'll continue") { m.nudge = nil }.norte(.soft)
             }
         case .forgotSession(let g):
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Start \(Core.shared.session.defaultMinutes)m") { m.startForgotten(goal: g) }.norte(.solid)
-                Button("Not now") { m.nudge = nil }.norte(.ghost)
+                Button("Not now") { m.nudge = nil }.norte(.soft)
             }
         case .askHeadphones(let device):
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Headphones") { m.answerHeadphones(device, true) }.norte(.solid)
-                Button("Speaker") { m.answerHeadphones(device, false) }.norte(.ghost)
+                Button("Speaker") { m.answerHeadphones(device, false) }.norte(.soft)
             }
         case .closePrompt:
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Close the day") { m.openClose() }.norte(.solid)
-                Button("Not now") { m.nudge = nil }.norte(.ghost)
+                Button("Not now") { m.nudge = nil }.norte(.soft)
             }
         case .reportReady:
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 Button("Export report") { m.exportReport() }.norte(.solid)
-                Button("Later") { m.nudge = nil }.norte(.ghost)
+                Button("Later") { m.nudge = nil }.norte(.soft)
             }
         default:
             EmptyView()
@@ -607,6 +640,22 @@ struct ToastView: View {
     }
 }
 
+
+/// Só os cantos de cima são redondos: em baixo, encosta ao ecrã.
+struct HalfCard: Shape {
+    var radius: CGFloat = 22
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: r.minX, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.minX, y: r.minY + radius))
+            p.addQuadCurve(to: CGPoint(x: r.minX + radius, y: r.minY), control: CGPoint(x: r.minX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX - radius, y: r.minY))
+            p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY + radius), control: CGPoint(x: r.maxX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            p.closeSubpath()
+        }
+    }
+}
 
 // MARK: - Semana
 
@@ -625,9 +674,9 @@ struct WeekView: View {
             Text("No data yet. Norte starts counting when you plan the day or start a session.")
                 .muted().fixedSize(horizontal: false, vertical: true)
         } else {
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {   // peças encaixadas
                 WeekStat(value: hm(r.goalMinutes), label: "on goals")
-                WeekStat(value: "\(r.goalsDone)/\(r.goalsTotal)", label: "goals")
+                WeekStat(value: r.goalsTotal > 0 ? "\(min(100, 100 * r.goalsDone / r.goalsTotal))%" : "0", label: "of \(r.goalsTotal) goals done")
                 WeekStat(value: "\(r.nudges)", label: "nudges")
             }
             VStack(alignment: .leading, spacing: 6) {
@@ -638,13 +687,15 @@ struct WeekView: View {
                 }
                 HStack(alignment: .bottom, spacing: 6) {
                     ForEach(r.days.indices, id: \.self) { i in
-                        DayColumn(day: r.days[i], max: maxDay(r))
+                        DayColumn(day: r.days[i], unit: dotMinutes(r))
                     }
                 }
-                .frame(height: 92)
+                .frame(height: 122)
                 HStack(spacing: 12) {
                     Legend(color: Theme.focus, text: "goals")
-                    Legend(color: Color(hex: 0x7A7570), text: "off goals")
+                    Legend(color: Theme.other, text: "off goals")
+                    Spacer()
+                    Text("1 dot = \(dotMinutes(r)) min").muted(11)
                 }
             }
             .padding(10)
@@ -655,7 +706,7 @@ struct WeekView: View {
                     Eyebrow("Off goals")
                     let top = r.topApps
                     ForEach(top.indices, id: \.self) { i in
-                        TimeBar(label: top[i].app, minutes: top[i].minutes, color: Color(hex: 0x7A7570), max: top.first?.minutes ?? 1)
+                        TimeBar(label: top[i].app, minutes: top[i].minutes, color: Theme.other, max: top.first?.minutes ?? 1)
                     }
                 }
             }
@@ -665,9 +716,11 @@ struct WeekView: View {
             }
         }
         Text("Only minutes per app and per goal, on this Mac. Never titles. Kept for 14 days.")
-            .muted(10).fixedSize(horizontal: false, vertical: true)
+            .muted(11).fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Quantos minutos vale um ponto, para o dia mais cheio caber em 8.
+    private func dotMinutes(_ r: WeekReport) -> Int { [15, 30, 60, 90, 120, 180].first { maxDay(r) <= $0 * 8 } ?? 240 }
     private func maxDay(_ r: WeekReport) -> Int { max(1, r.days.map { $0.goalMinutes + $0.otherMinutes }.max() ?? 1) }
 
     private func hm(_ minutes: Int) -> String {
@@ -679,37 +732,39 @@ struct WeekStat: View {
     let value: String
     let label: String
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(Theme.display(16))
-            Text(label).font(Theme.body(10)).foregroundColor(Theme.muted)
+        VStack(alignment: .leading, spacing: 10) {
+            DotNumber(text: value, cell: 2.4)
+            Text(label).font(Theme.body(11)).foregroundColor(Theme.muted)
         }
-        .padding(8)
+        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.surface2))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.surface2))
     }
 }
 
+/// Um dia em pontos, de baixo para cima: primeiro os objetivos, depois o resto.
 struct DayColumn: View {
     let day: DaySummary
-    let max: Int
-    private static let letters = ["D", "S", "T", "Q", "Q", "S", "S"]
+    let unit: Int
+    private static let letters = ["S", "M", "T", "W", "T", "F", "S"]
 
     var body: some View {
-        VStack(spacing: 4) {
-            GeometryReader { g in
-                VStack(spacing: 1) {
-                    Spacer(minLength: 0)
-                    RoundedRectangle(cornerRadius: 2).fill(Color(hex: 0x7A7570))
-                        .frame(height: g.size.height * CGFloat(day.otherMinutes) / CGFloat(Swift.max(max, 1)))
-                    RoundedRectangle(cornerRadius: 2).fill(Theme.focus)
-                        .frame(height: g.size.height * CGFloat(day.goalMinutes) / CGFloat(Swift.max(max, 1)))
-                }
-            }
-            Text(letter).font(Theme.mono(9)).foregroundColor(Theme.muted)
+        VStack(spacing: 3) {
+            Spacer(minLength: 0)
+            ForEach(0..<count(day.otherMinutes), id: \.self) { _ in dot(Theme.other) }
+            ForEach(0..<count(day.goalMinutes), id: \.self) { _ in dot(Theme.focus) }
+            if day.goalMinutes + day.otherMinutes == 0 { dot(Theme.dotOff) }
+            Text(letter).font(Theme.body(11)).foregroundColor(Theme.muted).padding(.top, 3)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(day.date): \(day.goalMinutes) minutes on goals, \(day.otherMinutes) off")
+    }
+
+    private func dot(_ color: Color) -> some View { Circle().fill(color).frame(width: 8, height: 8) }
+    /// Arredonda, mas algum tempo nunca aparece como zero.
+    private func count(_ minutes: Int) -> Int {
+        minutes == 0 ? 0 : max(1, Int((Double(minutes) / Double(unit)).rounded()))
     }
 
     private var letter: String {
@@ -725,8 +780,8 @@ struct Legend: View {
     let text: String
     var body: some View {
         HStack(spacing: 4) {
-            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 8, height: 8)
-            Text(text).font(Theme.body(10)).foregroundColor(Theme.muted)
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(text).font(Theme.body(11)).foregroundColor(Theme.muted)
         }
     }
 }

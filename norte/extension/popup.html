@@ -5,23 +5,35 @@
 <link rel="icon" href="icon32.png">
 <link rel="stylesheet" href="ui.css">
 <style>
-  body { width: 290px; padding: 14px 16px 16px; background: var(--surface); }
-  h1 { font-size: 18px; margin: 0 0 10px; }
+  body { width: 300px; padding: 14px 16px 16px; background: var(--surface); }
+  h1 { font-size: 22px; margin: 0 0 10px; position: relative; z-index: 1; width: fit-content; padding-right: 8px; background: var(--surface); }
   .goal { display:flex; gap:8px; align-items:center; margin:6px 0; }
-  .goal { font: 13px var(--sans); text-transform: none; letter-spacing: 0; color: var(--fg); margin: 4px 0; }
+  .goal { font: 15px var(--sans); color: var(--fg); margin: 4px 0; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
   .chip { width:auto; margin:0; padding:6px 11px; border-radius:999px; font-weight:500;
           background:transparent; color:var(--fg); border:1px solid var(--bd); }
   .chip.done { text-decoration: line-through; color: var(--mut); }
   .task { font-size:17px; margin:4px 0; line-height: 1.25; }
-  .msg { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--focus-deep); border: 1px solid rgba(26,138,90,.35); }
+  .msg { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--focus-deep); border: 1px solid var(--bd); }
+  body { position:relative; overflow-x:hidden; }
+  .now { position:relative; text-align:center; padding: 14px 0 14px; }
+  .now .task { font-size:24px; line-height:1.1; letter-spacing:-.02em; margin: 14px 0 6px; }
+  .waves { position:absolute; left:50%; top:92px; width:560px; height:560px; margin:-280px; fill: var(--fg); pointer-events:none;
+           -webkit-mask: linear-gradient(#000 55%, transparent 62%); mask: linear-gradient(#000 55%, transparent 62%); }
+  .ring { position:relative; width:156px; height:156px; margin:0 auto; display:grid; place-content:center; justify-items:center; gap:9px; font-size:13px; font-weight:600; }
+  .num { display:block; height:46px; fill: var(--fg); }
+  .now ~ * { position:relative; background: var(--surface); }
+  #dots { position:absolute; inset:0; fill: var(--dot-off); }
+  .ring .on { fill: var(--focus); }
+  .ends button { font-size: 13.5px; } .ends button.cut > svg { width: 42px; padding: 12px; stroke-width: 2; }
   .row { display:flex; justify-content:space-between; margin-top:12px; }
   .row a { margin:0; }
+  .peek { margin: 4px -16px -16px; }
 </style>
 </head>
 <body>
   <h1 id="hello">Norte</h1>
-  <div class="msg" id="msg" hidden></div>
+  <div class="msg" id="msg" role="status" hidden></div>
 
   <!-- Arranque -->
   <section id="morning" hidden>
@@ -30,7 +42,7 @@
     <input class="g" maxlength="80" placeholder="Goal 1">
     <input class="g" maxlength="80" placeholder="Goal 2 (optional)" style="margin-top:6px">
     <input class="g" maxlength="80" placeholder="Goal 3 (optional)" style="margin-top:6px">
-    <button id="planGo" class="primary">Start the day</button>
+    <button id="planGo" class="cut"><span>Start the day</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
     <button class="ghost" id="planSkip">Skip today</button>
   </section>
 
@@ -44,16 +56,17 @@
     <input id="task" placeholder="e.g. Figma, case study X" maxlength="80">
     <label for="mins">For</label>
     <select id="mins"></select>
-    <button id="start">Start</button>
+    <button id="start" class="cut"><span>Start</span><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.40" r="1.35"/><circle cx="16.80" cy="3.69" r="1.35"/><circle cx="20.31" cy="7.20" r="1.35"/><circle cx="21.60" cy="12.00" r="1.35"/><circle cx="20.31" cy="16.80" r="1.35"/><circle cx="16.80" cy="20.31" r="1.35"/><circle cx="12.00" cy="21.60" r="1.35"/><circle cx="7.20" cy="20.31" r="1.35"/><circle cx="3.69" cy="16.80" r="1.35"/><circle cx="2.40" cy="12.00" r="1.35" opacity=".35"/><circle cx="3.69" cy="7.20" r="1.35" opacity=".35"/><circle cx="7.20" cy="3.69" r="1.35" opacity=".35"/><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg></button>
   </section>
 
   <!-- Foco -->
   <section id="running" hidden>
-    <div class="eyebrow">Now</div>
-    <div class="task" id="curTask"></div>
-    <div class="mut" id="info"></div>
-    <button class="ghost" id="snooze">Silenciar 15 min</button>
-    <button class="ghost" id="stop">End session</button>
+    <div class="now">
+      <svg class="waves" id="waves" viewBox="-280 -280 560 560" aria-hidden="true"></svg>
+      <div class="ring"><svg id="dots" viewBox="0 0 156 156" aria-hidden="true"></svg><span id="left"></span><span>min left</span></div>
+      <div class="task" id="curTask"></div><div class="mut" id="info"></div>
+    </div>
+    <div class="pair ends"><button class="cut soft" id="snooze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg><span id="snoozeText">Mute 15 min</span></button><button class="cut soft" id="stop"><span>End session</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></div>
   </section>
 
   <!-- Fecho -->
@@ -64,15 +77,16 @@
     <input id="open" maxlength="120" placeholder="optional">
     <label for="next">Tomorrow's first step</label>
     <input id="next" maxlength="80" placeholder="e.g. open file X and review screen 3">
-    <button id="closeGo">Close the day</button>
+    <button id="closeGo" class="cut"><span>Close the day</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="ghost" id="closeCancel">Not now</button>
   </section>
 
   <div class="row">
     <a href="#" id="closeLink" hidden>Close the day</a>
-    <a href="#" id="report">Report</a>
+    <a href="#" id="report">Your month</a>
     <a href="#" id="opts">Settings</a>
   </div>
+  <div class="peek" id="nudge" hidden><div class="her" id="her"></div><div class="words"><p id="nudgeText" role="status"></p></div></div>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

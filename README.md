@@ -7,7 +7,7 @@
 > **In 5 seconds**
 > - **What:** free, open-source tools that help you get back into your work after an interruption.
 > - **For:** people with non-linear minds: ADHD, autism, dyslexia, or no label at all.
-> - **Try it:** [Norte](norte/README.md#try-it-in-2-minutes), a focus companion for Mac and Chrome. Nothing leaves your device.
+> - **Try it:** [Norte](norte/README.md#try-it-in-2-minutes), a focus companion for Mac and Chrome. Nothing leaves your device unless you say so.
 > - **Who builds it:** a dyslexic designer, with the neurodivergent community, on our own terms. Not a tool to make you fit: a companion that adapts to you.
 
 Most AI and productivity tools are designed for people who think in straight lines: long blocks of text, no pacing, no exit points. For people with ADHD, autism or dyslexia, that design adds load instead of removing it.
@@ -16,9 +16,9 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 
 > Built by [Gustavo Brado](https://brado.design), a product designer and design educator who builds the tools he needs himself.
 
-![Norte onboarding: install, plan the day, focus, a gentle nudge when you drift, close the day](docs/images/norte-onboarding.gif)
+![Norte in five steps: start the day, pick one thing, focus, a short question if you drift, close the day. Then your month in numbers.](docs/images/norte-tour.gif)
 
-*Norte in 45 seconds. See [how it works](norte/README.md#how-it-works).*
+*The next version of Norte, in 37 seconds. See [how it works](norte/README.md#how-it-works) and [how it got here](docs/norte-evolution.md).*
 
 ## What's in this repo
 
@@ -42,20 +42,20 @@ Privacy in plain words: [PRIVACY.md](PRIVACY.md).
 
 ## Norte in one minute
 
-The day runs in three modes: **Arranque (start) → Foco (focus) → Fecho (close)**.
+The day runs in three modes: **start, focus and close**.
 
-- **Start:** the first time you sit at the computer, Norte asks for 1 to 3 goals for today, or carries over yesterday's first step.
+- **Start:** the first time you sit at the computer, Norte asks for 1 to 3 goals for today, or carries over the first step you left yesterday.
 - **Focus:** a session is a task plus a time. If you drift to distracting apps, get stuck, or go 90 minutes without a break, Norte nudges you back with a short line, on the icon, as a notification or by voice.
 - **Close:** you mark what got done, what stays open, and the **first step for tomorrow**. Tomorrow's start begins there.
 
 **Privacy by design**
 
-- Everything runs locally. There is no server, account or telemetry.
-- Norte stores only what you type: preferences, today's goals and tomorrow's first step.
-- It does not log apps or sites. Drift state lives only in memory.
-- The optional monthly report holds only counts (sessions, nudges by type, goals done). It leaves the device only if you choose to send it yourself.
+- Norte runs locally, with no account and no hidden telemetry. Two things are optional, and only happen if you say so: sharing a month's numbers, and sending a photo to be drawn as your avatar. See [PRIVACY](PRIVACY.md).
+- Norte keeps what you type (settings, today's goals, tomorrow's first step) and minutes per goal and per app for 14 days, on your device.
+- It never keeps window titles or websites. See [PRIVACY](PRIVACY.md).
+- The optional monthly report holds only counts (sessions, nudges by type, goals done). It leaves the device only if you press Share, or turn on automatic sharing, which is off by default.
 
-Requirements: macOS 13+ for the app, Chrome for the extension. See [`norte/README.md`](norte/README.md) to install and build. The interface and voice lines are currently in European Portuguese.
+Requirements: macOS 13+ for the app, Chrome for the extension. See [Install Norte](docs/install-norte.md). The interface and voice lines are in English.
 
 ## Research
 
@@ -77,7 +77,6 @@ Before building more, we asked people how they get back to a task after an inter
 
 - **Grounding loop:** a check-in that hands control back to the person instead of deciding for them (the Yield principle).
 - **Local models:** an optional, on-device AI layer for the re-entry card, so cognitive accessibility doesn't depend on renting a cloud platform.
-- **English localisation** of Norte's interface and voice lines.
 - **Co-design** of the roadmap with a panel of neurodivergent users.
 
 ## Background

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Norte tour</title>
+<link rel="stylesheet" href="../../extension/ui.css">
+<!-- The tour film. The panel and the month are the real extension pages, in iframes, with sample data.
+     seek(t) draws the film at second t, always going forward. film.py calls it frame by frame. -->
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: var(--fig); }
+  body > * { position: absolute; }
+  canvas { inset: 0; width: 1280px; height: 720px; }
+  .cap { left: 84px; top: 0; width: 470px; height: 720px; display: flex; flex-direction: column; justify-content: center; }
+  .cap h1 { font: 600 66px/1.02 var(--display); letter-spacing: -.035em; margin: 0 0 18px; }
+  .cap p { font: 500 26px/1.4 var(--sans); margin: 0; }
+  .cap.big h1 { font-size: 104px; margin-bottom: 20px; }
+  #woman { left: 600px; bottom: 0; width: 640px; transform-origin: 50% 100%; }
+  iframe { border: 0; left: 0; top: 0; transform-origin: 0 0; background: var(--surface); box-shadow: 0 18px 44px rgba(11,34,39,.26); }
+  #panel { width: 332px; border-radius: 18px; }
+  #month { width: 1028px; border-radius: 26px; }
+  #card { --w: 312px; --fig: #9188DF; left: 606px; bottom: -40px; width: 634px; padding: 0; filter: drop-shadow(0 -8px 26px rgba(11,34,39,.22)); }
+  #card .words { background: var(--surface); padding: 24px 22px 62px 50px; } #card .her img { bottom: 40px; } #card .her { overflow: visible; } #card p { font-size: 25px; } #card .cut { margin-top: 16px; font-size: 17px; }
+  #card .pair button { margin: 0; height: 46px; background: var(--surface2); color: var(--fg); }
+  #cur { left: 0; top: 0; width: 40px; height: 40px; overflow: visible; }
+</style>
+<canvas id="c"></canvas>
+<img id="woman" src="../../extension/woman-light.webp" alt="">
+<div id="caps"></div>
+<iframe id="panel" src="../../extension/popup.html"></iframe>
+<iframe id="month" src="../../extension/report.html"></iframe>
+<div id="card" class="peek"><div class="her"><img src="../../extension/woman-light.webp" alt=""></div><div class="words"><p>Ana, still on Write the brief?</p>
+  <button class="cut" id="back"><span>Going back</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><div class="pair"><button class="soft">It’s part of it</button><button class="soft">Switched</button></div></div></div>
+<svg id="cur" viewBox="0 0 40 40"><g id="burst"></g><path id="arrow" d="M0 0v25l6.6-6 4.4 10 4.8-2.1-4.4-9.8 8.9-.6z" fill="#0B2227" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+<script type="module">
+import { GLYPHS } from "../../extension/dots.js";
+const $ = (id) => document.getElementById(id), TAU = 2 * Math.PI, INK = "11,34,39";
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, p) => a + (b - a) * p;
+const soft = (p) => { p = cl(p); return p * p * p * (p * (6 * p - 15) + 10); };       // starts and ends at rest
+const out = (p) => 1 - Math.pow(1 - cl(p), 4);
+const back = (p) => { p = cl(p); return 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ── dots: they always travel in circles, because they move by angle and distance ── */
+const DOTS = []; [30, 38, 42, 46].forEach((n, k) => { for (let i = 0; i < n; i++) DOTS.push({ k, a: (i / n) * TAU, R: 120 + rnd() * 640, th: rnd() * TAU, s: rnd() * 9, d: rnd() }); });
+const rings = (cx, cy, r0, gap, spin, o = .5, loose = 0) => (d, t) => ({ cx, cy, R: r0 + gap * d.k + loose * Math.sin(t * .9 + d.s * 2.1) + 3 * Math.sin(t * 1.1 - d.k * .8),
+  th: d.a + spin * t * (d.k % 2 ? -1 : 1) + (loose / 260) * Math.sin(t * .7 + d.s), r: 2.6 + d.k * .75, o: o * (1 - d.k * .13) });
+const FORM = [
+  [-9, (d, t) => ({ cx: 640, cy: 360, R: d.R + 22 * Math.sin(t * .8 + d.s), th: d.th + t * (.1 + .12 * d.d), r: 2.2 + 3 * d.d, o: .25 + .3 * d.d })],
+  [.7, rings(900, 440, 262, 36, .035)],
+  [4.8, rings(930, 360, 330, 34, .05, .42)],
+  [12.5, rings(930, 360, 372, 34, .03, .42)],
+  [20.6, rings(930, 360, 372, 44, .05, .42, 62)],
+  [24.0, rings(930, 360, 372, 34, .03, .42)],
+  [32.0, rings(640, 380, 660, 40, .02, .3)],
+  [38.7, rings(900, 440, 262, 36, .035)],
+];
+function dots(g, t) {
+  g.clearRect(0, 0, 1280, 720);
+  for (const d of DOTS) {
+    let s = FORM[0][1](d, t);
+    for (let i = 1; i < FORM.length; i++) {
+      const p = soft((t - FORM[i][0] - d.d * .5 - d.k * .1) / 1.7); if (p <= 0) break;
+      const n = FORM[i][1](d, t); let dt = (n.th - s.th) % TAU; if (dt > Math.PI) dt -= TAU; if (dt < -Math.PI) dt += TAU;
+      s = { cx: mix(s.cx, n.cx, p), cy: mix(s.cy, n.cy, p), R: mix(s.R, n.R, p), th: s.th + dt * p + .55 * Math.sin(Math.PI * p), r: mix(s.r, n.r, p), o: mix(s.o, n.o, p) };
+    }
+    const x = s.cx + s.R * Math.sin(s.th), clear = mix(1, soft((x - 540) / 90), soft((t - 1.4) / 1.4) * (1 - soft((t - 32) / 1) * (1 - soft((t - 38.9) / 1))));  // no dots behind the words
+    g.fillStyle = `rgba(${INK},${s.o * clear * soft(t / .7)})`; g.beginPath(); g.arc(x, s.cy - s.R * Math.cos(s.th), s.r, 0, TAU); g.fill();
+  }
+}
+
+/* ── words ── */
+const CAPS = [
+  [1.5, 4.7, "Norte", "Remembers what you sat down to do.", 1],
+  [5.5, 9.4, "Start the day", "Say what would make today a good day. One goal is enough."],
+  [9.9, 12.6, "Pick one thing", "One task, and how long to give it."],
+  [13.0, 20.5, "Focus", "Time shows as dots, and each one is a little time gone by."],
+  [20.9, 26.0, "If you drift", "Norte asks one short question. Then it waits for you."],
+  [26.5, 32.1, "Close the day", "Leave tomorrow’s first step. That is where you start again."],
+  [39.3, 99, "Free and open", "For Mac and Chrome.<br>uxmessy.com/norte"],
+];
+$("caps").innerHTML = CAPS.map(([, , h, p, big]) => `<div class="cap${big ? " big" : ""}" style="position:absolute"><h1>${h}</h1><p>${p}</p></div>`).join("");
+function words(t) {
+  CAPS.forEach(([a, b], i) => [...$("caps").children[i].children].forEach((e, j) => {
+    const p = out((t - a - j * .16) / .8), q = soft((t - b) / .4);
+    e.style.opacity = p * (1 - q); e.style.transform = `translateY(${(1 - p) * 34 - q * 18}px)`;
+  }));
+}
+
+/* ── the real panel ── */
+const P = $("panel").contentWindow, S = window.__S; const q = (s) => P.document.querySelector(s);
+const wait = () => new Promise((r) => setTimeout(r, 0));
+const boxOf = (f, sel) => { const e = f.contentDocument.querySelector(sel), r = e.getBoundingClientRect(), o = f.getBoundingClientRect(), k = o.width / f.offsetWidth; return [o.x + r.x * k, o.y + r.y * k, r.width * k, r.height * k]; };
+const at = (sel, fx = .5, fy = .55, f = $("panel")) => () => { const [x, y, w, h] = boxOf(f, sel); return [x + w * fx, y + h * fy]; };
+const click = (sel) => async () => { q(sel).click(); for (let i = 0; i < 6; i++) await wait(); };
+
+/* cursor: [time it arrives, how long it takes, where, how much the path curves, click?] */
+const MOVES = [
+  [5.6, .1, () => [1330, 700], 0],
+  [6.7, 1.1, at(".g", .62), .22, 1],
+  [9.1, .9, at("#planGo", .86), -.3, 1],
+  [10.7, .9, at(".chip", .6), .3, 1],
+  [12.3, .9, at("#start", .87), -.3, 1],
+  [14.0, 1.3, () => [1216, 604], .3],
+  // drifting: wide loops, away from the panel
+  [21.4, .9, () => [1130, 120], .3], [22.1, .7, () => [640, 96], .35], [22.8, .7, () => [600, 330], .5], [23.4, .6, () => [690, 200], .6], [24.0, .6, () => [560, 150], .6],
+  [25.0, .9, () => { const r = $("back").getBoundingClientRect(); return [r.x + r.width * .88, r.y + r.height * .5]; }, -.35, 1],
+  [27.5, .9, at("#closeGoals input", .5), -.25, 1],
+  [28.7, .8, at("#next", .6), .28, 1],
+  [31.4, .8, at("#closeGo", .87), -.3, 1],
+  [33.2, 1.4, () => [1330, 560], .2],
+  [38.0, 1.0, at("#openShare", .8, .6, $("month")), .25],
+  [39.4, .9, () => [1340, 760], .2],
+];
+const TYPE = [[6.9, 8.0, ".g", "Write the brief"], [28.9, 30.4, "#next", "Read it aloud once"]];
+const HOVER = ["#planGo", "#start", "#closeGo"];
+const EVENTS = [
+  [9.25, click("#planGo")],
+  [10.85, async () => { q("#task").value = "Write the brief"; q(".chip").style.background = "var(--soft-hover)"; }],
+  [12.45, click("#start")],
+  [26.1, async () => { S.session = null; await P.__again(); await click("#closeLink")(); }],
+  [27.6, async () => { q("#closeGoals input").checked = true; }],
+];
+const VIEWS = [[5, .5, .2], [9.25, .85, .8], [12.45, .85, .75], [26.1, .5, .45]]; // when a new screen opens, and from which point
+let fired = 0, H = 0, cur = [1330, 700], from = null, move = -1;
+
+function cursor(t) {
+  let i = MOVES.findIndex(([a]) => a > t); if (i < 0) i = MOVES.length;
+  const next = MOVES[i], prev = MOVES[i - 1]; 
+  // stay where it arrived, even if that screen is gone
+  if (prev && !prev.rest) prev.rest = prev[2]();
+  let p = prev ? prev.rest : MOVES[0][2]();
+  if (next && t > next[0] - next[1]) {
+    if (move !== i) { move = i; from = cur.slice(); }
+    const b = next[2](), k = soft((t - next[0] + next[1]) / next[1]), dx = b[0] - from[0], dy = b[1] - from[1], c = next[3];
+    const m = [mix(from[0], b[0], .5) - dy * c, mix(from[1], b[1], .5) + dx * c], u = 1 - k;       // a curve, never a straight line
+    p = [0, 1].map((j) => u * u * from[j] + 2 * u * k * m[j] + k * k * b[j]);
+  } else if (prev && move >= 0 && !prev[4]) p = [p[0] + 3 * Math.sin((t - prev[0]) * 1.3), p[1] + 2.4 * Math.sin((t - prev[0]) * 1.7)];
+  cur = p;
+  const hit = MOVES.find((m) => m[4] && t >= m[0] && t < m[0] + .75), h = hit ? t - hit[0] : 9;
+  $("cur").style.transform = `translate(${p[0]}px,${p[1]}px)`; $("cur").style.opacity = t < 5.5 || t > 39.6 ? 0 : 1;
+  $("arrow").setAttribute("transform", `scale(${1.25 * (1 - .2 * Math.sin(Math.PI * cl(h / .26)))})`);
+  $("burst").innerHTML = h > .12 && h < .75 ? Array.from({ length: 12 }, (_, i) => { const e = out((h - .12) / .6), a = (i / 12) * TAU + e * .5; return `<circle cx="${(10 + 36 * e) * Math.sin(a)}" cy="${-(10 + 36 * e) * Math.cos(a)}" r="${3.4 * (1 - e) + .3}" fill="rgb(${INK})"/>`; }).join("") : "";
+}
+
+/* the time, in dots: each digit turns into the next one, dot by dot */
+function digits(v) {
+  const el = q("#left"), a = Math.ceil(v), b = Math.max(0, a - 1), p = soft((a - v - .45) / .5), N = "http://www.w3.org/2000/svg";
+  let s = el.querySelector(".film");
+  if (!s) { s = P.document.createElementNS(N, "svg"); s.setAttribute("viewBox", "0 0 44 28"); s.setAttribute("class", "num film"); s.style.aspectRatio = "44/28";
+    for (let i = 0; i < 70; i++) { const c = P.document.createElementNS(N, "circle"); c.setAttribute("cx", (i / 35 | 0) * 24 + (i % 5) * 4 + 2); c.setAttribute("cy", ((i % 35) / 5 | 0) * 4 + 2); s.append(c); } el.replaceChildren(s); }
+  const on = (n, i) => +GLYPHS[String(n).padStart(2, "0")[i / 35 | 0]].replaceAll(" ", "")[i % 35];
+  [...s.children].forEach((c, i) => c.setAttribute("r", 1.72 * mix(on(a, i), on(b, i), p)));
+}
+const spent = (t) => 16 * cl((t - 13.6) / 6.4);
+function focusScreen(t) {
+  if (q("#running").hidden) return;
+  const m = spent(t); digits(40 - m);
+  const full = (m / 40) * 30, open = t - 12.55;
+  [...q("#dots").children].forEach((c, i) => {
+    const a = (i / 30) * TAU, born = back((open - i * .022) / .5), lit = cl(full - i), pop = lit > 0 && lit < 1 ? Math.sin(Math.PI * lit) : 0;
+    c.setAttribute("cx", 78 + 72 * Math.sin(a)); c.setAttribute("cy", 78 - 72 * Math.cos(a));
+    c.setAttribute("r", Math.max(0, born * (4 + 1.1 * soft(lit) + 1.5 * pop))); c.removeAttribute("class"); c.style.fill = lit > .02 ? "var(--focus)" : "var(--dot-off)"; c.style.fillOpacity = lit > .02 ? .35 + .65 * soft(lit * 2) : 1;
+  });
+  [...q("#waves").children].forEach((c) => { c.r0 ??= +c.getAttribute("r"); const R = Math.hypot(c.cx.baseVal.value, c.cy.baseVal.value); c.setAttribute("r", c.r0 * back((open - (R - 80) / 130) / .7)); });
+}
+function panel(t) {
+  const f = $("panel"), v = VIEWS.filter(([a]) => t >= a).pop() ?? VIEWS[0], p = soft((t - v[0]) / .75);
+  const want = q(".row").getBoundingClientRect().bottom + 18; H = H ? H + (want - H) * .17 : want; if (t < 5) H = want;
+  P.document.querySelectorAll("section").forEach((s) => { const r = s.getBoundingClientRect(); s.style.clipPath = p < 1 ? `circle(${p * 560}px at ${v[1] * r.width}px ${v[2] * r.height}px)` : ""; });
+  for (const [a, b, sel, text] of TYPE) if (t >= a - .15) { const e = q(sel); if (e && t < b + .1) e.value = text.slice(0, Math.floor(text.length * cl((t - a) / (b - a)) + .001)); if (e) e.style.outline = t < b + .3 ? "2px solid var(--focus-text)" : "", e.style.outlineOffset = "2px"; }
+  for (const s of HOVER) { const e = q(s); if (!e.offsetWidth) continue; const [x, y, w, h] = boxOf(f, s), inn = cur[0] > x && cur[0] < x + w && cur[1] > y && cur[1] < y + h;
+    e.h = (e.h ?? 0) + ((inn ? 1 : 0) - (e.h ?? 0)) * .3; const c = `color-mix(in srgb, var(--brand-hover) ${e.h * 100}%, var(--brand))`; e.style.background = e.h > .02 ? `color-mix(in srgb, ${c} ${e.h * 100}%, transparent)` : ""; [...e.children].forEach((k) => (k.style.background = c));
+    const hit = MOVES.find((m) => m[4] && t >= m[0] && t < m[0] + .26); e.style.transform = inn && hit ? `scale(${1 - .035 * Math.sin(Math.PI * (t - hit[0]) / .26)})` : ""; }
+  focusScreen(t);
+  const away = soft((t - 22.1) / .9) * (1 - soft((t - 25.5) / .7));   // the panel makes room for the question
+  const inP = soft((t - 4.8) / 1.2), outP = soft((t - 31.8) / .8), big = soft((t - 12.45) / 1.1) * (1 - soft((t - 26) / .9));
+  const k = Math.min(mix(1.42, 1.62, big), 676 / H) * mix(1, .62, away) * mix(.5, 1, inP) * mix(1, .3, outP), a = (1 - inP) * 1.5;
+  const x = 930 + 420 * Math.sin(a) - 332 * k / 2, y = mix(360, 216, away) + 620 * (1 - Math.cos(a)) + 40 * (1 - inP) + 3 * Math.sin(t * .9) - H * k / 2;
+  f.style.height = H + "px"; f.style.transform = `translate(${x}px,${y}px) scale(${k}) rotate(${(1 - inP) * 10}deg)`; f.style.opacity = cl(inP * 3) * (1 - outP); f.style.visibility = t > 4.7 && t < 32.7 ? "visible" : "hidden";
+}
+
+/* the question: half a card, stuck to the bottom of the screen. She looks over the top a moment later */
+function card(t) {
+  const p = back((t - 22.4) / .8) * (1 - soft((t - 25.45) / .5)), her = back((t - 22.75) / .8), c = $("card"), b = $("back");
+  c.style.visibility = t > 22.4 && t < 26 ? "visible" : "hidden"; c.style.transform = `translateY(${(1 - p) * 330}px)`;
+  c.querySelector("img").style.transform = `translateY(${(1 - her) * 120}px) rotate(${(1 - her) * 5}deg)`; c.querySelector("img").style.transformOrigin = "40% 100%";
+  const on = soft((t - 24.8) / .2), h = t - 25; b.style.background = on ? `color-mix(in srgb, var(--brand-hover) ${on * 100}%, transparent)` : ""; [...b.children].forEach((k) => (k.style.background = on ? "var(--brand-hover)" : ""));
+  b.style.transform = h > 0 && h < .26 ? `scale(${1 - .035 * Math.sin(Math.PI * h / .26)})` : "";
+}
+
+/* ── the real month: the pieces come together ── */
+const M = $("month").contentWindow, PIECES = [".main", ".fig", ".s1", ".s2", ".step", ".spoke", ".end", ".helps"];
+function month(t) {
+  const f = $("month"), D = M.document, h = D.documentElement.scrollHeight; f.style.height = h + "px"; f.style.visibility = t > 31.9 && t < 40 ? "visible" : "hidden"; if (t < 31.9 || t > 40) return;
+  const p = soft((t - 32) / 1.1), o = soft((t - 38.6) / .6), pan = soft((t - 36.2) / 1.5), k = 1.12 * mix(.6, 1, p) * mix(1, .5, o), top = mix(28, 720 - 28 - h * 1.12, pan);
+  f.style.transform = `translate(${640 - 514 * k}px,${mix(top + 260 * (1 - p), 200, o)}px) scale(${k})`; f.style.opacity = cl(p * 2.5) * (1 - o);
+  PIECES.forEach((s, i) => { const e = D.querySelector(s); if (!e) return; const r = soft((t - 32.5 - i * .13) / 1.1), a = i * 2.4 + (1 - r) * 1.6, R = 130 * (1 - r);
+    e.style.transform = `translate(${R * Math.sin(a)}px,${-R * Math.cos(a)}px) scale(${mix(.82, 1, r)})`; e.style.opacity = cl(r * 1.6);
+    [...e.querySelectorAll(".num circle")].forEach((c, j) => { c.r0 ??= +c.getAttribute("r"); c.setAttribute("r", Math.max(0, c.r0 * back((t - 33.3 - i * .13 - j * .012) / .4))); }); });
+  D.querySelectorAll(".cal i").forEach((c, j) => { c.style.transform = `scale(${Math.max(0, back((t - 33.4 - j * .035) / .45))})`; });
+  D.querySelectorAll(".halo circle").forEach((c, j) => { c.style.opacity = cl((t - 33 - j * .004) / .4); });
+}
+function woman(t) {
+  const a = back((t - .9) / 1.5) * (1 - soft((t - 4.6) / .9)), b = back((t - 39.15) / 1.4), p = t < 20 ? a : b;
+  $("woman").style.transform = `translateY(${(1 - p) * 520}px) rotate(${(1 - p) * 7 + .5 * Math.sin(t * .9)}deg)`; $("woman").style.opacity = cl(p * 3);
+}
+const g = $("c").getContext("2d"), K = devicePixelRatio; $("c").width = 1280 * K; $("c").height = 720 * K; g.scale(K, K);
+window.END = 43;
+window.seek = async (t) => { while (fired < EVENTS.length && t >= EVENTS[fired][0]) await EVENTS[fired++][1](); cursor(t); panel(t); card(t); month(t); words(t); woman(t); dots(g, t); };
+window.ready = true;
+</script>
+</html>

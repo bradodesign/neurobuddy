@@ -6,9 +6,9 @@ New here? Pick the path that fits you.
 
 **Try Norte**, the focus companion for macOS and Chrome. You declare a task and a time, and Norte only reminds you when you drift.
 
-→ [About Norte](../README.md#norte-in-one-minute) (the code is coming to this repo soon)
+→ [Install Norte](install-norte.md) · [How it works](../norte/README.md#how-it-works) · [How it looks, and why](norte-design.md)
 
-The interface and voice lines are currently in European Portuguese.
+The interface and voice lines are in English.
 
 ## I want to understand the thinking
 

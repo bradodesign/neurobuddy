@@ -19,7 +19,7 @@ DEST="$HOME/Documents/norte"
 APP="$HOME/Applications/Norte.app"
 
 printf "${B}Norte${N} ${D}· a UX Messy project${N}\n"
-printf "${D}Everything stays on this Mac. Nothing is sent anywhere.${N}\n"
+printf "${D}Your work stays on this Mac.${N}\n"
 
 # 1. Folder
 step "1/4  Norte folder"
@@ -48,7 +48,12 @@ fi
 printf "${D}building (the first time takes 1 to 3 minutes)…${N}\n"
 pkill -x Norte 2>/dev/null || true
 mkdir -p "$HOME/Applications"
-sh "$DEST/scripts/build_app.sh" "$HOME/Applications" >/dev/null || fail "The build failed. Details in mac-app/build.log."
+if ! sh "$DEST/scripts/build_app.sh" "$HOME/Applications"; then
+  cp mac-app/build.log "$SRC/build.log" 2>/dev/null || true
+  grep -E "error:" mac-app/build.log 2>/dev/null | pbcopy || true
+  [ -d "$APP" ] && open "$APP"   # the previous Norte keeps working
+  fail "The build failed. The errors above are copied: paste them where you got this file."
+fi
 open "$APP"
 ok "Norte.app installed in ~/Applications and open (bottom-right corner + menu bar icon)"
 printf "${D}Shortcut: ⌥⌘N shows/hides. If it asked for Accessibility access, turn Norte on in the list.${N}\n"

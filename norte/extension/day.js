@@ -6,8 +6,14 @@ import core from "./core.js";
 const MAX = core.day.maxGoals;
 const pad = (n) => String(n).padStart(2, "0");
 
-/** Data local AAAA-MM-DD (não UTC: o dia é o teu). */
-export const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/**
+ * Data local AAAA-MM-DD (não UTC: o dia é o teu). O dia só vira às 5h da manhã:
+ * quem trabalha depois da meia-noite ainda está no mesmo dia e pode fechá-lo.
+ */
+export const dayKey = (now = new Date()) => {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() < core.day.startHour ? 1 : 0));
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
 
 const clean = (list) => list.map((x) => String(x ?? "").trim()).filter(Boolean).slice(0, MAX);
 
@@ -27,7 +33,7 @@ export function seedGoals(prevPlan, carry) {
 }
 
 export function shouldPromptClose(plan, now = new Date(), closeHour = core.day.closeHour) {
-  return isToday(plan, now) && !plan.closed && now.getHours() >= closeHour;
+  return isToday(plan, now) && !plan.closed && (now.getHours() >= closeHour || now.getHours() < core.day.startHour);
 }
 
 /** Fecho: marca o que ficou feito e guarda o primeiro passo de amanhã. */

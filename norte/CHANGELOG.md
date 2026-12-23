@@ -1,7 +1,33 @@
 # Changelog — Norte
 
-How Norte has changed, version by version. Newest first.
+How Norte has changed, version by version. Newest first. For pictures and the reasons behind them, see [How Norte got here](../docs/norte-evolution.md).
 Norte is a working beta, built and tested daily by its author on macOS.
+
+## v1.0.0 (not released yet)
+
+**Norte looks like UX Messy.**
+
+- Two looks that follow your computer: lilac with dark teal dots, or dark teal with lilac dots. Green, red and black are gone.
+- Main buttons are two pieces that touch, the words and a symbol on the right, as on uxmessy.com.
+- Labels are in sentence case and larger. No more capitals.
+- New icon: the dot compass from uxmessy.com, lilac on dark.
+- Focus time is a ring of dots that light up one by one. Nothing moves. The extension shows it too.
+- The extension carries its own fonts, so it no longer asks Google for them.
+- **The clock** in a focus session is bigger, with the minutes written in dots inside the ring. **Mute** and **End session** have a symbol at each end.
+- **Report** is now called **Your month** in the window too.
+- **Fixed:** a session no longer gets stuck if Chrome closes in the middle. It carries on, or ends quietly if its time is over.
+- **Fixed:** the day now changes at 5 in the morning. If you work past midnight, your plan stays and you can still close the day.
+- **Fixed:** you can undo **Mute**, and it shows how many minutes are left.
+- **Fixed:** **Start** tells you when the task is missing, and Enter works in your goals.
+- **Buttons** in two pieces close their gap when you point at them.
+- **Your month** (the report) now shows your numbers written in dots, in pieces that fit together, with an illustration. It ends with how often you came back, and two or three small things to try. These change every month. The round button in the picture lets you send a photo, with your consent, and get a drawing of you to put there. **Share this month** opens a small panel: rate Norte from 1 to 5, say what helped or what to improve, and send it with that month's numbers. No email needed, and every answer is optional. You can also choose to share every month automatically: it's off until you turn it on. You can delete what you shared.
+- GitHub now builds the Mac app and the extension by itself, so nobody needs a terminal to install Norte.
+- Settings are grouped: you, how Norte speaks, your sites.
+- Mac: the week is drawn in dots too.
+- **When Norte asks you something**, it is now half a card at the bottom, with the person from Your month looking over the top. On the Mac it rises once from the bottom of the screen, and stays still if you reduce motion. In Chrome it sits at the bottom of the Norte window, with your own drawing if you added one.
+- New tour film, made from the real screens.
+- New guides: [Install Norte](../docs/install-norte.md) and [How Norte looks, and why](../docs/norte-design.md).
+- Three texts that were still in Portuguese are now in English.
 
 ## v0.6.0 (current)
 
