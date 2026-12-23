@@ -15,6 +15,7 @@ struct Nudge: Identifiable {
         case drift, stuck, pause, closePrompt, reportReady, info
         case otherGoal(Int)        // estás a trabalhar noutro objetivo
         case forgotSession(Int)    // estás a trabalhar num objetivo sem sessão
+        case ended(String)         // a sessão acabou: ficou feito?
         case askHeadphones(String) // dispositivo Bluetooth novo: é fones?
     }
     let id = UUID()
@@ -30,7 +31,7 @@ struct Nudge: Identifiable {
     /// Avisos que esperam por resposta (não desaparecem sozinhos).
     var sticky: Bool {
         switch kind {
-        case .reportReady, .askHeadphones: return true
+        case .reportReady, .askHeadphones, .ended: return true
         default: return false
         }
     }
@@ -44,7 +45,7 @@ struct RunningApp: Identifiable {
 /// Estado e regras do Norte. As vistas (UI/Views.swift) só leem isto e chamam as ações.
 /// Modos do dia: Arranque → Foco → Fecho. O Fecho de hoje alimenta o Arranque de amanhã.
 final class NorteModel: ObservableObject {
-    enum Screen { case onboarding, permission, morning, idle, focus, close, classify, week }
+    enum Screen { case onboarding, tour, permission, morning, idle, focus, close, classify, week }
 
     @Published var prefs = Prefs.load()
     @Published private(set) var session: FocusSession?
@@ -58,6 +59,7 @@ final class NorteModel: ObservableObject {
     @Published private(set) var now = Date()
     @Published private var onboardingStep = 0
     @Published private var classifying = false
+    @Published private var touringAgain = false
     @Published private var morningLaterDay: String?
     @Published private(set) var titlesAllowed = ContextReader.trusted
     @Published private(set) var ledger = TimeLedger.load(today: DayLogic.key())
@@ -97,8 +99,9 @@ final class NorteModel: ObservableObject {
     var screen: Screen {
         if !prefs.onboarded {
             if onboardingStep == 0 { return .onboarding }
-            return .permission
+            return onboardingStep <= Self.tourSteps ? .tour : .permission
         }
+        if touringAgain { return .tour }
         if classifying { return .classify }
         if showWeek { return .week }
         if showClose { return .close }
@@ -158,6 +161,38 @@ final class NorteModel: ObservableObject {
         prefs.name = name.trimmingCharacters(in: .whitespaces)
         prefs.save()
         onboardingStep = 1
+    }
+
+    // A visita guiada: o tempo, o aviso, e onde o Norte vive. Reabre-se nas definições.
+    static let tourSteps = 3
+    var tourStep: Int { max(1, onboardingStep) }
+
+    func tourNext() {
+        if touringAgain && onboardingStep >= Self.tourSteps { endTour(); return }
+        onboardingStep += 1
+    }
+
+    /// Na primeira vez, o passo antes da visita é o nome.
+    func tourBack() {
+        if touringAgain && onboardingStep <= 1 { endTour(); return }
+        onboardingStep -= 1
+    }
+
+    func endTour() {
+        if touringAgain { touringAgain = false; onboardingStep = 0 } else { onboardingStep = Self.tourSteps + 1 }
+    }
+
+    func showTour() {
+        guard prefs.onboarded else { return }
+        onboardingStep = 1
+        touringAgain = true
+        size = .large
+    }
+
+    func setSensitivity(_ level: Int) {
+        prefs.sensitivity = level
+        prefs.save()
+        engine.level = level
     }
 
     /// Passo da permissão: ler o título da janela (para perceber o tema, não só a app).
@@ -376,6 +411,12 @@ final class NorteModel: ObservableObject {
         nudge = nil
     }
 
+    /// "It's done": se a tarefa era um objetivo de hoje, fica feito.
+    func nudgeDone(_ task: String) {
+        nudge = nil
+        if let i = goals.firstIndex(where: { $0.text == task && !$0.done }) { toggleGoal(i) }
+    }
+
     /// Mudar de tarefa não é falhar: termina a sessão e abre o widget para declarares a nova.
     func nudgeSwitched() {
         stats.record(.nudgeSwitched)
@@ -510,7 +551,7 @@ final class NorteModel: ObservableObject {
         if now >= s.endsAt {
             stats.record(.sessionEnd)
             endSession()
-            show(.info, Phrases.say(.end, name: prefs.name, task: s.task), short: "Session over", voice: "end")
+            show(.ended(s.task), Phrases.say(.end, name: prefs.name, task: s.task), short: "Session over", voice: "end")
             visible = true
             return
         }

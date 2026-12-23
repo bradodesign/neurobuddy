@@ -74,7 +74,7 @@ This was a simulation. It finds what is broken. It does not tell us how Norte fe
 
 **v1.1: a better start**
 
-1. A first screen, when you install Norte: what it is, your name, how it should speak to you.
+1. The tour that already opens in v1.0, improved with what people tell us.
 2. Settings that are easier to read and more yours: how often it speaks, voice, colours, your picture.
 
 **v1.2: built from what you tell us**

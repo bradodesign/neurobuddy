@@ -7,7 +7,7 @@ struct WidgetRoot: View {
     @EnvironmentObject var m: NorteModel
     var body: some View {
         Group {
-            if m.collapsed && ![NorteModel.Screen.onboarding, .permission, .classify].contains(m.screen) {
+            if m.collapsed && ![NorteModel.Screen.onboarding, .tour, .permission, .classify].contains(m.screen) {
                 VStack(alignment: .trailing, spacing: 0) {
                     if let n = m.nudge {
                         SmallNudge(n: n).id(n.id)
@@ -18,11 +18,9 @@ struct WidgetRoot: View {
                     PillView()
                 }
             } else {
-                Card {
-                    screen
-                    if let n = m.nudge {   // o aviso faz parte do painel: colado em baixo
-                        NudgeStrip(n: n).id(n.id).padding(.horizontal, -14).padding(.bottom, -12)
-                    }
+                VStack(spacing: 0) {   // duas peças encostadas: os cantos entram para dentro onde se tocam
+                    Card { screen }
+                    if let n = m.nudge { NudgeStrip(n: n).id(n.id) }
                 }
             }
         }
@@ -32,6 +30,7 @@ struct WidgetRoot: View {
     @ViewBuilder private var screen: some View {
         switch m.screen {
         case .onboarding: OnboardingName()
+        case .tour: TourView().id(m.tourStep)
         case .permission: PermissionView()
         case .classify: OnboardingApps()
         case .morning: MorningView()
@@ -109,6 +108,109 @@ struct OnboardingName: View {
         Field(placeholder: "e.g. Sam", text: $name) { m.saveName(name) }
         Button { m.saveName(name) } label: { Text("Continue") }.norte(.primary)
         Button("Skip") { m.saveName("") }.norte(.quiet)
+    }
+}
+
+/// A visita: um exemplo por passo, onde se pode carregar. Nada disto é uma sessão a sério.
+struct TourView: View {
+    @EnvironmentObject var m: NorteModel
+    @State private var left = 25
+    @State private var reply = ""
+
+    var body: some View {
+        HStack {
+            Segments(total: NorteModel.tourSteps, done: m.tourStep)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Step \(m.tourStep) of \(NorteModel.tourSteps)")
+            Spacer()
+            Button("Skip the tour") { m.endTour() }
+                .buttonStyle(.plain).font(Theme.body(12)).foregroundColor(Theme.ink)
+        }
+        switch m.tourStep {
+        case 1: time
+        case 2: drift
+        default: place
+        }
+        HStack(spacing: 0) {
+            Button("Back") { m.tourBack() }.norte(.soft)
+            Button("Next") { m.tourNext() }.norte(.solid)
+        }
+    }
+
+    private func title(_ t: String) -> some View {
+        Text(t).font(Theme.display(20)).fixedSize(horizontal: false, vertical: true)
+    }
+    private func line(_ t: String) -> some View {
+        Text(t).muted(13).fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var time: some View {
+        title("The dots are the time you have left.")
+        ZStack {
+            Ring(progress: Double(left) / 25, size: 132, line: 7)
+            VStack(spacing: 8) {
+                DotNumber(text: "\(left)", cell: 5.6)
+                Text("min left").font(Theme.body(12, .semibold))
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Example: \(left) of 25 minutes left")
+        line(left > 0 ? "They start full and go out one by one. When they're all out, I ask if it's done." : "The session is over. I'd ask: is it done?")
+        Button(left > 0 ? "Let 5 minutes go by" : "Start again") { left = left > 0 ? left - 5 : 25 }.norte(.soft)
+    }
+
+    @ViewBuilder private var drift: some View {
+        title("One short question. Then I wait.")
+        line("Say you end up watching videos. I'd ask this. Try an answer.")
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Still on Write the brief?").font(Theme.body(14, .semibold))
+            VStack(spacing: 0) {
+                Button("Going back") { reply = "Good. The time never stopped." }.norte(.solid)
+                HStack(spacing: 0) {
+                    Button("It's part of it") { reply = "Then I won't ask about that again." }.norte(.soft)
+                    Button("Switched") { reply = "Then this session ends, and you start another." }.norte(.soft)
+                }
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.track))
+        if !reply.isEmpty { Text(reply).font(Theme.body(13, .semibold)).fixedSize(horizontal: false, vertical: true) }
+        line("How often should I speak?")
+        Picker("How often should I speak?", selection: Binding(get: { m.prefs.sensitivity }, set: { m.setSensitivity($0) })) {
+            Text("Rarely").tag(1)
+            Text("In between").tag(2)
+            Text("Early").tag(3)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+
+    @ViewBuilder private var place: some View {
+        title("I live in the menu bar.")
+        HStack(spacing: 10) {
+            Spacer()
+            HStack(spacing: 5) {
+                NorteMark(size: 16, color: Theme.ink)
+                Text("24 min").font(Theme.body(12, .semibold))
+            }
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.focus, lineWidth: 2))
+            Image(systemName: "wifi").font(.system(size: 12)).foregroundColor(Theme.muted)
+            Image(systemName: "battery.75").font(.system(size: 13)).foregroundColor(Theme.muted)
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.surface2))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Example: the top of the screen, with Norte's compass and 24 minutes left")
+        line("Look for the compass at the top of your screen. Beside it are the minutes left.")
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Large: this window", systemImage: "rectangle.portrait")
+            Label("Small: one line. Press the minus.", systemImage: "minus")
+            Label("Hidden: only the compass. Press the cross.", systemImage: "xmark")
+        }
+        .font(Theme.body(13))
+        line("Press the compass to bring me back.")
     }
 }
 
@@ -574,7 +676,7 @@ struct ToastRoot: View {
     }
 }
 
-/// Com o Norte escondido: um aviso pequeno, pendurado na barra de menu, por baixo da bússola e do tempo.
+/// Com o Norte escondido: um aviso pequeno, logo abaixo da barra de menu, por baixo da bússola e do tempo.
 struct ToastView: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     @State private var down = false
@@ -584,8 +686,9 @@ struct ToastView: View {
         SmallNudge(n: n)
             .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(width: 300)
-            .background(HalfCard(radius: 18).fill(Theme.surface).rotationEffect(.degrees(180)))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Theme.surface))
             .foregroundColor(Theme.ink)
+            .padding(.top, 8)   // um espacinho entre a barra e o aviso
             .offset(y: down || calm ? 0 : -140)   // desce da barra, uma vez
             .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { down = true } }
     }
@@ -621,7 +724,7 @@ extension View {
     }
 }
 
-/// O aviso dentro do painel grande: meio cartão, encostado ao fundo, com todas as respostas.
+/// O aviso do painel grande: outra peça, encostada por baixo, com todas as respostas.
 struct NudgeStrip: View {
     @EnvironmentObject var m: NorteModel
     let n: Nudge
@@ -638,8 +741,9 @@ struct NudgeStrip: View {
             if n.asks { NudgeActions(n: n) }
         }
         .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HalfCard(radius: 18).fill(Theme.track))
+        .frame(width: 280, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.track))
+        .foregroundColor(Theme.ink)
         .leavesAlone(n, m)
     }
 }
@@ -670,6 +774,11 @@ struct NudgeActions: View {
                 Button("Start \(Core.shared.session.defaultMinutes)m") { m.startForgotten(goal: g) }.norte(.solid)
                 Button("Not now") { m.nudge = nil }.norte(.soft)
             }
+        case .ended(let task):
+            HStack(spacing: 0) {
+                Button("It's done") { m.nudgeDone(task) }.norte(.solid)
+                Button("Not yet") { m.nudge = nil }.norte(.soft)
+            }
         case .askHeadphones(let device):
             HStack(spacing: 0) {
                 Button("Headphones") { m.answerHeadphones(device, true) }.norte(.solid)
@@ -687,23 +796,6 @@ struct NudgeActions: View {
             }
         default:
             EmptyView()
-        }
-    }
-}
-
-
-/// Só os cantos de cima são redondos: em baixo, encosta.
-struct HalfCard: Shape {
-    var radius: CGFloat = 22
-    func path(in r: CGRect) -> Path {
-        Path { p in
-            p.move(to: CGPoint(x: r.minX, y: r.maxY))
-            p.addLine(to: CGPoint(x: r.minX, y: r.minY + radius))
-            p.addQuadCurve(to: CGPoint(x: r.minX + radius, y: r.minY), control: CGPoint(x: r.minX, y: r.minY))
-            p.addLine(to: CGPoint(x: r.maxX - radius, y: r.minY))
-            p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY + radius), control: CGPoint(x: r.maxX, y: r.minY))
-            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
-            p.closeSubpath()
         }
     }
 }

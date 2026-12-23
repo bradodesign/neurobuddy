@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="icon32.png">
+<title>Welcome to Norte</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  /* Um bloco de peças que se tocam: passos em cima, texto à esquerda, ecrã a fingir à direita. */
+  html { background: var(--fig); }
+  @media (prefers-color-scheme: dark) { html { background: #081214; } }
+  body { background: none; min-height: 100vh; box-sizing: border-box; padding: 28px 24px; display: grid; align-content: center; justify-content: center; grid-template-columns: minmax(0, 1120px); font-size: 17px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 16px; }
+  .top b { display: flex; align-items: center; gap: 12px; font: 600 26px/1 var(--display); letter-spacing: -.02em; } .top .mark { width: 34px; fill: currentColor; }
+  .top button { width: auto; margin: 0; padding: 10px 14px; background: none; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+  .steps { display: grid; grid-template-columns: repeat(6, 1fr); list-style: none; margin: 0; padding: 0; position: relative; isolation: isolate; }
+  .steps button { position: relative; margin: 0; min-height: 52px; padding: 8px 4px; border-radius: 20px; background: none; color: var(--fg); font-size: 15px; transition: color .2s; }
+  .steps button::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 20px; background: var(--press); }
+  .steps button:hover::before { background: var(--soft-hover); } .steps [aria-current] { color: var(--on-brand); }
+  .steps .pl { position: absolute; z-index: -1; top: 0; bottom: 0; width: calc(100% / 6); left: 0; border-radius: 20px; background: var(--brand); transition: left .45s cubic-bezier(.4,.1,.15,1); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); }
+  .say, .stage { min-height: 460px; box-sizing: border-box; border-radius: 28px; background: var(--surface); }
+  .say { padding: 40px 38px; display: flex; flex-direction: column; }
+  .say section { margin: auto 0; } .say h1 { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.04; letter-spacing: -.03em; margin: 0 0 16px; outline: none; text-wrap: balance; }
+  .say p { margin: 0 0 14px; line-height: 1.5; max-width: 30em; } .say label { font-size: 15px; margin-top: 22px; } .say input { font-size: 17px; padding: 13px 14px; }
+  .say ul { margin: 0; padding: 0; list-style: none; } .say li { padding: 0 0 12px 26px; position: relative; line-height: 1.45; } .say li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 9px; height: 9px; border-radius: 50%; background: var(--focus); }
+  .opts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 0; margin: 20px 0 0; padding: 0; } .opts legend { font-size: 15px; color: var(--mut); padding: 0 0 8px; }
+  .opts label { margin: 0; cursor: pointer; } .opts input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; } .opts span { display: grid; place-items: center; min-height: 50px; border-radius: 16px; background: var(--press); color: var(--fg); font: 600 16px var(--sans); }
+  .opts label:hover input:not(:checked) + span { background: var(--soft-hover); } .opts input:checked + span { background: var(--brand); color: var(--on-brand); } .opts input:focus-visible + span { outline: 3px solid var(--focus-text); outline-offset: 2px; }
+  .say .cut, .say .soft { max-width: 340px; } .say .soft { background: var(--press); color: var(--fg); min-height: 48px; border-radius: 16px; } .say .soft:hover { background: var(--soft-hover); }
+  .nav { display: grid; grid-template-columns: 1fr 1.18fr; } .nav button { margin: 0; min-height: 64px; border-radius: 24px; font-size: 17px; }
+  .nav #back { background: var(--press); color: var(--fg); } .nav #back:hover { background: var(--soft-hover); } .nav #back:disabled { color: var(--mut); cursor: default; background: var(--surface); }
+  .nav .cut { border-radius: 24px; padding: 0; } .nav .cut > * { height: 64px; border-radius: 24px; } .nav .cut > svg { width: 64px; padding: 20px; }
+  /* o ecrã a fingir */
+  .stage { position: relative; overflow: hidden; background: var(--surface2); padding: 30px 30px 0; }
+  .win { height: 100%; min-height: 430px; border-radius: 20px 20px 0 0; background: var(--field); overflow: hidden; position: relative; }
+  .tab { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0 12px; padding: 9px 16px; border-radius: 12px 12px 0 0; background: var(--surface2); font-size: 13px; font-weight: 600; } .tab i { width: 9px; height: 9px; border-radius: 50%; background: var(--focus); }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--surface2); } .bar > span:first-child { flex: 1; height: 26px; border-radius: 13px; background: var(--field); }
+  .ico { position: relative; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; } .ico svg { width: 20px; fill: currentColor; } .ico.me svg { width: 25px; } .ico.dim { opacity: .5; }
+  .ico em { position: absolute; right: -7px; bottom: -6px; padding: 1px 5px; border-radius: 7px; background: var(--brand); color: var(--on-brand); font: 600 11px/1.4 var(--sans); }
+  .ico.look { outline: 3px solid var(--focus); outline-offset: 5px; }
+  button.ico { margin: 0; padding: 0; background: none; color: var(--fg); } .row { display: flex; align-items: center; gap: 10px; } .row b { flex: 1; font-size: 16px; } .row .pin { width: auto; margin: 0; padding: 8px 14px; }
+  .page { padding: 26px 24px; display: grid; gap: 13px; } .page i { height: 11px; border-radius: 6px; background: var(--dot-off); opacity: .5; } .page i:first-child { height: 20px; width: 46%; } .page i:nth-child(3n) { width: 78%; } .page i:nth-child(4n) { width: 58%; }
+  .page.vid { grid-template-columns: 1fr 1fr; } .page.vid i { height: 84px; width: auto; border-radius: 14px; }
+  .pop { position: absolute; top: 92px; right: 14px; width: 262px; border-radius: 20px; background: var(--surface); box-shadow: 0 14px 36px rgba(11,34,39,.28); font-size: 14px; overflow: hidden; }
+  .pop > div { padding: 16px; } .pop h2 { font-size: 19px; margin: 0 0 8px; } .pop .f { min-height: 38px; border-radius: 11px; border: 1px solid var(--bd-strong); background: var(--field); padding: 8px 10px; box-sizing: border-box; margin-bottom: 6px; overflow-wrap: anywhere; } .pop .f:empty::before { content: attr(data-ph); color: var(--ph); }
+  .pop .cut { pointer-events: none; } .pop .ring { position: relative; width: 156px; height: 156px; margin: 6px auto 10px; display: grid; place-content: center; justify-items: center; gap: 8px; font-size: 12px; font-weight: 600; } .pop .ring > svg:first-child { position: absolute; inset: 0; fill: var(--dot-off); } .pop .ring circle { transition: fill .3s; } .pop .ring .on { fill: var(--focus); } .pop .num { height: 42px; fill: var(--fg); } .pop .task { text-align: center; font-size: 19px; line-height: 1.15; overflow-wrap: anywhere; }
+  .pop .peek { margin: 0; padding: 14px 16px 16px; } .pop .peek button { font-size: 13px; } .pop .peek .pair button { min-height: 38px; margin: 0; }
+  .lady { position: absolute; inset: 0; overflow: hidden; border-radius: 28px; background: var(--fig); } .lady img { position: absolute; left: 0; bottom: 0; width: 92%; max-width: 540px; display: block; } .lady svg { position: absolute; left: 50%; top: 52%; width: 1100px; transform: translate(-50%, -50%); fill: var(--fg); }
+  .note { min-height: 1.5em; font-weight: 600; }
+  @media (max-width: 860px) { .two, .nav { grid-template-columns: minmax(0, 1fr); } .steps button { font-size: 0; min-height: 26px; } .say { min-height: 0; padding: 28px 24px; } }
+  @media (prefers-reduced-motion: reduce) { .steps .pl, .pop .ring circle { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="top"><b><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.40" r="1.35"/><circle cx="16.80" cy="3.69" r="1.35"/><circle cx="20.31" cy="7.20" r="1.35"/><circle cx="21.60" cy="12.00" r="1.35"/><circle cx="20.31" cy="16.80" r="1.35"/><circle cx="16.80" cy="20.31" r="1.35"/><circle cx="12.00" cy="21.60" r="1.35"/><circle cx="7.20" cy="20.31" r="1.35"/><circle cx="3.69" cy="16.80" r="1.35"/><circle cx="2.40" cy="12.00" r="1.35" opacity=".35"/><circle cx="3.69" cy="7.20" r="1.35" opacity=".35"/><circle cx="7.20" cy="3.69" r="1.35" opacity=".35"/><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg>Norte</b><button id="skip" type="button">Skip the tour</button></div>
+  <nav aria-label="Tour"><ol class="steps" id="steps"></ol></nav>
+  <div class="two">
+    <main class="say" id="say"></main>
+    <div class="stage" id="stage" role="group" aria-label="Example screen"></div>
+  </div>
+  <div class="nav"><button id="back" type="button">Back</button><button id="next" class="cut" type="button"><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
+  <template id="mark"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.40" r="1.35"/><circle cx="16.80" cy="3.69" r="1.35"/><circle cx="20.31" cy="7.20" r="1.35"/><circle cx="21.60" cy="12.00" r="1.35"/><circle cx="20.31" cy="16.80" r="1.35"/><circle cx="16.80" cy="20.31" r="1.35"/><circle cx="12.00" cy="21.60" r="1.35"/><circle cx="7.20" cy="20.31" r="1.35"/><circle cx="3.69" cy="16.80" r="1.35"/><circle cx="2.40" cy="12.00" r="1.35" opacity=".35"/><circle cx="3.69" cy="7.20" r="1.35" opacity=".35"/><circle cx="7.20" cy="3.69" r="1.35" opacity=".35"/><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg></template>
+  <script type="module" src="welcome.js"></script>
+</body>
+</html>

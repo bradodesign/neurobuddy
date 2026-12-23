@@ -28,10 +28,10 @@
   .ends button { font-size: 13.5px; } .ends button.cut > svg { width: 42px; padding: 12px; stroke-width: 2; }
   .row { display:flex; justify-content:space-between; margin-top:12px; }
   .row a { margin:0; }
-  .peek { margin: 14px -16px -16px; }
+  .peek { margin: 16px -16px -16px; }
   /* curto ou grande: a pessoa escolhe, e fica assim */
   #size { position:absolute; z-index:2; top:9px; right:10px; width:40px; height:40px; margin:0; padding:9px; background:none; color:var(--fg); }
-  #size:hover { background: var(--surface2); } #size svg { display:block; width:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #size:hover { background: var(--press); } #size svg { display:block; width:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   .short #size svg { transform: rotate(180deg); }
   .short .now { display:grid; grid-template-columns:auto 1fr; gap:0 14px; align-items:center; text-align:left; padding:4px 0; }
   .short .waves, .short #dots, .short #info, .short .day, .short .row { display:none; }
@@ -96,7 +96,12 @@
     <a href="#" id="report">Your month</a>
     <a href="#" id="opts">Settings</a>
   </div>
-  <div class="peek" id="nudge" hidden><p id="nudgeText" role="status"></p></div>
+  <div class="peek" id="nudge" hidden><p id="nudgeText" role="status"></p>
+    <div id="nudgeDrift"><button id="nudgeBack" class="cut"><span>Going back</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      <div class="pair"><button class="soft" id="nudgeBelongs" title="This site is part of the task. Norte won’t ask about it again in this session.">It’s part of it</button><button class="soft" id="nudgeSwitched" title="Ends this session, so you can start another.">I switched task</button></div></div>
+    <div id="nudgeEnd"><button id="nudgeDone" class="cut"><span>It’s done</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <div class="pair"><button class="soft" id="nudgeNotYet">Not yet</button></div></div>
+    <div class="pair" id="nudgeOther"><button class="soft" id="nudgeOk" style="margin-top:12px">Got it</button></div></div>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

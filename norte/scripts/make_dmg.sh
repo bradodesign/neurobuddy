@@ -1,7 +1,6 @@
 #!/bin/bash
 # Cria dist/Norte-<versão>.dmg com "arrastar para Aplicações". Só em macOS.
-# Nota: sem conta Apple Developer a app não vai assinada/notarizada; quem a abrir pela 1.ª vez
-# tem de fazer botão direito → Abrir.
+# Nota: sem conta Apple Developer a app leva só a assinatura local. Na 1.ª vez o macOS avisa: ver docs/install-norte.md.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STAGE="$(mktemp -d)/Norte"

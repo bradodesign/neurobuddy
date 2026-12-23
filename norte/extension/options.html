@@ -12,7 +12,7 @@
   h2 { font-size: 22px; margin: 0 0 4px; }
   fieldset { border: 0; margin: 0 0 6px; padding: 22px; min-width: 0; background: var(--surface2); border-radius: 22px; }
   legend { float: left; width: 100%; padding: 0; font: 600 22px/1.2 var(--display); } legend + * { clear: both; padding-top: 14px; }
-  fieldset :is(input:not([type=checkbox]):not([type=range]), select, textarea) { background-color: var(--surface); }
+  fieldset :is(input:not([type=checkbox]):not([type=range]), select, textarea) { background-color: var(--field); }
   label { margin-top: 16px; color: var(--fg); font-size: 15px; }
   label:has(input[type=checkbox]) { display: flex; gap: 8px; align-items: center; font-size: 16px; }
   .hint { color: var(--mut); font-size: 14px; margin: 4px 0 8px; }
@@ -60,7 +60,7 @@
 
   <div class="act"><button id="save" type="button" class="cut"><span>Save</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span id="saved" role="status"></span></div>
 
-  <footer>Norte, a UX Messy project</footer>
+  <footer><a href="welcome.html" style="margin:0;font-size:15px">Show me around again</a><br>Norte, a UX Messy project</footer>
   <script type="module" src="options.js"></script>
 </body>
 </html>

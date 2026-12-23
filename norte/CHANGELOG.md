@@ -7,11 +7,13 @@ Norte is a working beta, built and tested daily by its author on macOS.
 
 **Norte looks like UX Messy.**
 
+- **A tour the first time you open Norte.** Six short steps in the browser, three on the Mac, with an example screen you can press: let the minutes go by, answer a question, find the icon. In the browser it ends by starting your first session, if you want to. You can skip it at any point, and see it again from Settings.
 - Two looks that follow your computer: lilac with dark teal dots, or dark teal with lilac dots. Green, red and black are gone.
 - Main buttons are two pieces that touch, the words and a symbol on the right, as on uxmessy.com.
+- **What you can press has its own tone.** Buttons and choices are lighter than everything around them, so you can tell them from information at a glance.
 - Labels are in sentence case and larger. No more capitals.
 - New icon: the dot compass from uxmessy.com, lilac on dark.
-- Focus time is a ring of dots that light up one by one. Nothing moves. The extension shows it too.
+- Focus time is a ring of dots that shows what is left. It starts full, and the dots go out one by one. When it is empty, Norte asks: **It's done**, or **Not yet**. The extension shows it too.
 - The extension carries its own fonts, so it no longer asks Google for them.
 - **The clock** in a focus session is bigger, with the minutes written in dots inside the ring. **Mute** and **End session** have a symbol at each end.
 - **Report** is now called **Your month** in the window too.
@@ -22,10 +24,11 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - **Buttons** in two pieces close their gap when you point at them.
 - **Your month** (the report) now shows your numbers written in dots, in pieces that fit together, with an illustration. It ends with how often you came back, and two or three small things to try. These change every month. The round button in the picture lets you send a photo, with your consent, and get a drawing of you to put there. **Share this month** opens a small panel: rate Norte from 1 to 5, say what helped or what to improve, and send it with that month's numbers. No email needed, and every answer is optional. You can also choose to share every month automatically: it's off until you turn it on. You can delete what you shared.
 - GitHub now builds the Mac app and the extension by itself, so nobody needs a terminal to install Norte.
+- **Fixed:** the Mac app now has a valid local signature. Without it, macOS could say Norte was damaged, with no way to open it. macOS still asks the first time: [how to answer](../docs/install-norte.md#mac-download-and-drag), with a short video.
 - Settings are grouped: you, how Norte speaks, your sites.
 - Mac: the week is drawn in dots too.
 - **Three sizes, you choose.** Large shows everything, with today in numbers. Small is one line. Hidden leaves only the compass and the minutes in the menu bar on the Mac, or the minutes on the Norte icon in Chrome and Firefox.
-- **When Norte asks you something**, the question is stuck to its window, at the bottom. If Norte is hidden on the Mac, a small question hangs from the menu bar: say you are going back, or open the large window.
+- **When Norte asks you something**, the question is its own piece, touching the window, with the answers in it: going back, it's part of it, or I switched task. The extension could only show the question before. If Norte is hidden on the Mac, a small question comes down under the menu bar.
 - **Today in numbers:** minutes of focus, sessions finished and goals done. Only today, only on your device.
 - **Norte for Firefox.** The same extension, from the same code.
 - New tour film, made from the real screens.

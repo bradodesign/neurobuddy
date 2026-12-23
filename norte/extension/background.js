@@ -3,7 +3,7 @@
 // Em disco (storage.local): prefs, plano de hoje, carry (primeiro passo de amanhã), sessão ativa.
 // Só em memória (storage.session): estado de deriva e avisos. Sem registo do que visitas.
 import core from "./core.js";
-import { classify, isSnoozed, newState, noteFocus, observeIdle, snooze, tick, activeMinutes } from "./drift.js";
+import { classify, hostOf, isSnoozed, newState, noteFocus, observeIdle, snooze, tick, activeMinutes } from "./drift.js";
 import { dayKey, needsMorning, shouldPromptClose, newPlan, closeDay } from "./day.js";
 import { say } from "./say.js";
 import { nextClip } from "./voice.js";
@@ -38,13 +38,15 @@ const getDrift = async () => (await mem.get("drift")) ?? newState(Date.now());
 
 // ── Saída: ambiente primeiro (ícone + frase), voz só se ligares ──────────────
 
-async function ambient(text, badge) {
+async function ambient(text, badge, kind = null) {
   await chrome.action.setBadgeBackgroundColor({ color: "#B9B2F7" });
   chrome.action.setBadgeTextColor?.({ color: "#0B2227" });
   await chrome.action.setBadgeText({ text: badge });
   await chrome.action.setTitle({ title: text });
-  await mem.set("last", { text, until: Date.now() + T.ambient * 1000 });
-  chrome.alarms.create("ambient", { when: Date.now() + T.ambient * 1000 });
+  // O fim da sessão espera por resposta: não desaparece enquanto lês.
+  const until = Date.now() + (kind === "end" ? 600 : T.ambient) * 1000;
+  await mem.set("last", { text, kind, until });
+  chrome.alarms.create("ambient", { when: until });
 }
 
 /** Com a janela fechada, o ícone fica na barra com os minutos que faltam. */
@@ -99,7 +101,7 @@ async function speak(text, voiceKind, prefs) {
 }
 
 async function deliver(text, badge, prefs, voiceKind = null) {
-  await ambient(text, badge);
+  await ambient(text, badge, voiceKind);
   if (prefs.voiceOn) await speak(text, voiceKind, prefs);
 }
 
@@ -117,11 +119,15 @@ async function run(ev, session, prefs, s, now) {
 // ── Modo Foco: sinais ────────────────────────────────────────────────────────
 
 async function onFocus(url) {
+  if (url.startsWith(chrome.runtime.getURL(""))) return;   // as páginas do Norte não contam
   const session = await disk.get("session");
   if (!session) return;
   const [prefs, s] = await Promise.all([getPrefs(), getDrift()]);
   const now = Date.now();
-  noteFocus(s, classify(url, prefs), now);
+  // Só em memória: o site à frente e os que disseste que fazem parte desta tarefa.
+  const host = hostOf(url), mine = (await mem.get("mine")) ?? [];
+  if (host) await mem.set("site", host);
+  noteFocus(s, mine.includes(host) ? "work" : classify(url, prefs), now);
   const ev = tick(s, 0, now, prefs.sensitivity);
   await mem.set("drift", s);
   await run(ev, session, prefs, s, now);
@@ -153,6 +159,7 @@ async function focusTick() {
     }
     await track("sessionEnd");
     await addFocus(session.minutes, true);
+    await mem.set("ended", session.task);
     await deliver(say("end", { name: prefs.name, task: session.task }), "✓", prefs, "end");
     return;
   }
@@ -208,6 +215,8 @@ async function dayTick() {
 
 const ensureDayAlarm = () => chrome.alarms.create("day", { delayInMinutes: 0.1, periodInMinutes: 5 });
 chrome.runtime.onInstalled.addListener(ensureDayAlarm);
+// Primeira instalação: a visita guiada. Numa atualização não abre nada.
+chrome.runtime.onInstalled.addListener(({ reason }) => { if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") }); });
 chrome.runtime.onStartup.addListener(ensureDayAlarm);
 
 // O Chrome pode perder os alarmes ao reiniciar: se há uma sessão a meio, volta a ligá-la.
@@ -242,6 +251,7 @@ const handlers = {
     await track("sessionStart", { minutes });
     await disk.set("session", { task, minutes, endsAt: now + minutes * 60000 });
     await mem.set("drift", newState(now));
+    await mem.del("mine");
     await clearAmbient();
     chrome.alarms.create("tick", { periodInMinutes: 0.5 });
   },
@@ -262,6 +272,25 @@ const handlers = {
     await mem.set("drift", s);
     if (!undo) await track("snooze");
   },
+  // As respostas ao aviso, iguais às da app Mac.
+  async nudgeBack() { await clearAmbient(); },
+  async nudgeOk() { await clearAmbient(); },
+  async nudgeNotYet() { await clearAmbient(); },
+  // "It's done": se a tarefa era um objetivo de hoje, fica feito.
+  async nudgeDone() {
+    const [task, plan] = [await mem.get("ended"), await disk.get("plan")];
+    const goal = plan?.goals?.find((g) => g.text === task);
+    if (goal) { goal.done = true; await disk.set("plan", plan); }
+    await clearAmbient();
+  },
+  async nudgeBelongs() {
+    const [site, mine, s] = [await mem.get("site"), (await mem.get("mine")) ?? [], await getDrift()];
+    if (site && !mine.includes(site)) await mem.set("mine", [...mine, site]);
+    Object.assign(s, { switches: [], distractSince: null, front: "work", streak: 0 });
+    await mem.set("drift", s);
+    await clearAmbient();
+  },
+  async nudgeSwitched() { await handlers.stop(); },
   async plan({ goals }) {
     const plan = newPlan(goals);
     await disk.set("plan", plan);

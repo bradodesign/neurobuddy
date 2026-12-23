@@ -62,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let s = model.screen
         if s != lastScreen {
             lastScreen = s
-            let typing: [NorteModel.Screen] = [.onboarding, .permission, .classify, .morning, .close]
+            let typing: [NorteModel.Screen] = [.onboarding, .tour, .permission, .classify, .morning, .close]
             if model.visible, !model.collapsed, typing.contains(s) { widget.focus() }
         }
     }

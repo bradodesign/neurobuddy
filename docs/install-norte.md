@@ -18,11 +18,21 @@ You need macOS 13 or later, on Apple Silicon.
 
 1. Open the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest) and download the `.dmg` file.
 2. Open it and drag **Norte** onto **Applications**.
-3. Open Norte. The first time, macOS stops it, because the app isn't signed by Apple yet:
-   - **macOS 15 or later:** close the message. Go to System Settings, **Privacy & Security**, scroll down and press **Open Anyway**.
+3. Open Norte. The first time, macOS stops it, because Apple hasn't checked the app:
+   - **macOS 15 or later:** press **Done**, not **Move to Trash**. Go to System Settings, **Privacy & Security**, scroll down to **Security** and press **Open Anyway**. Then confirm. Your Mac may ask for your password.
    - **macOS 13 or 14:** right-click Norte and choose **Open**.
 
 You only do step 3 once for each version.
+
+**[Watch it: 38 seconds, no sound](images/norte-install.mp4)**
+
+![The four steps: drag Norte onto Applications, press Done on the message, press Open Anyway in Privacy and Security, and find the compass in the menu bar.](images/norte-install.gif)
+
+### Why does my Mac warn me?
+
+Apple checks apps from developers who pay 99 US dollars a year. Norte is free and hasn't paid. The warning means "Apple hasn't checked this", not "this is dangerous". You can read [all the code](https://github.com/bradodesign/neurobuddy), and see [GitHub build the app from it](https://github.com/bradodesign/neurobuddy/actions/workflows/build.yml).
+
+Only do this for apps you trust, downloaded from the place their makers point to. Don't turn the protection off for the whole Mac. If you'd rather not, the [Chrome](#chrome) and [Firefox](#firefox) versions don't need it.
 
 ## Test builds
 

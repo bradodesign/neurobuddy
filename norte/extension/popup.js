@@ -20,7 +20,12 @@ async function render() {
   const fresh = last && now < last.until;
   $("msg").hidden = true;
   $("nudge").hidden = !fresh;
-  if (fresh) $("nudgeText").textContent = last.text;
+  if (fresh) {
+    $("nudgeText").textContent = last.text;
+    $("nudgeDrift").hidden = !(last.kind === "drift" && session);
+    $("nudgeEnd").hidden = !(last.kind === "end" && !session);
+    $("nudgeOther").hidden = !$("nudgeDrift").hidden || !$("nudgeEnd").hidden;
+  }
 
   const today = isToday(plan);
   $("closeLink").hidden = !today || plan.closed || wantClose || !!session;
@@ -73,13 +78,13 @@ function drawWaves() {
   });
 }
 
-/** O tempo em pontos: acendem um a um, a começar no norte. Não se mexe. */
-function drawDots(progress) {
+/** O tempo que falta, em pontos: começa cheio e apagam-se um a um, a partir do norte. São sempre 30, seja qual for a sessão. */
+function drawDots(gone) {
   const N = 30;
   $("dots").replaceChildren(...Array.from({ length: N }, (_, i) => {
     const a = (i / N) * 2 * Math.PI, c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     c.setAttribute("cx", 78 + 74 * Math.sin(a)); c.setAttribute("cy", 78 - 74 * Math.cos(a)); c.setAttribute("r", 3.6);
-    if (i < progress * N) c.classList.add("on");
+    if (i >= Math.floor(gone * N)) c.classList.add("on");
     return c;
   }));
 }
@@ -144,6 +149,9 @@ $("task").onkeydown = (e) => { if (e.key === "Enter") $("start").click(); };
 $("stop").onclick = async () => { await send("stop"); render(); };
 $("snooze").onclick = async () => { await send("snooze"); render(); };
 
+// ── respostas ao aviso ──
+for (const id of ["nudgeBack", "nudgeBelongs", "nudgeSwitched", "nudgeOk", "nudgeDone", "nudgeNotYet"]) $(id).onclick = async () => { await send(id); render(); };
+
 $("closeLink").onclick = (e) => { e.preventDefault(); wantClose = true; render(); };
 $("closeCancel").onclick = () => { wantClose = false; render(); };
 $("closeGo").onclick = async () => {
@@ -156,3 +164,5 @@ $("report").onclick = (e) => { e.preventDefault(); send("report"); };
 $("opts").onclick = (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); };
 
 render();
+// Com a janela aberta, o tempo continua a passar, e o fim chega sozinho.
+setInterval(() => { if (!$("running").hidden) render(); }, 10000);

@@ -13,13 +13,14 @@
   .cap h1 { font: 600 66px/1.02 var(--display); letter-spacing: -.035em; margin: 0 0 18px; }
   .cap p { font: 500 26px/1.4 var(--sans); margin: 0; }
   .cap.big h1 { font-size: 104px; margin-bottom: 20px; }
-  #woman { left: 600px; bottom: 0; width: 640px; transform-origin: 50% 100%; }
+  #woman { left: 600px; bottom: -34px; width: 640px; transform-origin: 50% 100%; }
   iframe { border: 0; left: 0; top: 0; transform-origin: 0 0; background: var(--surface); box-shadow: 0 18px 44px rgba(11,34,39,.26); }
   #panel { width: 332px; border-radius: 18px; }
   #month { width: 1028px; border-radius: 26px; }
-  #logo { left: 500px; top: 166px; width: 280px; text-align: center; } #logo svg { width: 280px; height: 280px; display: block; fill: var(--fg); } #logo b { display: block; margin-top: 26px; font: 600 84px/1 var(--display); letter-spacing: -.035em; color: var(--fg); }
-  #by { left: 28px; bottom: 26px; padding: 9px 16px 10px; border-radius: 14px; background: var(--fg); color: #CFCAFB; font: 600 18px/1.2 var(--sans); }
-  #ask { right: 40px; top: 54px; height: 84px; box-sizing: border-box; padding: 0 16px 0 26px; display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 0 0 26px 26px; font: 600 24px var(--display); letter-spacing: -.01em; box-shadow: 0 18px 40px rgba(11,34,39,.2); }
+  #logo { left: 500px; top: 166px; width: 280px; text-align: center; } #logo svg { width: 280px; height: 280px; display: block; fill: var(--fg); } #word { left: 0; top: 0; transform-origin: 0 0; font: 600 104px/1.02 var(--display); letter-spacing: -.035em; color: var(--fg); }
+  .tag { bottom: 24px; height: 24px; display: flex; align-items: center; color: var(--fg); opacity: .68; font: 400 16px/1.2 var(--sans); }
+  #by { left: 84px; } #ux { right: 40px; } #ux svg { height: 20px; width: auto; }
+  #ask { right: 40px; top: 66px; height: 84px; box-sizing: border-box; padding: 0 16px 0 26px; display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 26px; font: 600 24px var(--display); letter-spacing: -.01em; box-shadow: 0 18px 40px rgba(11,34,39,.2); }
   #ask b { font-weight: 600; margin-right: 10px; } #ask span { width: 48px; height: 48px; border-radius: 14px; background: var(--surface2); display: grid; place-items: center; }
   #ask svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   #bar { left: 0; right: 0; top: 0; height: 54px; background: var(--surface); display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 74px; font: 600 25px var(--sans); color: var(--fg); }
@@ -29,13 +30,15 @@
 <canvas id="c"></canvas>
 <img id="woman" src="../../extension/woman-light.webp" alt="">
 <div id="caps"></div>
-<div id="logo"><svg viewBox="0 0 24 24"><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg><b>Norte</b></div>
+<div id="logo"><svg viewBox="0 0 24 24"><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg></div>
+<b id="word">Norte</b>
 <iframe id="panel" src="../../extension/popup.html"></iframe>
 <iframe id="month" src="../../extension/report.html"></iframe>
 <div id="ask"><b>Still on Write the brief?</b><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="open"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></span></div>
-<div id="bar"><svg viewBox="0 0 24 24"></svg><span>39 min</span></div>
+<div id="bar"><svg viewBox="0 0 24 24"></svg><span>36 min</span></div>
 <svg id="cur" viewBox="0 0 40 40"><g id="burst"></g><path id="arrow" d="M0 0v25l6.6-6 4.4 10 4.8-2.1-4.4-9.8 8.9-.6z" fill="#0B2227" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
-<div id="by">Built by UX Messy, for people</div>
+<div id="by" class="tag">Developed by Gustavo Brado, for people</div>
+<div id="ux" class="tag"><svg class="logo" aria-hidden="true" focusable="false" viewBox="0 0 109 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.5056 0C7.79771 0.0826509 8.10588 0.118761 8.39639 0.210238C9.17563 0.454981 10.048 1.07286 10.5239 1.73808C12.4387 4.41179 9.48621 7.27248 7.51202 8.84124L8.63072 10.9212L12.8255 8.39027C12.8142 7.93048 12.7829 7.46667 12.799 7.00527C12.8808 4.66857 13.5903 1.3489 16.1511 0.561705C19.5618 -0.486276 21.6186 4.00656 21.9798 6.6859C22.4693 10.3209 21.3482 13.8043 19.0345 16.592L22.1274 17.6231C22.0143 17.1304 21.5737 16.4724 22.0793 16.0519C22.552 15.6579 23.0174 15.9709 23.2285 16.4532C23.4267 16.9065 23.897 18.1543 23.9812 18.6061C24.0527 18.9897 23.9154 19.1622 23.6498 19.4037C23.3553 19.6717 22.2855 20.4886 21.9565 20.6627C21.5103 20.8995 20.9871 20.7165 20.8835 20.2037C20.764 19.6131 21.3297 19.4294 21.6748 19.1148C21.7206 19.0731 21.7751 19.0723 21.7535 18.9832L18.1429 17.7868L13.6697 23.8107C13.1047 24.2432 12.4499 23.8933 12.4756 23.1792C12.4924 22.7138 12.6248 22.1585 12.6626 21.6778C12.8022 19.9092 12.9017 17.7459 12.4515 16.0303C12.3753 15.7414 12.2019 15.536 12.2517 15.2214C12.3054 14.8828 12.6545 14.6059 13.0004 14.6332L17.6309 16.1001C18.5899 14.9012 19.4711 13.6502 20.0072 12.1978C20.9325 9.69102 20.9814 6.39221 19.699 3.99934C19.0217 2.73551 17.7393 1.24217 16.1752 2.08473C14.4618 3.00833 14.2194 5.9629 14.2082 7.68654C15.7218 7.246 17.208 7.77962 17.8966 9.2232C18.7143 10.9372 17.9455 13.3493 15.8662 13.5395C13.8254 13.7265 13.2002 11.6 12.9892 10.0056C12.9804 9.94058 13.0165 9.92373 12.9202 9.93657L9.3554 12.1842C9.82166 13.2827 10.3906 14.3756 10.625 15.5584C11.2598 18.7586 9.73579 24.8948 5.39739 23.8805C2.93527 23.3044 1.41852 20.8649 1.60229 18.3967C1.83342 15.2936 5.28424 13.4577 7.45504 11.7324L6.40214 9.79614C6.36121 9.71189 6.24806 9.83305 6.1983 9.86916C5.4335 10.4196 4.72007 11.0536 3.90632 11.5374C4.38622 14.3251 0.652918 15.1636 0.00769556 12.372C0.0253509 12.1778 -0.0163799 11.9507 0.00769556 11.7629C0.189064 10.3394 1.94336 9.52171 3.11744 10.3988L5.67185 8.52187C5.72161 8.43681 5.31634 7.72586 5.24892 7.5766C4.43277 5.77754 3.48499 3.24585 4.54592 1.37297C4.96885 0.626703 5.80266 0.0922802 6.66215 0H7.5056ZM6.83871 1.41951C5.10768 1.62574 5.40622 3.7562 5.74809 4.96869C5.83717 5.28404 6.65894 7.5084 6.82667 7.54691C8.3346 6.3882 11.1675 3.74176 8.8137 1.99646C8.26718 1.59123 7.52486 1.33766 6.83951 1.41951H6.83871ZM14.3053 9.19271C14.3551 10.0144 14.595 12.3736 15.8494 12.1192C17.4151 11.8022 17.0523 8.68076 14.9915 8.96482C14.7515 8.99772 14.5356 9.13012 14.3053 9.19271ZM1.86953 11.4468C1.03732 11.6088 1.46988 13.1182 2.27159 12.6007C2.79242 12.2644 2.48426 11.3272 1.86953 11.4468ZM8.13798 12.9842C6.82506 14.0097 5.22003 14.9719 4.10694 16.2164C2.44253 18.0789 2.63754 20.9733 4.92631 22.1946C8.37793 24.0354 9.62344 18.7682 9.32651 16.3408C9.18526 15.1869 8.64677 14.0154 8.13718 12.9842H8.13798ZM16.7369 17.2965L13.9723 16.4058C14.2106 17.8574 14.1994 19.3475 14.1127 20.812L16.7361 17.2973L16.7369 17.2965Z" fill="currentColor"/><path d="M37.1282 16.3659V14.9421H37.0877C36.3293 15.945 35.4278 16.6068 33.892 16.6068C31.7206 16.6068 30.3267 15.3237 30.3267 13.1785V6H31.9865V13.138C31.9865 14.4818 32.8677 15.2629 34.363 15.2629C36.0431 15.2629 37.1294 14.0192 37.1294 12.376V6H38.7892V16.367H37.1294L37.1282 16.3659Z" fill="currentColor"/><path d="M43.663 10.9331L40.1394 6H42.0651L44.5847 9.76932H44.6253L47.2474 6H49.0706L45.5876 10.7519L49.7264 16.3659H47.7804L44.6456 11.9145H44.605L41.5321 16.3659H39.6683L43.663 10.9331Z" fill="currentColor"/><path d="M51.4363 6.24086H53.0961V7.72427H53.1367C53.7925 6.72145 54.9193 6 56.2513 6C57.5832 6 58.5669 6.64154 59.0176 7.8447H59.0582C59.7343 6.6618 61.0042 6 62.2945 6C64.1797 6 65.5104 7.18291 65.5104 9.32812V16.6068H63.8506V9.40803C63.8506 8.12496 62.9694 7.36299 61.9046 7.36299C60.5321 7.36299 59.3027 8.52564 59.3027 10.1497V16.6068H57.6429V9.40803C57.6429 8.12496 56.906 7.36299 55.8197 7.36299C54.5295 7.36299 53.095 8.52564 53.095 10.1497V16.6068H51.4352V6.23973L51.4363 6.24086Z" fill="currentColor"/><path d="M67.5172 11.4542C67.5172 8.44685 69.5253 6 72.5362 6C75.7116 6 77.412 8.40633 77.412 11.8346H69.2165C69.3393 13.9404 70.5067 15.5443 72.6376 15.5443C74.1746 15.5443 75.1989 14.8228 75.5673 13.4193H77.1855C76.6942 15.6445 75.0343 16.9084 72.6376 16.9084C69.4002 16.9084 67.5161 14.4616 67.5161 11.4542H67.5172ZM69.2582 10.6123H75.6293C75.5268 8.54702 74.4405 7.2842 72.5362 7.2842C70.6318 7.2842 69.5038 8.72823 69.2582 10.6123Z" fill="currentColor"/><path d="M78.7642 13.2179H80.4646C80.6899 15.0221 81.9193 15.524 83.4969 15.524C85.2378 15.524 85.9556 14.7823 85.9556 13.82C85.9556 12.6574 85.1364 12.3557 83.1892 11.9551C81.1001 11.5341 79.2352 11.1132 79.2352 8.84753C79.2352 7.12326 80.5874 6 83.0461 6C85.6683 6 86.9596 7.22343 87.2053 9.24821H85.5049C85.3404 7.88522 84.5831 7.28308 83.0056 7.28308C81.428 7.28308 80.8747 7.94487 80.8747 8.76649C80.8747 9.88975 81.899 10.1103 83.7222 10.4705C85.8531 10.8914 87.6357 11.3529 87.6357 13.739C87.6357 15.8245 85.8936 16.887 83.4563 16.887C80.5468 16.887 78.9287 15.5432 78.7642 13.2179Z" fill="currentColor"/><path d="M88.9666 13.2179H90.6669C90.8923 15.0221 92.1217 15.524 93.6992 15.524C95.4402 15.524 96.158 14.7823 96.158 13.82C96.158 12.6574 95.3388 12.3557 93.3916 11.9551C91.3025 11.5341 89.4376 11.1132 89.4376 8.84753C89.4376 7.12326 90.7898 6 93.2485 6C95.8707 6 97.162 7.22343 97.4077 9.24821H95.7073C95.5427 7.88522 94.7855 7.28308 93.208 7.28308C91.6304 7.28308 91.0771 7.94487 91.0771 8.76649C91.0771 9.88975 92.1014 10.1103 93.9246 10.4705C96.0555 10.8914 97.8381 11.3529 97.8381 13.739C97.8381 15.8245 96.096 16.887 93.6587 16.887C90.7492 16.887 89.1311 15.5432 88.9666 13.2179Z" fill="currentColor"/><path d="M99.5993 19.5747V18.1307H99.6815C99.9069 18.2511 100.255 18.3513 100.808 18.3513C101.505 18.3513 101.976 18.0902 102.386 17.0885L102.796 16.0654L98.6572 6H100.46L102.959 12.457C103.287 13.3192 103.676 14.4818 103.676 14.4818H103.717C103.717 14.4818 104.085 13.3192 104.413 12.457L106.83 6H108.593L104.065 17.2089C103.204 19.3541 102.385 19.7953 101.095 19.7953C100.46 19.7548 100.05 19.7548 99.5993 19.5747Z" fill="currentColor"/></svg></div>
 <script type="module">
 import { GLYPHS } from "../../extension/dots.js";
 const $ = (id) => document.getElementById(id), TAU = 2 * Math.PI, INK = "11,34,39";
@@ -54,11 +57,11 @@ const FORM = [
   [-9, (d) => { const n = Math.floor(d.a / TAU * 12 + .001); return { cx: 640, cy: 306, R: 112, th: n / 12 * TAU, r: 15.75, o: n > 8 ? .035 : 1 }; }],
   [.9, (d, t) => ({ cx: 640, cy: 360, R: d.R + 22 * Math.sin(t * .8 + d.s), th: d.th + t * (.1 + .12 * d.d), r: 2.2 + 3 * d.d, o: .25 + .3 * d.d })],
   [2.2, rings(900, 440, 262, 36, .035)],
-  [4.8, rings(930, 360, 330, 34, .05, .42)],
-  [12.5, rings(930, 360, 372, 34, .03, .42)],
+  [4.8, rings(870, 360, 330, 34, .05, .42)],
+  [12.5, rings(870, 360, 372, 34, .03, .42)],
   [17.6, rings(1092, 30, 120, 60, .05, .42)],
   [20.2, rings(1092, 30, 150, 74, .05, .42, 62)],
-  [23.8, rings(930, 360, 372, 34, .03, .42)],
+  [23.8, rings(870, 360, 372, 34, .03, .42)],
   [34, rings(640, 380, 660, 40, .02, .3)],
   [40.7, rings(900, 440, 262, 36, .035)],
 ];
@@ -71,7 +74,8 @@ function dots(g, t) {
       const n = FORM[i][1](d, t); let dt = (n.th - s.th) % TAU; if (dt > Math.PI) dt -= TAU; if (dt < -Math.PI) dt += TAU;
       s = { cx: mix(s.cx, n.cx, p), cy: mix(s.cy, n.cy, p), R: mix(s.R, n.R, p), th: s.th + dt * p + .55 * Math.sin(Math.PI * p), r: mix(s.r, n.r, p), o: mix(s.o, n.o, p) };
     }
-    const x = s.cx + s.R * Math.sin(s.th), clear = mix(1, soft((x - 540) / 90), soft((t - 2.4) / 1.2) * (1 - soft((t - 34) / 1) * (1 - soft((t - 40.9) / 1))));  // no dots behind the words
+    const x = s.cx + s.R * Math.sin(s.th), clear = mix(1, soft((x - 540) / 90), soft((t - 1.3) / 1.2) * (1 - soft((t - 34) / 1) * (1 - soft((t - 40.9) / 1))));  // no dots behind the words
+    if (x > 1100 && s.cy - s.R * Math.cos(s.th) > 662) continue;   // nor behind the logo
     g.fillStyle = `rgba(${INK},${s.o * clear })`; g.beginPath(); g.arc(x, s.cy - s.R * Math.cos(s.th), s.r, 0, TAU); g.fill();
   }
 }
@@ -81,10 +85,10 @@ const CAPS = [
   [2.2, 4.8, "Norte", "Remembers what you sat down to do.", 1],
   [5.5, 9.4, "Start the day", "Say what would make today a good day. One goal is enough."],
   [9.9, 12.6, "Pick one thing", "One task, and how long to give it."],
-  [13.0, 17.0, "Focus", "Time shows as dots. A new one lights up as time goes by."],
+  [13.0, 17.0, "Focus", "The dots are the time you have left. They go out one by one."],
   [17.3, 19.9, "Hide it", "The compass and the time stay up there, in the bar."],
   [20.3, 23.8, "If you drift", "One short question, in the same place."],
-  [24.3, 28.0, "Open it", "All of your day in one window."],
+  [24.3, 28.0, "Open it", "Your whole day in one window. Answer, and carry on."],
   [28.5, 34.1, "Close the day", "Leave tomorrow’s first step. That is where you start again."],
   [41.3, 99, "Free and open", "For Mac, Chrome and Firefox.<br>uxmessy.com/norte"],
 ];
@@ -115,7 +119,7 @@ const MOVES = [
   // drifting: wide loops, away from the panel
   [19.9, .9, () => [820, 330], .3], [20.6, .7, () => [660, 470], .5], [21.2, .6, () => [780, 560], .6], [21.8, .6, () => [900, 440], .6],
   [23.6, 1.3, () => { const r = $("open").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * .6]; }, -.35, 1],
-  [25.4, 1.1, () => [1212, 420], .3],
+  [26.6, 1.3, at("#nudgeBack", .86), .3, 1],
   [29.5, .9, at("#closeGoals input", .5), -.25, 1],
   [30.7, .8, at("#next", .6), .28, 1],
   [33.4, .8, at("#closeGo", .87), -.3, 1],
@@ -124,12 +128,13 @@ const MOVES = [
   [41.4, .9, () => [1340, 760], .2],
 ];
 const TYPE = [[6.9, 8.0, ".g", "Write the brief"], [30.9, 32.4, "#next", "Read it aloud once"]];
-const HOVER = ["#planGo", "#start", "#closeGo"];
+const HOVER = ["#planGo", "#start", "#nudgeBack", "#closeGo"];
 const EVENTS = [
   [9.25, click("#planGo")],
   [10.85, async () => { q("#task").value = "Write the brief"; q(".chip").style.background = "var(--soft-hover)"; }],
-  [12.45, click("#start")],
-  [23.7, async () => { window.__L = { text: "Ana, still on Write the brief?", until: 9e15 }; await P.__again(); for (let i = 0; i < 6; i++) await wait(); }],
+  [12.45, async () => { await click("#start")(); window.__off = 3 * 6e4; await P.__again(); for (let i = 0; i < 6; i++) await wait(); }],
+  [23.7, async () => { window.__L = { kind: "drift", text: "Ana, still on Write the brief?", until: 9e15 }; await P.__again(); for (let i = 0; i < 6; i++) await wait(); }],
+  [26.75, click("#nudgeBack")],
   [28.1, async () => { S.session = null; window.__L = null; await P.__again(); await click("#closeLink")(); }],
   [29.6, async () => { q("#closeGoals input").checked = true; }],
 ];
@@ -164,13 +169,13 @@ function digits(v) {
   const on = (n, i) => +GLYPHS[String(n).padStart(2, "0")[i / 35 | 0]].replaceAll(" ", "")[i % 35];
   [...s.children].forEach((c, i) => c.setAttribute("r", 1.72 * mix(on(a, i), on(b, i), p)));
 }
-const spent = (t) => cl((t - 14.8) / 1.8);   // one minute, seen slowly
+const spent = (t) => 3 + cl((t - 14.8) / 1.8);   // one minute, seen slowly
 function focusScreen(t) {
   if (q("#running").hidden) return;
   const m = spent(t); digits(40 - m);
-  const full = soft((m - .3) / .7), open = t - 12.55;
+  const gone = 2 + soft((m - 3.3) / .7), open = t - 12.55;
   [...q("#dots").children].forEach((c, i) => {
-    const a = (i / 30) * TAU, born = back((open - i * .022) / .5), lit = cl(full - i), pop = lit > 0 && lit < 1 ? Math.sin(Math.PI * lit) : 0;
+    const a = (i / 30) * TAU, born = back((open - i * .022) / .5), lit = 1 - cl(gone - i), pop = lit > 0 && lit < 1 ? Math.sin(Math.PI * lit) : 0;
     c.setAttribute("cx", 78 + 72 * Math.sin(a)); c.setAttribute("cy", 78 - 72 * Math.cos(a));
     c.setAttribute("r", Math.max(0, born * (4 + 1.1 * soft(lit) + 1.5 * pop))); c.removeAttribute("class"); c.style.fill = lit > .02 ? "var(--focus)" : "var(--dot-off)"; c.style.fillOpacity = lit > .02 ? .35 + .65 * soft(lit * 2) : 1;
   });
@@ -188,7 +193,7 @@ function panel(t) {
   const shut = soft((t - 17.55) / 1) * (1 - soft((t - 23.75) / .9));   // in and out of the bar, on a curve
   const inP = soft((t - 4.8) / 1.2), outP = soft((t - 33.8) / .8), big = soft((t - 12.45) / 1.1) * (1 - soft((t - 28) / .9));
   const k = Math.min(mix(1.42, 1.62, big), 676 / H) * mix(.5, 1, inP) * mix(1, .3, outP), a = (1 - inP) * 1.5;
-  const x = 930 + 420 * Math.sin(a) - 332 * k / 2, y = 360 + 620 * (1 - Math.cos(a)) + 40 * (1 - inP) + 3 * Math.sin(t * .9) - H * k / 2;
+  const x = 870 + 420 * Math.sin(a) - 332 * k / 2, y = 360 + 620 * (1 - Math.cos(a)) + 40 * (1 - inP) + 3 * Math.sin(t * .9) - H * k / 2;
   const kk = k * mix(1, .05, shut), bx = 1092, cx = x + 166 * k, cy = y + H * k / 2, X = mix(cx, bx, shut) + 90 * Math.sin(Math.PI * shut), Y = mix(cy, 27, shut);
   f.style.height = H + "px"; f.style.transform = `translate(${X - 166 * kk}px,${Y - H * kk / 2}px) scale(${kk}) rotate(${(1 - inP) * 10 + 8 * Math.sin(Math.PI * shut)}deg)`; f.style.opacity = cl(inP * 3) * (1 - outP) * (1 - cl((shut - .82) / .16)); f.style.visibility = t > 4.7 && t < 34.7 ? "visible" : "hidden";
 }
@@ -203,7 +208,7 @@ function bar(t) {
 /* the question, small: it hangs from the bar, and opens into the panel */
 function ask(t) {
   const c = $("ask"), p = back((t - 20.8) / .7) * (1 - soft((t - 23.75) / .35)), h = t - 23.6;
-  c.style.visibility = t > 20.8 && t < 24.2 ? "visible" : "hidden"; c.style.transform = `translateY(${(1 - p) * -110}px)`;
+  c.style.visibility = t > 20.8 && t < 24.2 ? "visible" : "hidden"; c.style.transform = `translateY(${(1 - p) * -160}px)`;
   $("open").style.background = t > 23.4 ? "var(--soft-hover)" : ""; $("open").style.transform = h > 0 && h < .26 ? `scale(${1 - .12 * Math.sin(Math.PI * h / .26)})` : "";
 }
 
@@ -223,10 +228,14 @@ function month(t) {
 function logo(t) {
   const p = soft((t - .9) / .6), l = $("logo"); l.style.visibility = p < 1 ? "visible" : "hidden";
   l.firstChild.style.transform = `rotate(${200 * soft((t - .35) / 1.1)}deg)`; l.style.opacity = 1 - p;
+  // the word is written once: it flows, on a curve, to where the sentence begins
+  const w = $("word"), h = $("caps").children[0].children[0], r = h.getBoundingClientRect(), k = soft((t - 1) / 1.3), z = mix(.8, 1, k), out0 = soft((t - 4.8) / .4);
+  h.style.visibility = "hidden"; w.style.opacity = 1 - out0; w.style.visibility = t < 5.3 ? "visible" : "hidden";
+  w.style.transform = `translate(${mix(640 - w.offsetWidth * .4, 84, k)}px,${mix(478, h.offsetTop, k) + 46 * Math.sin(Math.PI * k) - 18 * out0}px) scale(${z})`;
 }
-function woman(t) {
-  const a = back((t - 1.7) / 1.3) * (1 - soft((t - 4.6) / .9)), b = back((t - 41.15) / 1.4), p = t < 20 ? a : b;
-  $("woman").style.transform = `translateY(${(1 - p) * 520}px) rotate(${(1 - p) * 7 + .5 * Math.sin(t * .9)}deg)`; $("woman").style.opacity = cl(p * 3);
+function woman(t) {   // she comes in softly, always with her body below the edge
+  const p = t < 20 ? soft((t - 1.6) / 1.2) * (1 - soft((t - 4.6) / .8)) : soft((t - 41.05) / 1.2);
+  $("woman").style.transform = `translateY(${(1 - p) * 34 + 3 * Math.sin(t * .9)}px)`; $("woman").style.opacity = p;
 }
 const g = $("c").getContext("2d"), K = devicePixelRatio; $("c").width = 1280 * K; $("c").height = 720 * K; g.scale(K, K);
 window.END = 45;

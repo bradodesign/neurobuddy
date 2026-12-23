@@ -21,7 +21,7 @@ final class MenuBar: NSObject {
 
     override init() {
         super.init()
-        if let url = Bundle.module.url(forResource: "menubar@2x", withExtension: "png", subdirectory: "icons"),
+        if let url = Bundle.norte.url(forResource: "menubar@2x", withExtension: "png", subdirectory: "icons"),
            let img = NSImage(contentsOf: url) {
             img.size = NSSize(width: 18, height: 18)
             img.isTemplate = true          // segue o modo claro/escuro da barra

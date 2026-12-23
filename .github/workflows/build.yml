@@ -28,6 +28,13 @@ jobs:
             tail -60 norte/mac-app/build.log
             exit 1
           fi
+      - name: The Mac app opens
+        run: |
+          MOUNT=$(mktemp -d); hdiutil attach -nobrowse -mountpoint "$MOUNT" norte/dist/*.dmg >/dev/null
+          cp -R "$MOUNT/Norte.app" "$RUNNER_TEMP/"; hdiutil detach "$MOUNT" >/dev/null
+          codesign --verify --strict --verbose=2 "$RUNNER_TEMP/Norte.app"
+          "$RUNNER_TEMP/Norte.app/Contents/MacOS/Norte" & PID=$!
+          sleep 8; kill -0 $PID && echo "Norte is running" && kill $PID
       - name: Chrome extension
         run: |
           VERSION=$(python3 -c "import json;print(json.load(open('norte/shared/core.json'))['version'])")
