@@ -22,11 +22,15 @@ The colours live in `norte/extension/ui.css` and `norte/mac-app/Sources/Norte/UI
 
 ## Dots
 
-- **Focus time** is a ring of dots. They light up one by one, starting at north.
+- **Focus time** is a ring of dots. It starts full, and the dots go out one by one, starting at north. There are always 30, whatever the length. When the last one goes out, the session is over and Norte asks if it is done.
 - **Goals** are one dot each.
 - **Your month** shows days, sessions and goals as dots.
 - Dots never move. Norte sits next to your work, so it must not pull your eyes.
 - A dot is never the only signal. The number is always there in words too.
+
+## Pieces
+
+Blocks about the same thing touch, with a small notch where the corners meet. A gap means a new topic. [Why the pieces touch](why-pieces.md) has the research, and what we don't know yet.
 
 ## Buttons
 

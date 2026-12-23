@@ -210,11 +210,13 @@ struct Ring: View {
     let line: CGFloat
     var color: Color = Theme.focus
     private var count: Int { size > 50 ? 30 : 12 }
+    /// Começa cheio e apaga-se um a um, a partir do norte. O último só se apaga no fim.
+    private var lit: Int { Int((progress * Double(count)).rounded(.up)) }
     var body: some View {
         ZStack {
             ForEach(0..<count, id: \.self) { i in
                 Circle()
-                    .fill(Double(i) < progress * Double(count) ? color : Theme.dotOff)
+                    .fill(i >= count - lit ? color : Theme.dotOff)
                     .frame(width: line, height: line)
                     .offset(y: -(size - line) / 2)
                     .rotationEffect(.degrees(Double(i) * 360 / Double(count)))

@@ -670,6 +670,11 @@ struct NudgeActions: View {
                 Button("Start \(Core.shared.session.defaultMinutes)m") { m.startForgotten(goal: g) }.norte(.solid)
                 Button("Not now") { m.nudge = nil }.norte(.soft)
             }
+        case .ended(let task):
+            HStack(spacing: 0) {
+                Button("It's done") { m.nudgeDone(task) }.norte(.solid)
+                Button("Not yet") { m.nudge = nil }.norte(.soft)
+            }
         case .askHeadphones(let device):
             HStack(spacing: 0) {
                 Button("Headphones") { m.answerHeadphones(device, true) }.norte(.solid)

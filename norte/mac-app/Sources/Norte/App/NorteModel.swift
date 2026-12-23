@@ -15,6 +15,7 @@ struct Nudge: Identifiable {
         case drift, stuck, pause, closePrompt, reportReady, info
         case otherGoal(Int)        // estás a trabalhar noutro objetivo
         case forgotSession(Int)    // estás a trabalhar num objetivo sem sessão
+        case ended(String)         // a sessão acabou: ficou feito?
         case askHeadphones(String) // dispositivo Bluetooth novo: é fones?
     }
     let id = UUID()
@@ -30,7 +31,7 @@ struct Nudge: Identifiable {
     /// Avisos que esperam por resposta (não desaparecem sozinhos).
     var sticky: Bool {
         switch kind {
-        case .reportReady, .askHeadphones: return true
+        case .reportReady, .askHeadphones, .ended: return true
         default: return false
         }
     }
@@ -376,6 +377,12 @@ final class NorteModel: ObservableObject {
         nudge = nil
     }
 
+    /// "It's done": se a tarefa era um objetivo de hoje, fica feito.
+    func nudgeDone(_ task: String) {
+        nudge = nil
+        if let i = goals.firstIndex(where: { $0.text == task && !$0.done }) { toggleGoal(i) }
+    }
+
     /// Mudar de tarefa não é falhar: termina a sessão e abre o widget para declarares a nova.
     func nudgeSwitched() {
         stats.record(.nudgeSwitched)
@@ -510,7 +517,7 @@ final class NorteModel: ObservableObject {
         if now >= s.endsAt {
             stats.record(.sessionEnd)
             endSession()
-            show(.info, Phrases.say(.end, name: prefs.name, task: s.task), short: "Session over", voice: "end")
+            show(.ended(s.task), Phrases.say(.end, name: prefs.name, task: s.task), short: "Session over", voice: "end")
             visible = true
             return
         }

@@ -17,6 +17,7 @@ MOCK = """(() => { const top = window.top, T0 = new Date(2026, 11, 1, 10).getTim
     start: (m) => { S.session = { task: m.task, minutes: m.minutes, endsAt: Date.now() + m.minutes * 6e4 }; } };
   window.chrome = { storage: { local: { get: async () => structuredClone(S), set: async () => {}, remove: async () => {} }, session: { get: async () => ({ last: top.__L }) }, onChanged: { addListener() {} } },
     runtime: { sendMessage: async (m) => { say[m.type]?.(m); return {}; }, getURL: (x) => x, openOptionsPage() {} } };
+  if (window !== top) window.setInterval = () => 0;   // the film moves the clock
   // the panel redraws after an action, so a cancelled action is a safe way to ask for a redraw
   window.__again = async () => { document.getElementById('closeCancel').click(); };
   addEventListener('DOMContentLoaded', () => { if (window !== top) document.head.insertAdjacentHTML('beforeend', '<style>*{transition:none!important} html{overflow:hidden}</style>'); });

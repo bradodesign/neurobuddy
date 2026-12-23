@@ -11,7 +11,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - Main buttons are two pieces that touch, the words and a symbol on the right, as on uxmessy.com.
 - Labels are in sentence case and larger. No more capitals.
 - New icon: the dot compass from uxmessy.com, lilac on dark.
-- Focus time is a ring of dots that light up one by one. Nothing moves. The extension shows it too.
+- Focus time is a ring of dots that shows what is left. It starts full, and the dots go out one by one. When it is empty, Norte asks: **It's done**, or **Not yet**. The extension shows it too.
 - The extension carries its own fonts, so it no longer asks Google for them.
 - **The clock** in a focus session is bigger, with the minutes written in dots inside the ring. **Mute** and **End session** have a symbol at each end.
 - **Report** is now called **Your month** in the window too.

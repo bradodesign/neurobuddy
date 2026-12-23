@@ -43,8 +43,10 @@ async function ambient(text, badge, kind = null) {
   chrome.action.setBadgeTextColor?.({ color: "#0B2227" });
   await chrome.action.setBadgeText({ text: badge });
   await chrome.action.setTitle({ title: text });
-  await mem.set("last", { text, kind, until: Date.now() + T.ambient * 1000 });
-  chrome.alarms.create("ambient", { when: Date.now() + T.ambient * 1000 });
+  // O fim da sessão espera por resposta: não desaparece enquanto lês.
+  const until = Date.now() + (kind === "end" ? 600 : T.ambient) * 1000;
+  await mem.set("last", { text, kind, until });
+  chrome.alarms.create("ambient", { when: until });
 }
 
 /** Com a janela fechada, o ícone fica na barra com os minutos que faltam. */
@@ -157,6 +159,7 @@ async function focusTick() {
     }
     await track("sessionEnd");
     await addFocus(session.minutes, true);
+    await mem.set("ended", session.task);
     await deliver(say("end", { name: prefs.name, task: session.task }), "✓", prefs, "end");
     return;
   }
@@ -270,6 +273,14 @@ const handlers = {
   // As respostas ao aviso, iguais às da app Mac.
   async nudgeBack() { await clearAmbient(); },
   async nudgeOk() { await clearAmbient(); },
+  async nudgeNotYet() { await clearAmbient(); },
+  // "It's done": se a tarefa era um objetivo de hoje, fica feito.
+  async nudgeDone() {
+    const [task, plan] = [await mem.get("ended"), await disk.get("plan")];
+    const goal = plan?.goals?.find((g) => g.text === task);
+    if (goal) { goal.done = true; await disk.set("plan", plan); }
+    await clearAmbient();
+  },
   async nudgeBelongs() {
     const [site, mine, s] = [await mem.get("site"), (await mem.get("mine")) ?? [], await getDrift()];
     if (site && !mine.includes(site)) await mem.set("mine", [...mine, site]);
