@@ -2,65 +2,70 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
 <link rel="icon" href="icon32.png">
 <title>Norte Settings</title>
+<script src="look.js"></script>
 <link rel="stylesheet" href="ui.css">
 <style>
-  body { max-width: 620px; margin: 0 auto; padding: 32px 20px 48px; font-size: 16px; }
-  h1 { font-size: clamp(34px, 6vw, 48px); line-height: 1; letter-spacing: -.03em; margin: 0 0 24px; display: flex; align-items: center; gap: 14px; }
-  h1 svg { width: 46px; height: 46px; fill: var(--focus); }
-  h2 { font-size: 22px; margin: 0 0 4px; }
-  fieldset { border: 0; margin: 0 0 6px; padding: 22px; min-width: 0; background: var(--surface2); border-radius: 22px; }
-  legend { float: left; width: 100%; padding: 0; font: 600 22px/1.2 var(--display); } legend + * { clear: both; padding-top: 14px; }
-  fieldset :is(input:not([type=checkbox]):not([type=range]), select, textarea) { background-color: var(--field); }
-  label { margin-top: 16px; color: var(--fg); font-size: 15px; }
-  label:has(input[type=checkbox]) { display: flex; gap: 8px; align-items: center; font-size: 16px; }
-  .hint { color: var(--mut); font-size: 14px; margin: 4px 0 8px; }
-  textarea { min-height: 90px; }
-  button.ghost { width: auto; padding: 10px 18px; }
-  .act { display: flex; align-items: center; margin-top: 20px; } .act button { width: 240px; margin: 0; }
-  #saved { margin-left: 14px; font-weight: 600; }
-  footer { margin-top: 40px; font-size: 14px; color: var(--mut); }
+  /* Peças que se tocam, como no resto do Norte. Cada mudança fica guardada logo. */
+  body { max-width: 900px; margin: 0 auto; padding: 36px 20px 56px; font-size: 17px; }
+  header { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 0 6px 20px; }
+  h1 { font-size: clamp(38px, 6vw, 54px); line-height: 1; letter-spacing: -.03em; margin: 0; display: flex; align-items: center; gap: 14px; } h1 svg { width: 50px; height: 50px; fill: currentColor; }
+  #saved { margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .card { background: var(--surface2); border-radius: 26px; padding: 26px; min-width: 0; } .wide { grid-column: 1 / -1; }
+  h2 { font-size: 25px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 16px; }
+  .q, .card label.q { font: 500 16px/1.35 var(--sans); color: var(--fg); margin: 20px 0 8px; } h2 + .q, h2 + label.q { margin-top: 0; }
+  .hint { color: var(--mut); font-size: 15px; margin: 8px 0 0; }
+  .card input[type=text] { font-size: 17px; padding: 12px 14px; border-radius: 14px; }
+  .seg span { min-height: 48px; font-size: 16px; }
+  .step { display: flex; } .step button { flex: none; width: 60px; margin: 0; min-height: 48px; background: var(--press); color: var(--fg); font-size: 22px; line-height: 1; } .step button:hover { background: var(--soft-hover); }
+  .step output { flex: 1; display: grid; place-items: center; border-radius: 14px; background: var(--field); font-weight: 600; }
+  .sites { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+  .sites button { display: flex; align-items: center; gap: 8px; width: auto; margin: 0; min-height: 44px; padding: 8px 12px 8px 16px; background: var(--press); color: var(--fg); font-weight: 500; } .sites button:hover { background: var(--soft-hover); }
+  .sites svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .add { display: flex; margin-top: 10px; } .add input { flex: 1; min-width: 0; } .add button { flex: none; width: auto; margin: 0; padding: 0 24px; background: var(--brand); color: var(--on-brand); } .add button:hover { background: var(--brand-hover); }
+  .soft { background: var(--press); color: var(--fg); margin: 0; min-height: 48px; } .soft:hover { background: var(--soft-hover); }
+  footer { margin: 24px 6px 0; font-size: 15px; color: var(--mut); }
+  @media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
-  <h1><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.40" r="1.35"/><circle cx="16.80" cy="3.69" r="1.35"/><circle cx="20.31" cy="7.20" r="1.35"/><circle cx="21.60" cy="12.00" r="1.35"/><circle cx="20.31" cy="16.80" r="1.35"/><circle cx="16.80" cy="20.31" r="1.35"/><circle cx="12.00" cy="21.60" r="1.35"/><circle cx="7.20" cy="20.31" r="1.35"/><circle cx="3.69" cy="16.80" r="1.35"/><circle cx="2.40" cy="12.00" r="1.35" opacity=".35"/><circle cx="3.69" cy="7.20" r="1.35" opacity=".35"/><circle cx="7.20" cy="3.69" r="1.35" opacity=".35"/><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg>Settings</h1>
-
-  <fieldset><legend>You</legend>
-    <label for="name">What should I call you?</label>
-    <input id="name" type="text" placeholder="e.g. Sam">
-    <label for="closeHour">When should Norte suggest closing the day?</label>
-    <select id="closeHour"></select>
-    <div class="hint">Just a quiet badge on the icon, once a day.</div>
-  </fieldset>
-
-  <fieldset><legend>How Norte speaks</legend>
-    <label for="sens">How often</label>
-    <select id="sens">
-      <option value="1">Rarely</option>
-      <option value="2">In between</option>
-      <option value="3">Early</option>
-    </select>
-    <div class="hint">If you ignore nudges, Norte spaces them out by itself.</div>
-    <label><input id="voiceOn" type="checkbox"> Speak aloud</label>
-    <div class="hint">Off by default. The extension can’t tell if you have headphones on or are on a call. Turn it on only if you usually work with them.</div>
-    <label for="volume">Volume</label>
-    <input id="volume" type="range" min="0.1" max="1" step="0.1">
-    <button class="ghost" id="test" type="button">Test voice</button>
-  </fieldset>
-
-  <fieldset><legend>Your sites</legend>
-    <label for="work">Work</label>
-    <div class="hint">One per line. Switching between these doesn’t count as drift.</div>
-    <textarea id="work"></textarea>
-    <label for="dist">Distraction</label>
-    <div class="hint">One per line. Staying here for a while brings a nudge.</div>
-    <textarea id="dist"></textarea>
-  </fieldset>
-
-  <div class="act"><button id="save" type="button" class="cut"><span>Save</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span id="saved" role="status"></span></div>
-
-  <footer><a href="welcome.html" style="margin:0;font-size:15px">Show me around again</a><br>Norte, a UX Messy project</footer>
+  <header><h1><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.40" r="1.35"/><circle cx="16.80" cy="3.69" r="1.35"/><circle cx="20.31" cy="7.20" r="1.35"/><circle cx="21.60" cy="12.00" r="1.35"/><circle cx="20.31" cy="16.80" r="1.35"/><circle cx="16.80" cy="20.31" r="1.35"/><circle cx="12.00" cy="21.60" r="1.35"/><circle cx="7.20" cy="20.31" r="1.35"/><circle cx="3.69" cy="16.80" r="1.35"/><circle cx="2.40" cy="12.00" r="1.35" opacity=".35"/><circle cx="3.69" cy="7.20" r="1.35" opacity=".35"/><circle cx="7.20" cy="3.69" r="1.35" opacity=".35"/><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg>Settings</h1><p id="saved" role="status">Changes are saved as you make them.</p></header>
+  <main class="grid">
+  <section class="card"><h2>You</h2>
+    <label class="q" for="name">What should I call you?</label>
+    <input id="name" type="text" maxlength="40" placeholder="e.g. Sam" autocomplete="given-name">
+    <div class="q" id="hourL">When should I suggest closing the day?</div>
+    <div class="step" role="group" aria-labelledby="hourL"><button type="button" id="earlier" aria-label="Earlier">−</button><output id="hour" aria-live="polite"></output><button type="button" id="later" aria-label="Later">+</button></div>
+    <p class="hint">Only a small sign on the icon, once a day.</p>
+  </section>
+  <section class="card"><h2>Look</h2>
+    <div class="q" id="lookL">Colours</div>
+    <div class="seg" role="radiogroup" aria-labelledby="lookL"><label><input type="radio" name="look" value=""><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17Z" fill="currentColor"/></svg>Computer</span></label><label><input type="radio" name="look" value="light"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>Light</span></label><label><input type="radio" name="look" value="dark"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.300 8.300 0 0 1 9.500 4a8.300 8.300 0 1 0 10.500 10.500Z"/></svg>Dark</span></label></div>
+    <div class="q" id="textSizeL">Size of the small window</div>
+    <div class="seg" role="radiogroup" aria-labelledby="textSizeL"><label><input type="radio" name="textSize" value="1"><span>Small</span></label><label><input type="radio" name="textSize" value="2"><span>Medium</span></label><label><input type="radio" name="textSize" value="3"><span>Large</span></label></div>
+    <p class="hint">Computer follows the colours your computer uses.</p>
+  </section>
+  <section class="card wide"><h2>When you drift</h2>
+    <div class="q" id="sensL">How often should I ask?</div>
+    <div class="seg" role="radiogroup" aria-labelledby="sensL"><label><input type="radio" name="sens" value="1"><span>Rarely</span></label><label><input type="radio" name="sens" value="2"><span>Sometimes</span></label><label><input type="radio" name="sens" value="3"><span>Often</span></label></div>
+    <p class="hint">If you ignore the questions, Norte spaces them out by itself.</p>
+  </section>
+  <section class="card"><h2>Sites that pull you away</h2>
+    <ul class="sites" id="dist"></ul>
+    <form class="add" data-list="dist"><input type="text" aria-label="Add a site that pulls you away" placeholder="e.g. pinterest.com"><button>Add</button></form>
+    <p class="hint">If you stay in one of these for a while, I ask one short question.</p>
+  </section>
+  <section class="card"><h2>Sites you work in</h2>
+    <ul class="sites" id="work"></ul>
+    <form class="add" data-list="work"><input type="text" aria-label="Add a site you work in" placeholder="e.g. miro.com"><button>Add</button></form>
+    <p class="hint">Going from one of these to another doesn’t count as drifting.</p>
+  </section>
+  <section class="card wide"><h2>Help</h2><button class="soft" id="tips" type="button">Show me the tips again</button></section>
+  </main>
+  <footer>Norte, a UX Messy project</footer>
   <script type="module" src="options.js"></script>
 </body>
 </html>

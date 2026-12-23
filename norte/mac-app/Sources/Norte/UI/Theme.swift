@@ -44,10 +44,15 @@ enum Theme {
     static let dotOff = duo(0x8D86CC, 0x46625F)
     static let other = duo(0x5C5694, 0x6B857E)
 
-    static func display(_ size: CGFloat) -> Font { .system(size: size, weight: .bold) }
-    static func body(_ size: CGFloat = 13, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight) }
+    /// Tamanho de tudo: letras, botões e largura crescem juntos. A pessoa escolhe nas definições.
+    static var scale: CGFloat = 1.2
+    static func setScale(_ size: Int) { scale = size == 1 ? 1 : size == 3 ? 1.45 : 1.2 }
+    static func s(_ v: CGFloat) -> CGFloat { (v * scale).rounded() }
+
+    static func display(_ size: CGFloat) -> Font { .system(size: s(size), weight: .bold) }
+    static func body(_ size: CGFloat = 13, _ weight: Font.Weight = .regular) -> Font { .system(size: s(size), weight: weight) }
     static func mono(_ size: CGFloat = 10, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .monospaced)
+        .system(size: s(size), weight: weight, design: .monospaced)
     }
 }
 
@@ -69,7 +74,7 @@ struct NorteButtonStyle: ButtonStyle {
         configuration.label
             .font(font)
             .foregroundColor(fg)
-            .frame(maxWidth: .infinity, minHeight: kind == .quiet ? 26 : 34)
+            .frame(maxWidth: .infinity, minHeight: Theme.s(kind == .quiet ? 26 : 34))
             .background(RoundedRectangle(cornerRadius: 12).fill(bg).opacity(configuration.isPressed ? 0.8 : 1))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(kind == .ghost ? Theme.ink.opacity(0.3) : Color.clear))
             .contentShape(Rectangle())
@@ -123,7 +128,7 @@ struct CutButton: View {
             HStack(spacing: 0) {
                 if leading { iconPiece }
                 Text(title).font(Theme.body(13, .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 38)
+                    .frame(maxWidth: .infinity, minHeight: Theme.s(38))
                     .background(piece)
                 if !leading { iconPiece }
             }
@@ -136,14 +141,14 @@ struct CutButton: View {
         .accessibilityLabel(title)
     }
     private var piece: some View { RoundedRectangle(cornerRadius: 12).fill(soft ? Theme.press : Theme.brand) }
-    private var iconPiece: some View { icon.frame(width: 38, height: 38).background(piece) }
+    private var iconPiece: some View { icon.frame(width: Theme.s(38), height: Theme.s(38)).background(piece) }
     @ViewBuilder private var icon: some View {
         switch symbol {
-        case .mark: NorteMark(size: 22, color: Theme.onBrand)
-        case .arrow: Image(systemName: "arrow.right").font(.system(size: 13, weight: .bold))
-        case .check: Image(systemName: "checkmark").font(.system(size: 13, weight: .bold))
-        case .mute: Image(systemName: "speaker.slash").font(.system(size: 13, weight: .semibold))
-        case .stop: Image(systemName: "stop.fill").font(.system(size: 12, weight: .bold))
+        case .mark: NorteMark(size: Theme.s(22), color: Theme.onBrand)
+        case .arrow: Image(systemName: "arrow.right").font(.system(size: Theme.s(13), weight: .bold))
+        case .check: Image(systemName: "checkmark").font(.system(size: Theme.s(13), weight: .bold))
+        case .mute: Image(systemName: "speaker.slash").font(.system(size: Theme.s(13), weight: .semibold))
+        case .stop: Image(systemName: "stop.fill").font(.system(size: Theme.s(12), weight: .bold))
         }
     }
 }
@@ -161,7 +166,7 @@ struct ChipStyle: ButtonStyle {
         configuration.label
             .font(Theme.mono(12))
             .foregroundColor(selected ? Theme.bg : Theme.ink)
-            .frame(maxWidth: .infinity, minHeight: 28)
+            .frame(maxWidth: .infinity, minHeight: Theme.s(28))
             .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Theme.ink : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.ink.opacity(selected ? 0 : 0.14)))
             .contentShape(Rectangle())
@@ -176,9 +181,9 @@ struct IconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: Theme.s(11), weight: .semibold))
                 .foregroundColor(active ? Theme.ink : Theme.muted)
-                .frame(width: 28, height: 28)
+                .frame(width: Theme.s(28), height: Theme.s(28))
                 .background(RoundedRectangle(cornerRadius: 8).fill(active ? Theme.track : Color.clear))
                 .contentShape(Rectangle())
         }
@@ -198,7 +203,7 @@ struct Field: View {
             .font(Theme.body(13))
             .foregroundColor(Theme.ink)
             .padding(.horizontal, 10)
-            .frame(height: 34)
+            .frame(height: Theme.s(34))
             .background(RoundedRectangle(cornerRadius: 8).fill(Theme.field))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.ink.opacity(0.4)))
             .onSubmit(onSubmit)

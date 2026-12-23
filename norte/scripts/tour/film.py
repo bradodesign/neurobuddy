@@ -14,7 +14,7 @@ STATS = {"2026-11": {"activeDays": [2,3,4,5,6,9,10,12,13,16,17,18,20,24,25,26,27
   "nudges": {"drift": 21, "stuck": 6, "pause": 9}, "snoozes": 3, "plans": {"made": 17, "skipped": 1, "goals": 41}, "closes": {"count": 14, "goalsDone": 29, "withNextStep": 12}, "prompts": {"morning": 18, "close": 14}}}
 # A small stand-in for Chrome, so the real pages run with sample data and a clock we control.
 MOCK = """(() => { const top = window.top, T0 = new Date(2026, 11, 1, 10).getTime(), D = Date;
-  top.__S ??= { prefs: { name: 'Ana' }, stats: %s, focused: { date: '2026-12-01', minutes: 25, sessions: 1 } }; top.__off ??= 0;
+  top.__S ??= { prefs: { name: 'Ana', textSize: 1 }, stats: %s, focused: { date: '2026-12-01', minutes: 25, sessions: 1 } }; top.__off ??= 0;
   window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(T0 + top.__off); } static now() { return T0 + top.__off; } };
   const S = top.__S, clear = () => { top.__L = null; }, day = '2026-12-01', say = { nudgeBack: clear, plan: (m) => { S.plan = { date: day, goals: m.goals.filter(Boolean).map((text) => ({ text, done: false })), closed: false }; },
     start: (m) => { S.session = { task: m.task, minutes: m.minutes, endsAt: Date.now() + m.minutes * 6e4 }; } };

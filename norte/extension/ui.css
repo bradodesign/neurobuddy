@@ -16,7 +16,7 @@
   --display: "Bricolage Grotesque", system-ui, sans-serif;
   --mono: ui-monospace, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) { :root {
+:root[data-theme="dark"] {   /* look.js escolhe: o computador, ou a pessoa */
   color-scheme: dark;
   --bg: #0B191B; --surface: #12262A; --surface2: #183036;
   --fg: #F1EADF;            /* branco quente, nunca #FFF (halação) */
@@ -27,7 +27,7 @@
   --fig: #0F2124; --press: #2B5059; --soft-hover: #376570; --field: #0B1719; --voice: #6FD6CB;
   --brand: #B9B2F7; --brand-hover: #CFCAFB; --on-brand: #0B2227;
   --bd-strong: rgba(241,234,223,0.4); --ph: #8CA297;
-} }
+}
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--sans); }
 h1, h2, .task { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; }
 label { display: block; font: 500 13px/1.4 var(--sans); color: var(--mut); margin: 12px 0 6px; }
@@ -78,4 +78,21 @@ a:hover { color: var(--fg); }
 .day { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; }
 .day > div { background: var(--surface2); border-radius: 14px; padding: 12px 10px 10px; font-size: 13px; line-height: 1.25; }
 .day .num { display: block; height: 21px; margin: 0 0 8px; fill: var(--fg); }
+/* Escolher uma opção: peças que se tocam. A escolhida fica cheia. */
+.seg { display: flex; border: 0; margin: 0; padding: 0; min-width: 0; }
+.seg label { flex: 1 1 0; min-width: 0; margin: 0; cursor: pointer; position: relative; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; }
+.seg span { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 6px 8px; border-radius: 14px;
+  background: var(--press); color: var(--fg); font: 600 15px/1.2 var(--sans); text-align: center; }
+.seg svg { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.seg label:hover input:not(:checked) + span { background: var(--soft-hover); }
+.seg input:checked + span { background: var(--brand); color: var(--on-brand); }
+.seg input:focus-visible + span { outline: 3px solid var(--focus-text); outline-offset: 2px; position: relative; z-index: 1; }
+/* A dica: aponta para a peça de cima. */
+.tip { position: relative; margin: 14px 0 6px; padding: 14px; border-radius: 16px; background: var(--brand); color: var(--on-brand); text-align: left; }
+.tip::before { content: ""; position: absolute; left: 22px; top: -9px; border: 10px solid transparent; border-top: 0; border-bottom-color: var(--brand); }
+.tip b { display: block; font: 600 17px/1.2 var(--display); margin: 0 0 5px; } .tip p { margin: 0 0 12px; line-height: 1.4; }
+.tip .pair button { margin: 0; padding: 10px 8px; min-height: 42px; background: var(--on-brand); color: var(--brand); font-size: 14px; } .tip .pair button:hover { opacity: .88; }
+.tip .end { width: auto; margin: 10px 0 0; padding: 2px 0; background: none; color: inherit; font-weight: 500; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.tip button:focus-visible { outline-color: var(--on-brand); }
 [hidden] { display: none !important; }

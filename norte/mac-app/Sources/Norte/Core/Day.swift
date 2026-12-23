@@ -20,6 +20,20 @@ struct Carry: Codable {
     var open: String
 }
 
+/// Onde a pessoa ia: a última tarefa que parou a meio, hoje. Espelha extension/left.js.
+struct LeftOff: Codable {
+    var task: String
+    var at: Date
+    var left: Int      // minutos que faltavam
+    var date: String
+
+    /// Só serve no próprio dia, e se o objetivo ainda não ficou feito.
+    func isOpen(_ p: DayPlan?, now: Date) -> Bool {
+        guard date == DayLogic.key(now), p?.closed != true else { return false }
+        return !(p?.goals.contains { $0.text == task && $0.done } ?? false)
+    }
+}
+
 enum DayLogic {
     /// O dia só vira a esta hora: quem trabalha depois da meia-noite ainda está no mesmo dia. Igual a core.json → day.startHour.
     static let startHour = 5
@@ -75,13 +89,16 @@ enum DayLogic {
 final class DayStore {
     private let planKey = "norte.plan"
     private let carryKey = "norte.carry"
+    private let leftKey = "norte.left"
 
     var plan: DayPlan? { didSet { write(plan, planKey) } }
     var carry: Carry? { didSet { write(carry, carryKey) } }
+    var left: LeftOff? { didSet { write(left, leftKey) } }
 
     init() {
         plan = Self.read(planKey)
         carry = Self.read(carryKey)
+        left = Self.read(leftKey)
     }
 
     var today: DayPlan? { DayLogic.isToday(plan) ? plan : nil }

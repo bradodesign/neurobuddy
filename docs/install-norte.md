@@ -85,7 +85,7 @@ It does the same as in Chrome. The first time you share a month or send a photo,
 
 ## Lilac or dark
 
-Norte follows your computer. Light mode is lilac, dark mode is dark teal. To change it, change the mode of your computer.
+Norte follows your computer. Light mode is lilac, dark mode is dark teal. To choose one yourself, open **Settings**, **Look**. The size is there too.
 
 ## Update
 

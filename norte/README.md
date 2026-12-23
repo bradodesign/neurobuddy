@@ -58,7 +58,7 @@ flowchart LR
 | **Focus** | When you start a session | Task + time (25/40/60/90 min). Pick one of today's goals or type something else. Nudges when you drift, when you're stuck, and after 90 min without a break. |
 | **Close** | Whenever you want; from 17:00 (configurable) there's a quiet suggestion | Tick what got done, note what's still open and write **tomorrow's first step**. You see where the time went. |
 
-Nothing pops up in a window by itself. Start and Close suggestions appear once a day, on the icon only (and as voice, if you turn it on).
+Nothing pops up in a window by itself. Start and Close suggestions appear once a day, on the icon only.
 
 ### What happens during a session
 
@@ -112,12 +112,13 @@ shared/core.json         thresholds, timings and phrases: SINGLE SOURCE for both
 scripts/sync.sh          copies core.json to the extension and the app (run after editing it)
 extension/
   drift.js day.js context.js stats.js   pure logic (tested in Node)
+  tips.js left.js prefs.js look.js       first-time tips, where you stopped, settings, light and dark
   background.js                          connects Chrome and Firefox to the logic
   popup.* options.* report.* ui.css  avatar.js notes.js share.js code.js      interface (report = your month)
   fonts/ woman-*.webp                    letters and illustration, kept inside
 mac-app/Sources/Norte/
   Core/    Core, DriftEngine, ContextEngine, Day, Phrases, Prefs, Stats, WeekHistory
-  UI/      MenuBar, Views, Panels, Dialogs, PrefsView, Theme
+  UI/      MenuBar, Views, Controls, Panels, PrefsView, Theme
   Output/  Notifier (ambient → voice → notification), Voice, VoiceBank, ContextReader, HotKey
   App/     AppDelegate, NorteModel
 shared/voice-lines.json  lines to render as audio
@@ -135,7 +136,9 @@ sh scripts/build_app.sh ~/Applications  # build Norte.app
 sh scripts/make_dmg.sh                  # dist/Norte-<version>.dmg to share
 ```
 
-## Voices (optional)
+## Voices (off for now)
+
+Norte does not speak in version 1.0: the system voices did not sound good enough. The code stays, behind `VOICE_READY` in `extension/voice.js` and `Prefs.voiceReady` in the Mac app. To turn it back on in Chrome, also add the `tts` and `offscreen` permissions to the manifest.
 
 111 short lines in `shared/voice-lines.json`, in 9 kinds (drift, stuck, break, end of session, good morning, goal done, all done, suggest closing, day closed). No name and no task: the task shows on the card. The apps pick a clip at random without repeating until all have been used. Without clips, Norte uses the system voice.
 

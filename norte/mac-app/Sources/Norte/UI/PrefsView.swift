@@ -1,138 +1,127 @@
-import AVFoundation
 import AppKit
 import SwiftUI
 
-/// Preferências no estilo do Norte (substitui a janela cinzenta da v0.4).
+/// As definições, com as mesmas peças do resto do Norte. Cada mudança fica guardada logo, e vê-se logo.
 struct PrefsView: View {
     @EnvironmentObject var m: NorteModel
-    @State private var draft = Prefs()
-    @State private var loaded = false
-    @State private var voice = Voice()
     var close: () -> Void = {}
 
-    private let days: [(Int, String)] = [(2, "S"), (3, "T"), (4, "Q"), (5, "Q"), (6, "S"), (7, "S"), (1, "D")]
-    private var voices: [AVSpeechSynthesisVoice] { Voice.ptVoices() }
+    private let days: [(Int, String, String)] = [(2, "M", "Monday"), (3, "T", "Tuesday"), (4, "W", "Wednesday"), (5, "T", "Thursday"),
+                                                 (6, "F", "Friday"), (7, "S", "Saturday"), (1, "S", "Sunday")]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Eyebrow("Norte · UX Messy", color: Theme.focusText)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    NorteMark(size: Theme.s(28), color: Theme.ink)
                     Text("Settings").font(Theme.display(26))
                 }
+                .padding(.bottom, 6)
+                Text("Changes are saved as you make them.").muted()
 
-                section("What should I call you?") {
-                    Field(placeholder: "e.g. Sam", text: $draft.name)
+                section("You") {
+                    Text("What should I call you?")
+                    Field(placeholder: "e.g. Sam", text: bind(\.name))
                 }
-
-                section("Nudges") {
-                    Toggle("Talk to me (voice)", isOn: $draft.voiceOn)
-                    Toggle("Headphones only (asks the first time for each Bluetooth device)", isOn: $draft.headphonesOnly)
-                    HStack {
-                        Text("Volume").muted()
-                        Slider(value: $draft.volume, in: 0.1...1)
-                    }
-                    Picker("System voice (when there are no recorded voices)", selection: voiceBinding) {
-                        Text("Default").tag("")
-                        ForEach(voices, id: \.identifier) { v in Text(v.name).tag(v.identifier) }
-                    }
-                    HStack(spacing: 8) {
-                        Button("Test voice") {
-                            voice.speak(Phrases.say(.stuck, name: draft.name), voiceID: draft.voiceID, volume: draft.volume)
-                        }.norte(.ghost).frame(width: 120)
-                        if !(draft.btHeadphones ?? [:]).isEmpty {
-                            Button("Forget Bluetooth devices") { draft.btHeadphones = [:] }.norte(.quiet)
-                        }
-                    }
-                    Toggle("Also show a system notification", isOn: $draft.banner)
+                section("Look") {
+                    Text("Colours")
+                    Choice("Colours", [.init("", "Match my Mac", symbol: "circle.lefthalf.filled"), .init("light", "Light", symbol: "sun.max"),
+                                       .init("dark", "Dark", symbol: "moon")], look)
+                    Text("Size of everything").padding(.top, 4)
+                    Choice("Size of everything", [.init(1, "Small"), .init(2, "Medium"), .init(3, "Large")], textSize)
                 }
-
-                section("How often Norte speaks") {
-                    Picker("", selection: $draft.sensitivity) {
-                        Text("Rarely").tag(1)
-                        Text("In between").tag(2)
-                        Text("Early").tag(3)
-                    }
-                    .pickerStyle(.segmented).labelsHidden()
-                    Text("If you ignore nudges, Norte spaces them out by itself.").muted(11)
+                section("When you drift") {
+                    Text("How often should I ask?")
+                    Choice("How often should I ask?", [.init(1, "Rarely"), .init(2, "Sometimes"), .init(3, "Often")], bind(\.sensitivity))
+                    hint("If you ignore the questions, Norte spaces them out by itself.")
+                    Toggle("Also show a macOS notification", isOn: bind(\.banner))
                 }
-
-                section("Workdays") {
-                    HStack(spacing: 6) {
-                        ForEach(days, id: \.0) { d in
-                            Button(d.1) { toggleDay(d.0) }
-                                .buttonStyle(ChipStyle(selected: workdays.contains(d.0)))
-                                .accessibilityLabel(dayName(d.0))
-                        }
+                section("Your day") {
+                    Text("Workdays")
+                    HStack(spacing: 0) {
+                        ForEach(days, id: \.0) { d in day(d) }
                     }
-                    Text("On other days there's no Start and no suggestions. The widget is still available.").muted(11)
-                    Picker("Suggest closing the day from", selection: closeHourBinding) {
-                        ForEach(12...22, id: \.self) { h in Text("\(h)h").tag(h) }
+                    hint("On other days Norte doesn't ask you to plan. You can still use it.")
+                    Text("Suggest closing the day from").padding(.top, 4)
+                    HourStepper(label: "Suggest closing the day from", hour: closeHour, range: 12...22)
+                }
+                section("What Norte sees") {
+                    Toggle("Read the title of the front window", isOn: readTitles)
+                    hint("It is read in the moment and forgotten. Only minutes per goal stay, on this Mac.")
+                    if m.prefs.readTitlesValue && !m.titlesAllowed {
+                        Text("macOS still has to allow it. After an update, it may ask again.")
+                            .font(Theme.body(13, .semibold)).fixedSize(horizontal: false, vertical: true)
+                        Button("Open macOS Settings") { ContextReader.requestTrust(); ContextReader.openAccessibilitySettings() }.norte(.soft)
                     }
+                    Button("Choose what's work and what distracts") { m.reclassify(); close() }.norte(.soft)
                 }
-
-                section("Context") {
-                    Toggle("Read the title of the front window", isOn: readTitlesBinding)
-                    HStack(spacing: 8) {
-                        Circle().fill(m.titlesAllowed ? Theme.focus : Theme.other).frame(width: 8, height: 8)
-                        Text(m.titlesAllowed ? "Accessibility permission on" : "Accessibility permission missing").font(Theme.body(12))
-                        Spacer()
-                        if !m.titlesAllowed {
-                            Button("Open Settings") { ContextReader.requestTrust(); ContextReader.openAccessibilitySettings() }
-                                .norte(.ghost).frame(width: 140)
-                        }
-                    }
-                    Text("The title is read in the moment and forgotten. At the end of the day, only minutes per goal remain. After each Norte update, macOS may ask you to turn the permission on again.")
-                        .muted(11).fixedSize(horizontal: false, vertical: true)
-                    Button("Show me around again") { m.showTour(); close() }.norte(.quiet).frame(width: 160)
-                    Button("Classify apps…") { m.reclassify(); close() }.norte(.quiet).frame(width: 160)
+                section("Help") {
+                    Button("Show me the tips again") { m.showTips(); close() }.norte(.soft)
                 }
-
-                HStack(spacing: 8) {
-                    Button { m.setPrefs(draft); close() } label: { Text("Save") }.norte(.primary)
-                    Button("Cancel") { close() }.norte(.ghost)
-                }
-                Text("Norte v\(Core.shared.version) · a UX Messy project").font(Theme.mono(10)).foregroundColor(Theme.muted)
+                Text("Norte v\(Core.shared.version), a UX Messy project").muted().padding(.top, 6)
             }
-            .padding(28)
-            .frame(width: 460, alignment: .leading)
+            .padding(Theme.s(22))
         }
-        .frame(width: 460, height: 640)
+        .frame(width: Theme.s(430))
+        .frame(minHeight: 420, maxHeight: .infinity)
         .background(Theme.bg)
         .foregroundColor(Theme.ink)
-        .toggleStyle(.switch)
-        .tint(Theme.focus)
-        .onAppear { if !loaded { draft = m.prefs; loaded = true } }
+        .font(Theme.body(14))
+        .toggleStyle(NorteSwitch())
+        .id(m.prefs.textSizeValue)
     }
 
     @ViewBuilder private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Eyebrow(title)
+        VStack(alignment: .leading, spacing: 9) {
+            Text(title).font(Theme.display(18))
             content()
         }
-        .font(Theme.body(13))
+        .padding(Theme.s(16))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Theme.surface2))
     }
 
-    private var workdays: Set<Int> { draft.workdaysValue }
-    private func toggleDay(_ d: Int) {
-        var s = workdays
-        if s.contains(d) { s.remove(d) } else { s.insert(d) }
-        draft.workdays = s.sorted()
-    }
-    private func dayName(_ d: Int) -> String {
-        ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][max(0, min(6, d - 1))]
+    private func hint(_ t: String) -> some View { Text(t).muted().fixedSize(horizontal: false, vertical: true) }
+
+    private func day(_ d: (Int, String, String)) -> some View {
+        let on = m.prefs.workdaysValue.contains(d.0)
+        return Button {
+            var s = m.prefs.workdaysValue
+            if on { s.remove(d.0) } else { s.insert(d.0) }
+            change { $0.workdays = s.sorted() }
+        } label: {
+            Text(d.1).font(Theme.body(13, .semibold))
+                .foregroundColor(on ? Theme.onBrand : Theme.ink)
+                .frame(maxWidth: .infinity, minHeight: Theme.s(34))
+                .background(RoundedRectangle(cornerRadius: 12).fill(on ? Theme.brand : Theme.press))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(d.2)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    private var voiceBinding: Binding<String> {
-        Binding(get: { draft.voiceID ?? "" }, set: { draft.voiceID = $0.isEmpty ? nil : $0 })
+    private func change(_ edit: (inout Prefs) -> Void) {
+        var p = m.prefs
+        edit(&p)
+        m.setPrefs(p)
     }
-    private var closeHourBinding: Binding<Int> {
-        Binding(get: { draft.closeHourValue }, set: { draft.closeHour = $0 })
+    private func bind<T>(_ key: WritableKeyPath<Prefs, T>) -> Binding<T> {
+        Binding(get: { m.prefs[keyPath: key] }, set: { v in change { $0[keyPath: key] = v } })
     }
-    private var readTitlesBinding: Binding<Bool> {
-        Binding(get: { draft.readTitlesValue }, set: {
-            draft.readTitles = $0
-            if $0 && !m.titlesAllowed { ContextReader.requestTrust() }
+    private var look: Binding<String> {
+        Binding(get: { m.prefs.look ?? "" }, set: { v in change { $0.look = v.isEmpty ? nil : v } })
+    }
+    private var textSize: Binding<Int> {
+        Binding(get: { m.prefs.textSizeValue }, set: { v in change { $0.textSize = v } })
+    }
+    private var closeHour: Binding<Int> {
+        Binding(get: { m.prefs.closeHourValue }, set: { v in change { $0.closeHour = v } })
+    }
+    private var readTitles: Binding<Bool> {
+        Binding(get: { m.prefs.readTitlesValue }, set: { v in
+            change { $0.readTitles = v }
+            if v && !m.titlesAllowed { ContextReader.requestTrust() }
         })
     }
 }
@@ -143,8 +132,8 @@ final class PrefsWindow {
 
     func show(model: NorteModel) {
         if let w = window { w.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true); return }
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 640),
-                         styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Theme.s(430), height: min(760, (NSScreen.main?.visibleFrame.height ?? 800) - 60)),
+                         styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
         w.isReleasedWhenClosed = false

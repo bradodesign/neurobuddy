@@ -45,7 +45,7 @@ struct RunningApp: Identifiable {
 /// Estado e regras do Norte. As vistas (UI/Views.swift) só leem isto e chamam as ações.
 /// Modos do dia: Arranque → Foco → Fecho. O Fecho de hoje alimenta o Arranque de amanhã.
 final class NorteModel: ObservableObject {
-    enum Screen { case onboarding, tour, permission, morning, idle, focus, close, classify, week }
+    enum Screen { case onboarding, setupApps, permission, morning, idle, focus, close, classify, week }
 
     @Published var prefs = Prefs.load()
     @Published private(set) var session: FocusSession?
@@ -59,7 +59,6 @@ final class NorteModel: ObservableObject {
     @Published private(set) var now = Date()
     @Published private var onboardingStep = 0
     @Published private var classifying = false
-    @Published private var touringAgain = false
     @Published private var morningLaterDay: String?
     @Published private(set) var titlesAllowed = ContextReader.trusted
     @Published private(set) var ledger = TimeLedger.load(today: DayLogic.key())
@@ -88,6 +87,7 @@ final class NorteModel: ObservableObject {
 
     init() {
         engine.level = prefs.sensitivity
+        Theme.setScale(prefs.textSizeValue)
         restoreSession()
         rebuildContext()
     }
@@ -98,10 +98,8 @@ final class NorteModel: ObservableObject {
 
     var screen: Screen {
         if !prefs.onboarded {
-            if onboardingStep == 0 { return .onboarding }
-            return onboardingStep <= Self.tourSteps ? .tour : .permission
+            return onboardingStep == 0 ? .onboarding : onboardingStep == 1 ? .setupApps : .permission
         }
-        if touringAgain { return .tour }
         if classifying { return .classify }
         if showWeek { return .week }
         if showClose { return .close }
@@ -163,36 +161,68 @@ final class NorteModel: ObservableObject {
         onboardingStep = 1
     }
 
-    // A visita guiada: o tempo, o aviso, e onde o Norte vive. Reabre-se nas definições.
-    static let tourSteps = 3
-    var tourStep: Int { max(1, onboardingStep) }
-
-    func tourNext() {
-        if touringAgain && onboardingStep >= Self.tourSteps { endTour(); return }
-        onboardingStep += 1
+    /// Das apps abertas, quais distraem.
+    func saveSetupApps(_ classes: [String: AppClass]) {
+        prefs.classes.merge(classes) { _, new in new }
+        prefs.save()
+        onboardingStep = 2
     }
 
-    /// Na primeira vez, o passo antes da visita é o nome.
-    func tourBack() {
-        if touringAgain && onboardingStep <= 1 { endTour(); return }
-        onboardingStep -= 1
+    // MARK: dicas, no sítio onde se mexe
+
+    enum Tip: String, CaseIterable {
+        case goals, task, minutes, ring, hide
+        var title: String {
+            switch self {
+            case .goals: return "Start here"
+            case .task: return "Say what you are doing now"
+            case .minutes: return "Choose how long"
+            case .ring: return "These dots are your time"
+            case .hide: return "You don't need to look at me"
+            }
+        }
+        var text: String {
+            switch self {
+            case .goals: return "Write one thing you want to do today. One is enough. For example: Write the brief."
+            case .task: return "Press one of today's goals, or write something else."
+            case .minutes: return "Then press Start. If you are not sure, take the shortest one."
+            case .ring: return "They go out one by one. When they are all out, I ask if it's done. If you drift before that, I ask one short question."
+            case .hide: return "The minus makes me one line. The cross hides me: only the compass and the minutes stay at the top of the screen. Press the compass to bring me back."
+            }
+        }
     }
 
-    func endTour() {
-        if touringAgain { touringAgain = false; onboardingStep = 0 } else { onboardingStep = Self.tourSteps + 1 }
+    /// A dica deste momento: a primeira que ainda não foi vista, no ecrã onde faz sentido.
+    var tip: Tip? {
+        guard let seen = prefs.tips else { return nil }
+        let here: [Tip]
+        switch screen {
+        case .morning: here = [.goals]
+        case .idle: here = [.task, .minutes]
+        case .focus: here = [.ring, .hide]
+        default: here = []
+        }
+        return here.first { !seen.contains($0.rawValue) }
     }
 
-    func showTour() {
-        guard prefs.onboarded else { return }
-        onboardingStep = 1
-        touringAgain = true
+    func tipDone(_ t: Tip) {
+        guard var seen = prefs.tips, !seen.contains(t.rawValue) else { return }
+        seen.append(t.rawValue)
+        prefs.tips = Tip.allCases.allSatisfy { seen.contains($0.rawValue) } ? nil : seen
+        prefs.save()
+    }
+
+    func endTips() { prefs.tips = nil; prefs.save() }
+
+    func showTips() {
+        prefs.tips = []
+        prefs.save()
         size = .large
     }
 
-    func setSensitivity(_ level: Int) {
-        prefs.sensitivity = level
-        prefs.save()
-        engine.level = level
+    /// Claro, escuro, ou como o Mac.
+    func applyLook() {
+        NSApp.appearance = prefs.look == "light" ? NSAppearance(named: .aqua) : prefs.look == "dark" ? NSAppearance(named: .darkAqua) : nil
     }
 
     /// Passo da permissão: ler o título da janela (para perceber o tema, não só a app).
@@ -211,6 +241,7 @@ final class NorteModel: ObservableObject {
 
     private func finishOnboarding() {
         prefs.onboarded = true
+        prefs.tips = []      // começam as dicas
         prefs.save()
         onboardingStep = 0
     }
@@ -241,14 +272,17 @@ final class NorteModel: ObservableObject {
     func cancelClassify() { classifying = false }
 
     func setPrefs(_ p: Prefs) {
+        Theme.setScale(p.textSizeValue)
         prefs = p
         prefs.save()
         engine.level = p.sensitivity
+        applyLook()
     }
 
     // MARK: Arranque
 
     func startDay(_ goals: [String]) {
+        tipDone(.goals)
         let p = DayLogic.newPlan(goals, now: now)
         day.plan = p
         stats.record(.plan(goals: p.goals.count))
@@ -317,9 +351,11 @@ final class NorteModel: ObservableObject {
     // MARK: Foco
 
     func start(task: String, minutes: Int) {
+        tipDone(.task); tipDone(.minutes)
         let t = Date()
         let s = FocusSession(task: task, minutes: minutes, startedAt: t, endsAt: t.addingTimeInterval(Double(minutes) * 60))
         session = s
+        day.left = nil
         saveSession()
         engine.reset(now: t)
         otherGoalWatcher.reset()
@@ -334,7 +370,22 @@ final class NorteModel: ObservableObject {
         endSession()
     }
 
+    /// O que ficou a meio hoje, para continuar daí.
+    var left: LeftOff? {
+        guard let l = day.left, l.isOpen(plan, now: now) else { return nil }
+        return l
+    }
+
+    func carryOn() {
+        guard let l = left else { return }
+        start(task: l.task, minutes: l.left >= 5 ? l.left : Core.shared.session.defaultMinutes)
+    }
+
     private func endSession() {
+        if let s = session {
+            let t = Date()
+            day.left = LeftOff(task: s.task, at: min(t, s.endsAt), left: max(0, Int(s.endsAt.timeIntervalSince(t) / 60)), date: DayLogic.key(t))
+        }
         session = nil
         saveSession()
         rebuildContext()
@@ -366,6 +417,7 @@ final class NorteModel: ObservableObject {
             session = s
             engine.reset()
         } else {
+            day.left = LeftOff(task: s.task, at: s.endsAt, left: 0, date: DayLogic.key(s.endsAt))
             UserDefaults.standard.removeObject(forKey: Self.sessionKey)
         }
     }
@@ -384,6 +436,7 @@ final class NorteModel: ObservableObject {
         day.plan = p
         day.carry = carry
         endSession()
+        day.left = nil
         showClose = false
         stats.record(.close(goalsDone: p.goals.filter(\.done).count, nextStep: !carry.nextStep.isEmpty))
         let text = carry.nextStep.isEmpty
@@ -414,6 +467,7 @@ final class NorteModel: ObservableObject {
     /// "It's done": se a tarefa era um objetivo de hoje, fica feito.
     func nudgeDone(_ task: String) {
         nudge = nil
+        day.left = nil
         if let i = goals.firstIndex(where: { $0.text == task && !$0.done }) { toggleGoal(i) }
     }
 
@@ -466,7 +520,7 @@ final class NorteModel: ObservableObject {
         nudge = nil
         let prev = StatsStore.previousMonthKey()
         let month = stats.months[prev] != nil ? prev : StatsStore.monthKey()
-        let settings = ["sensibilidade": String(prefs.sensitivity), "voz": prefs.voiceOn ? "on" : "off",
+        let settings = ["sensibilidade": String(prefs.sensitivity), "voz": prefs.speaks ? "on" : "off",
                         "fechoAs": String(prefs.closeHourValue), "titulos": prefs.readTitlesValue && titlesAllowed ? "on" : "off"]
         if stats.export(month: month, settings: settings) == nil {
             nudge = Nudge(kind: .info, text: "Couldn't save the report.")
@@ -545,6 +599,7 @@ final class NorteModel: ObservableObject {
     func tick() {
         now = Date()
         if ledger.date != DayLogic.key(now) { ledger = TimeLedger(date: DayLogic.key(now)); forgotWatcher.reset() }
+        if let l = day.left, l.date != DayLogic.key(now) { day.left = nil }   // só serve no próprio dia
         week.record(ledger, goals: goals)
         dayCheck()
         guard let s = session else { return }

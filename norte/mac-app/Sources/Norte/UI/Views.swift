@@ -1,17 +1,17 @@
 import SwiftUI
 
 // Ecrãs do widget (desenho: canvas "Norte — painel e avisos v0.4").
-// Largura fixa de 280; a altura acompanha o conteúdo.
+// Largura fixa de 280 vezes o tamanho escolhido; a altura acompanha o conteúdo.
 
 struct WidgetRoot: View {
     @EnvironmentObject var m: NorteModel
     var body: some View {
         Group {
-            if m.collapsed && ![NorteModel.Screen.onboarding, .tour, .permission, .classify].contains(m.screen) {
+            if m.collapsed && ![NorteModel.Screen.onboarding, .setupApps, .permission, .classify].contains(m.screen) {
                 VStack(alignment: .trailing, spacing: 0) {
                     if let n = m.nudge {
                         SmallNudge(n: n).id(n.id)
-                            .padding(.horizontal, 12).padding(.vertical, 8).frame(width: 300)
+                            .padding(.horizontal, 12).padding(.vertical, 8).frame(width: Theme.s(300))
                             .background(RoundedRectangle(cornerRadius: 18).fill(Theme.surface))
                             .foregroundColor(Theme.ink)
                     }
@@ -25,12 +25,13 @@ struct WidgetRoot: View {
             }
         }
         .fixedSize()
+        .id(m.prefs.textSizeValue)   // mudar o tamanho redesenha tudo
     }
 
     @ViewBuilder private var screen: some View {
         switch m.screen {
         case .onboarding: OnboardingName()
-        case .tour: TourView().id(m.tourStep)
+        case .setupApps: SetupApps()
         case .permission: PermissionView()
         case .classify: OnboardingApps()
         case .morning: MorningView()
@@ -50,7 +51,7 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) { content }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .frame(width: width, alignment: .leading)
+            .frame(width: Theme.s(width), alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16).fill(Theme.surface))
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
@@ -86,9 +87,11 @@ struct Footer: View {
                     ContextReader.openAccessibilitySettings()
                 }
             }
-            IconButton(symbol: "headphones",
-                       label: m.prefs.voiceOn ? "Audio nudges: on" : "Audio nudges: off",
-                       active: m.prefs.voiceOn) { m.toggleVoice() }
+            if Prefs.voiceReady {
+                IconButton(symbol: "headphones",
+                           label: m.prefs.voiceOn ? "Audio nudges: on" : "Audio nudges: off",
+                           active: m.prefs.voiceOn) { m.toggleVoice() }
+            }
             IconButton(symbol: "chart.bar", label: "Your week") { m.openWeek() }
             IconButton(symbol: "gearshape", label: "Settings") { m.openPrefs?() }
         }
@@ -101,7 +104,7 @@ struct OnboardingName: View {
     @EnvironmentObject var m: NorteModel
     @State private var name = ""
     var body: some View {
-        Eyebrow("Norte · UX Messy", color: Theme.focusText)
+        Eyebrow("Setting up · 1 of 3", color: Theme.focusText)
         Text("Hi. What should I call you?").font(Theme.display(20)).fixedSize(horizontal: false, vertical: true)
         Text("Norte uses your name in what it says to you. Everything stays on this Mac.")
             .muted().fixedSize(horizontal: false, vertical: true)
@@ -111,106 +114,97 @@ struct OnboardingName: View {
     }
 }
 
-/// A visita: um exemplo por passo, onde se pode carregar. Nada disto é uma sessão a sério.
-struct TourView: View {
+/// Segundo passo: das apps abertas, quais distraem. O resto fica com o palpite do Norte.
+struct SetupApps: View {
     @EnvironmentObject var m: NorteModel
-    @State private var left = 25
-    @State private var reply = ""
+    @State private var apps: [RunningApp] = []
+    @State private var pulls: Set<String> = []
 
     var body: some View {
-        HStack {
-            Segments(total: NorteModel.tourSteps, done: m.tourStep)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Step \(m.tourStep) of \(NorteModel.tourSteps)")
-            Spacer()
-            Button("Skip the tour") { m.endTour() }
-                .buttonStyle(.plain).font(Theme.body(12)).foregroundColor(Theme.ink)
-        }
-        switch m.tourStep {
-        case 1: time
-        case 2: drift
-        default: place
-        }
-        HStack(spacing: 0) {
-            Button("Back") { m.tourBack() }.norte(.soft)
-            Button("Next") { m.tourNext() }.norte(.solid)
-        }
-    }
-
-    private func title(_ t: String) -> some View {
-        Text(t).font(Theme.display(20)).fixedSize(horizontal: false, vertical: true)
-    }
-    private func line(_ t: String) -> some View {
-        Text(t).muted(13).fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder private var time: some View {
-        title("The dots are the time you have left.")
-        ZStack {
-            Ring(progress: Double(left) / 25, size: 132, line: 7)
-            VStack(spacing: 8) {
-                DotNumber(text: "\(left)", cell: 5.6)
-                Text("min left").font(Theme.body(12, .semibold))
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Example: \(left) of 25 minutes left")
-        line(left > 0 ? "They start full and go out one by one. When they're all out, I ask if it's done." : "The session is over. I'd ask: is it done?")
-        Button(left > 0 ? "Let 5 minutes go by" : "Start again") { left = left > 0 ? left - 5 : 25 }.norte(.soft)
-    }
-
-    @ViewBuilder private var drift: some View {
-        title("One short question. Then I wait.")
-        line("Say you end up watching videos. I'd ask this. Try an answer.")
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Still on Write the brief?").font(Theme.body(14, .semibold))
+        Eyebrow("Setting up · 2 of 3", color: Theme.focusText)
+        Text("Which of these pull you away?").font(Theme.display(18)).fixedSize(horizontal: false, vertical: true)
+        Text("These are the apps open now. If you stay in one of them for a while, I ask one short question.")
+            .muted().fixedSize(horizontal: false, vertical: true)
+        ScrollView {
             VStack(spacing: 0) {
-                Button("Going back") { reply = "Good. The time never stopped." }.norte(.solid)
-                HStack(spacing: 0) {
-                    Button("It's part of it") { reply = "Then I won't ask about that again." }.norte(.soft)
-                    Button("Switched") { reply = "Then this session ends, and you start another." }.norte(.soft)
+                ForEach(apps) { a in
+                    Toggle(isOn: Binding(get: { pulls.contains(a.id) }, set: { if $0 { pulls.insert(a.id) } else { pulls.remove(a.id) } })) {
+                        Text(a.name).font(Theme.body(13)).lineLimit(1)
+                    }
+                    .toggleStyle(NorteSwitch())
+                    .padding(.vertical, Theme.s(5))
                 }
             }
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.track))
-        if !reply.isEmpty { Text(reply).font(Theme.body(13, .semibold)).fixedSize(horizontal: false, vertical: true) }
-        line("How often should I speak?")
-        Picker("How often should I speak?", selection: Binding(get: { m.prefs.sensitivity }, set: { m.setSensitivity($0) })) {
-            Text("Rarely").tag(1)
-            Text("In between").tag(2)
-            Text("Early").tag(3)
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        .frame(height: min(Theme.s(230), CGFloat(max(apps.count, 1)) * Theme.s(36)))
+        Button { save() } label: { Text("Continue") }.norte(.primary)
+            .onAppear {
+                apps = m.runningApps()
+                pulls = Set(apps.map(\.id).filter { m.prefs.cls(for: $0) == .distraction })
+            }
     }
 
-    @ViewBuilder private var place: some View {
-        title("I live in the menu bar.")
-        HStack(spacing: 10) {
-            Spacer()
-            HStack(spacing: 5) {
-                NorteMark(size: 16, color: Theme.ink)
-                Text("24 min").font(Theme.body(12, .semibold))
+    private func save() {
+        var out: [String: AppClass] = [:]
+        for a in apps {
+            let was = m.prefs.cls(for: a.id)
+            out[a.id] = pulls.contains(a.id) ? .distraction : was == .distraction ? .depends : was
+        }
+        m.saveSetupApps(out)
+    }
+}
+
+/// Uma dica, encostada ao sítio onde se mexe. Só uma de cada vez, e só enquanto a pessoa faz a coisa a sério.
+struct TipBubble: View {
+    @EnvironmentObject var m: NorteModel
+    let tip: NorteModel.Tip
+    var arrow: HorizontalAlignment = .leading
+    var example: (() -> Void)? = nil
+
+    var body: some View {
+        if m.tip == tip {
+            VStack(alignment: arrow, spacing: 0) {
+                TipArrow().fill(Theme.brand).frame(width: Theme.s(18), height: Theme.s(9)).padding(.horizontal, Theme.s(18))
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(tip.title).font(Theme.body(14, .bold)).fixedSize(horizontal: false, vertical: true)
+                    Text(tip.text).font(Theme.body(13)).fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 0) {
+                        if let example { Button("Use an example") { example() }.buttonStyle(TipButton()) }
+                        Button("Got it") { m.tipDone(tip) }.buttonStyle(TipButton())
+                    }
+                    Button("No more tips") { m.endTips() }
+                        .buttonStyle(.plain).font(Theme.body(12)).underline()
+                }
+                .padding(Theme.s(12))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Theme.brand))
             }
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.focus, lineWidth: 2))
-            Image(systemName: "wifi").font(.system(size: 12)).foregroundColor(Theme.muted)
-            Image(systemName: "battery.75").font(.system(size: 13)).foregroundColor(Theme.muted)
+            .foregroundColor(Theme.onBrand)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Tip")
         }
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.surface2))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Example: the top of the screen, with Norte's compass and 24 minutes left")
-        line("Look for the compass at the top of your screen. Beside it are the minutes left.")
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Large: this window", systemImage: "rectangle.portrait")
-            Label("Small: one line. Press the minus.", systemImage: "minus")
-            Label("Hidden: only the compass. Press the cross.", systemImage: "xmark")
+    }
+}
+
+private struct TipArrow: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: r.minX, y: r.maxY + 1))
+            p.addLine(to: CGPoint(x: r.midX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY + 1))
+            p.closeSubpath()
         }
-        .font(Theme.body(13))
-        line("Press the compass to bring me back.")
+    }
+}
+
+private struct TipButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Theme.body(13, .semibold))
+            .foregroundColor(Theme.brand)
+            .frame(maxWidth: .infinity, minHeight: Theme.s(32))
+            .background(RoundedRectangle(cornerRadius: 11).fill(Theme.onBrand).opacity(configuration.isPressed ? 0.8 : 1))
+            .contentShape(Rectangle())
     }
 }
 
@@ -239,17 +233,13 @@ struct OnboardingApps: View {
                 ForEach(apps) { a in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(a.name).font(Theme.body(12, .semibold)).lineLimit(1)
-                        Picker(a.name, selection: binding(a.id)) {
-                            ForEach(AppClass.allCases, id: \.self) { c in Text(c.short).tag(c) }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
+                        Choice(a.name, AppClass.allCases.map { .init($0, $0.short) }, binding(a.id))
                     }
                     .padding(.vertical, 2)
                 }
             }
         }
-        .frame(height: min(300, CGFloat(max(apps.count, 1)) * 52))
+        .frame(height: min(Theme.s(300), CGFloat(max(apps.count, 1)) * Theme.s(62)))
         Button { m.saveClasses(classes) } label: { Text("Save") }.norte(.primary)
         Button("Cancel") { m.cancelClassify() }.norte(.quiet)
             .onAppear {
@@ -288,11 +278,12 @@ struct MorningView: View {
             ForEach(goals.indices, id: \.self) { i in
                 HStack(spacing: 8) {
                     Text(String(format: "%02d", i + 1)).font(Theme.mono(12))
-                        .foregroundColor(i == 0 ? Theme.focusText : Theme.muted).frame(width: 20, alignment: .leading)
+                        .foregroundColor(i == 0 ? Theme.focusText : Theme.muted).frame(width: Theme.s(20), alignment: .leading)
                     Field(placeholder: i == 0 ? "Goal 1" : "Optional", text: $goals[i])
                 }
             }
         }
+        TipBubble(tip: .goals) { goals[0] = "Write the brief" }
         Text("The order is the priority. Only three, on purpose.").muted(11)
         CutButton(symbol: .arrow, title: "Start the day") { m.startDay(goals) }
         HStack(spacing: 0) {
@@ -312,7 +303,7 @@ struct MorningView: View {
 struct PermissionView: View {
     @EnvironmentObject var m: NorteModel
     var body: some View {
-        Eyebrow("Last step", color: Theme.focusText)
+        Eyebrow("Setting up · 3 of 3", color: Theme.focusText)
         Text("Can I read the title of the front window?").font(Theme.display(18)).fixedSize(horizontal: false, vertical: true)
         Text("That way I understand the topic, not just the app. E.g. \"NeuroBuddy Benchmarking – Claude\" in the browser counts as work on the right task, and YouTube doesn't.")
             .muted().fixedSize(horizontal: false, vertical: true)
@@ -340,11 +331,11 @@ struct GoalRow: View {
         HStack(spacing: 10) {
             Button(action: toggle) {
                 Image(systemName: goal.done ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 15))
+                    .font(.system(size: Theme.s(15)))
                     .foregroundColor(goal.done ? Theme.focus : Theme.muted)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(goal.done ? "Mark \(goal.text) as not done" : "Marcar \(goal.text) feito")
+            .accessibilityLabel(goal.done ? "Mark \(goal.text) as not done" : "Mark \(goal.text) as done")
             Text(goal.text)
                 .font(Theme.body(13))
                 .strikethrough(goal.done)
@@ -354,7 +345,7 @@ struct GoalRow: View {
                 .contentShape(Rectangle())
                 .onTapGesture { pick?() }
         }
-        .frame(minHeight: 30)
+        .frame(minHeight: Theme.s(30))
     }
 }
 
@@ -408,7 +399,7 @@ struct GoalsList: View {
                     }
                     if m.goals.count >= Core.shared.day.maxGoals && !m.allDone {
                         HStack(spacing: 6) {
-                            Image(systemName: "lock").font(.system(size: 10))
+                            Image(systemName: "lock").font(.system(size: Theme.s(10)))
                             Text("A 4th opens after these three").font(Theme.body(11))
                         }
                         .foregroundColor(Theme.muted)
@@ -445,11 +436,12 @@ struct IdleView: View {
 
     var body: some View {
         Header()
+        LeftCard()
         if m.needsPlan && !m.editingGoals {
             HStack(spacing: 8) {
                 Text(m.prefs.isWorkday(m.now) ? "No goals for today yet." : "Day off. No goals.")
                     .muted().frame(maxWidth: .infinity, alignment: .leading)
-                Button("Plan") { m.planNow() }.buttonStyle(ChipStyle(selected: false)).frame(width: 80)
+                Button("Plan") { m.planNow() }.buttonStyle(ChipStyle(selected: false)).frame(width: Theme.s(80))
             }
         }
         if m.allDone && !m.extraGoalOpen && m.plan?.closed != true && m.goals.count == Core.shared.day.maxGoals {
@@ -461,10 +453,10 @@ struct IdleView: View {
         }
         Eyebrow("What are you going to do?")
         Field(placeholder: m.goals.isEmpty ? "e.g. review screen 3" : "Pick a goal above or type one", text: $task) { start() }
-        HStack(spacing: 6) {
-            ForEach(Core.shared.session.minutes, id: \.self) { mm in
-                Button("\(mm)m") { minutes = mm }.buttonStyle(ChipStyle(selected: minutes == mm))
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            TipBubble(tip: .task) { task = m.goals.first { !$0.done }?.text ?? "Write the brief" }
+            Choice("How long", Core.shared.session.minutes.map { .init($0, "\($0) min") }, $minutes)
+            TipBubble(tip: .minutes)
         }
         CutButton(symbol: .mark, title: "Start") { start() }
             .disabled(task.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -479,18 +471,43 @@ struct IdleView: View {
     }
 }
 
+/// Onde a pessoa ia, e um botão para continuar daí.
+struct LeftCard: View {
+    @EnvironmentObject var m: NorteModel
+    var body: some View {
+        if let l = m.left {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("You were on").font(Theme.body(13))
+                Text(l.task).font(Theme.display(17)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                Text(when(l)).muted().fixedSize(horizontal: false, vertical: true)
+                CutButton(symbol: .arrow, title: "Carry on", soft: true) { m.carryOn() }.padding(.top, 4)
+            }
+            .padding(Theme.s(12))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.surface2))
+        }
+    }
+    private func when(_ l: LeftOff) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_GB")
+        f.dateFormat = "HH:mm"
+        return "You stopped at \(f.string(from: l.at))" + (l.left > 0 ? ", with \(l.left) min left." : ".")
+    }
+}
+
 // MARK: - Foco
 
 struct FocusView: View {
     @EnvironmentObject var m: NorteModel
     var body: some View {
         Header()
+        TipBubble(tip: .hide, arrow: .trailing)
         if let s = m.session {
             VStack(spacing: 8) {
                 ZStack {
-                    Ring(progress: m.progress, size: 148, line: 7)
+                    Ring(progress: m.progress, size: Theme.s(148), line: Theme.s(7))
                     VStack(spacing: 9) {
-                        DotNumber(text: "\(m.minutesLeft)", cell: 6.4)
+                        DotNumber(text: "\(m.minutesLeft)", cell: 6.4 * Theme.scale)
                         Text("min left").font(Theme.body(12, .semibold))
                     }
                 }
@@ -504,6 +521,7 @@ struct FocusView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .clipped()
+            TipBubble(tip: .ring, arrow: .center)
             HStack(spacing: 0) {
                 CutButton(symbol: .mute, title: m.snoozed ? "Snoozed" : "Snooze", soft: true, leading: true) { m.toggleSnooze() }
                 CutButton(symbol: .stop, title: "End session", soft: true) { m.stop() }
@@ -633,13 +651,13 @@ struct PillView: View {
         Button { m.collapsed = false } label: {
             HStack(spacing: 10) {
                 if m.session != nil {
-                    Ring(progress: m.progress, size: 30, line: 3.5)
+                    Ring(progress: m.progress, size: Theme.s(30), line: Theme.s(3.5))
                 } else {
-                    NorteMark(size: 24)
+                    NorteMark(size: Theme.s(24))
                 }
                 Text(m.session?.task ?? (m.goals.isEmpty ? "Norte" : "\(m.doneCount) of \(m.goals.count) done"))
                     .font(Theme.body(13, .semibold)).lineLimit(1)
-                    .frame(maxWidth: 170, alignment: .leading)
+                    .frame(maxWidth: Theme.s(170), alignment: .leading)
                 if m.session != nil {
                     Text("\(m.minutesLeft)m").font(Theme.mono(12)).foregroundColor(Theme.muted)
                 }
@@ -653,7 +671,7 @@ struct PillView: View {
             }
             .padding(.leading, 8)
             .padding(.trailing, 16)
-            .frame(height: 48)
+            .frame(height: Theme.s(48))
             .background(Capsule().fill(Theme.surface))
             .overlay(Capsule().stroke(Theme.line))
             .foregroundColor(Theme.ink)
@@ -685,11 +703,11 @@ struct ToastView: View {
     var body: some View {
         SmallNudge(n: n)
             .padding(.horizontal, 12).padding(.vertical, 8)
-            .frame(width: 300)
+            .frame(width: Theme.s(300))
             .background(RoundedRectangle(cornerRadius: 18).fill(Theme.surface))
             .foregroundColor(Theme.ink)
             .padding(.top, 8)   // um espacinho entre a barra e o aviso
-            .offset(y: down || calm ? 0 : -140)   // desce da barra, uma vez
+            .offset(y: down || calm ? 0 : -Theme.s(140))   // desce da barra, uma vez
             .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { down = true } }
     }
 }
@@ -733,15 +751,17 @@ struct NudgeStrip: View {
             HStack(alignment: .top, spacing: 2) {
                 Text(n.text).font(Theme.body(14, .semibold)).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
-                           label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
-                           active: m.prefs.voiceOn) { m.toggleVoice() }
+                if Prefs.voiceReady {
+                    IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
+                               label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
+                               active: m.prefs.voiceOn) { m.toggleVoice() }
+                }
                 IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
             }
             if n.asks { NudgeActions(n: n) }
         }
         .padding(14)
-        .frame(width: 280, alignment: .leading)
+        .frame(width: Theme.s(280), alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 16).fill(Theme.track))
         .foregroundColor(Theme.ink)
         .leavesAlone(n, m)
@@ -833,7 +853,7 @@ struct WeekView: View {
                         DayColumn(day: r.days[i], unit: dotMinutes(r))
                     }
                 }
-                .frame(height: 122)
+                .frame(height: Theme.s(122))
                 HStack(spacing: 12) {
                     Legend(color: Theme.focus, text: "goals")
                     Legend(color: Theme.other, text: "off goals")
@@ -876,7 +896,7 @@ struct WeekStat: View {
     let label: String
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            DotNumber(text: value, cell: 2.4)
+            DotNumber(text: value, cell: 2.4 * Theme.scale)
             Text(label).font(Theme.body(11)).foregroundColor(Theme.muted)
         }
         .padding(10)
