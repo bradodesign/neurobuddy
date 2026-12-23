@@ -28,6 +28,12 @@ async function track(event, data) {
   await disk.set("stats", record(stats, event, data));
 }
 
+/** Tempo dado hoje, para a janela grande. Só o dia de hoje: amanhã recomeça. */
+async function addFocus(minutes, finished) {
+  const today = dayKey(new Date()), was = await disk.get("focused"), f = was?.date === today ? was : { date: today, minutes: 0, sessions: 0 };
+  await disk.set("focused", { date: today, minutes: f.minutes + Math.max(0, minutes), sessions: f.sessions + (finished ? 1 : 0) });
+}
+
 const getDrift = async () => (await mem.get("drift")) ?? newState(Date.now());
 
 // ── Saída: ambiente primeiro (ícone + frase), voz só se ligares ──────────────
@@ -146,6 +152,7 @@ async function focusTick() {
       return;
     }
     await track("sessionEnd");
+    await addFocus(session.minutes, true);
     await deliver(say("end", { name: prefs.name, task: session.task }), "✓", prefs, "end");
     return;
   }
@@ -241,7 +248,11 @@ const handlers = {
   // A janela abriu depois da hora: fecha já a sessão, sem esperar pelo próximo sinal.
   async check() { await focusTick(); },
   async stop() {
-    if (await disk.get("session")) await track("sessionStop");
+    const session = await disk.get("session");
+    if (session) {
+      await track("sessionStop");
+      await addFocus(Math.round((Date.now() - (session.endsAt - session.minutes * 60000)) / 60000), false);
+    }
     await endSession();
   },
   async snooze() {

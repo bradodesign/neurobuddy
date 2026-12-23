@@ -5,7 +5,7 @@ The pictures come from the real code of each version, with example data.
 
 For every detail, read the [changelog](../norte/CHANGELOG.md). For the rules behind the design, read [How Norte looks, and why](norte-design.md).
 
-## Now, in 43 seconds
+## Now, in 45 seconds
 
 ![Norte in five steps: start the day, pick one thing, focus, a short question if you drift, close the day. Then your month in numbers.](images/norte-tour.gif)
 
@@ -51,6 +51,7 @@ The questions never changed. The way they look did:
 
 - **An all-lilac icon.** Too loud next to other apps. It is lilac on dark now.
 - **"Well done" messages.** What would Norte say in a bad month? It says what happened instead.
+- **The compass lady in every question.** She looked kind, but a question in the middle of your work should be small. She stays in Your month.
 - **A tip about ten-minute sessions.** The shortest session is 25 minutes, so the tip was not true. We removed it.
 - **A line between the last title and its tips.** The cut between two pieces does the same with less.
 

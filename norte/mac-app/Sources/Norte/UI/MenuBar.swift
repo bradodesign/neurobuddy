@@ -36,6 +36,9 @@ final class MenuBar: NSObject {
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     }
 
+    /// Onde está o ícone no ecrã, para pendurar o aviso por baixo.
+    var frame: NSRect? { item.button?.window?.frame }
+
     @objc private func clicked() {
         let e = NSApp.currentEvent
         let wantsMenu = e?.type == .rightMouseUp || e?.modifierFlags.contains(.control) == true

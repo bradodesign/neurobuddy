@@ -17,6 +17,11 @@
   iframe { border: 0; left: 0; top: 0; transform-origin: 0 0; background: var(--surface); box-shadow: 0 18px 44px rgba(11,34,39,.26); }
   #panel { width: 332px; border-radius: 18px; }
   #month { width: 1028px; border-radius: 26px; }
+  #logo { left: 500px; top: 166px; width: 280px; text-align: center; } #logo svg { width: 280px; height: 280px; display: block; fill: var(--fg); } #logo b { display: block; margin-top: 26px; font: 600 84px/1 var(--display); letter-spacing: -.035em; color: var(--fg); }
+  #by { left: 28px; bottom: 26px; padding: 9px 16px 10px; border-radius: 14px; background: var(--fg); color: #CFCAFB; font: 600 18px/1.2 var(--sans); }
+  #ask { right: 40px; top: 54px; height: 84px; box-sizing: border-box; padding: 0 16px 0 26px; display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 0 0 26px 26px; font: 600 24px var(--display); letter-spacing: -.01em; box-shadow: 0 18px 40px rgba(11,34,39,.2); }
+  #ask b { font-weight: 600; margin-right: 10px; } #ask span { width: 48px; height: 48px; border-radius: 14px; background: var(--surface2); display: grid; place-items: center; }
+  #ask svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   #bar { left: 0; right: 0; top: 0; height: 54px; background: var(--surface); display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 74px; font: 600 25px var(--sans); color: var(--fg); }
   #bar svg { width: 36px; height: 36px; fill: currentColor; }
   #cur { left: 0; top: 0; width: 40px; height: 40px; overflow: visible; }
@@ -24,10 +29,13 @@
 <canvas id="c"></canvas>
 <img id="woman" src="../../extension/woman-light.webp" alt="">
 <div id="caps"></div>
+<div id="logo"><svg viewBox="0 0 24 24"><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg><b>Norte</b></div>
 <iframe id="panel" src="../../extension/popup.html"></iframe>
 <iframe id="month" src="../../extension/report.html"></iframe>
+<div id="ask"><b>Still on Write the brief?</b><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="open"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></span></div>
 <div id="bar"><svg viewBox="0 0 24 24"></svg><span>39 min</span></div>
 <svg id="cur" viewBox="0 0 40 40"><g id="burst"></g><path id="arrow" d="M0 0v25l6.6-6 4.4 10 4.8-2.1-4.4-9.8 8.9-.6z" fill="#0B2227" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+<div id="by">Built by UX Messy, for people</div>
 <script type="module">
 import { GLYPHS } from "../../extension/dots.js";
 const $ = (id) => document.getElementById(id), TAU = 2 * Math.PI, INK = "11,34,39";
@@ -42,15 +50,17 @@ const DOTS = []; [30, 38, 42, 46].forEach((n, k) => { for (let i = 0; i < n; i++
 const rings = (cx, cy, r0, gap, spin, o = .5, loose = 0) => (d, t) => ({ cx, cy, R: r0 + gap * d.k + loose * Math.sin(t * .9 + d.s * 2.1) + 3 * Math.sin(t * 1.1 - d.k * .8),
   th: d.a + spin * t * (d.k % 2 ? -1 : 1) + (loose / 260) * Math.sin(t * .7 + d.s), r: 2.6 + d.k * .75, o: o * (1 - d.k * .13) });
 const FORM = [
-  [-9, (d, t) => ({ cx: 640, cy: 360, R: d.R + 22 * Math.sin(t * .8 + d.s), th: d.th + t * (.1 + .12 * d.d), r: 2.2 + 3 * d.d, o: .25 + .3 * d.d })],
-  [.7, rings(900, 440, 262, 36, .035)],
+  // the first picture is the logo: twelve dots, then they let go
+  [-9, (d) => { const n = Math.floor(d.a / TAU * 12 + .001); return { cx: 640, cy: 306, R: 112, th: n / 12 * TAU, r: 15.75, o: n > 8 ? .035 : 1 }; }],
+  [.9, (d, t) => ({ cx: 640, cy: 360, R: d.R + 22 * Math.sin(t * .8 + d.s), th: d.th + t * (.1 + .12 * d.d), r: 2.2 + 3 * d.d, o: .25 + .3 * d.d })],
+  [2.2, rings(900, 440, 262, 36, .035)],
   [4.8, rings(930, 360, 330, 34, .05, .42)],
   [12.5, rings(930, 360, 372, 34, .03, .42)],
   [17.6, rings(1092, 30, 120, 60, .05, .42)],
-  [20.6, rings(930, 360, 372, 44, .05, .42, 62)],
-  [24.0, rings(930, 360, 372, 34, .03, .42)],
-  [32.0, rings(640, 380, 660, 40, .02, .3)],
-  [38.7, rings(900, 440, 262, 36, .035)],
+  [20.2, rings(1092, 30, 150, 74, .05, .42, 62)],
+  [23.8, rings(930, 360, 372, 34, .03, .42)],
+  [34, rings(640, 380, 660, 40, .02, .3)],
+  [40.7, rings(900, 440, 262, 36, .035)],
 ];
 function dots(g, t) {
   g.clearRect(0, 0, 1280, 720);
@@ -61,21 +71,22 @@ function dots(g, t) {
       const n = FORM[i][1](d, t); let dt = (n.th - s.th) % TAU; if (dt > Math.PI) dt -= TAU; if (dt < -Math.PI) dt += TAU;
       s = { cx: mix(s.cx, n.cx, p), cy: mix(s.cy, n.cy, p), R: mix(s.R, n.R, p), th: s.th + dt * p + .55 * Math.sin(Math.PI * p), r: mix(s.r, n.r, p), o: mix(s.o, n.o, p) };
     }
-    const x = s.cx + s.R * Math.sin(s.th), clear = mix(1, soft((x - 540) / 90), soft((t - 1.4) / 1.4) * (1 - soft((t - 32) / 1) * (1 - soft((t - 38.9) / 1))));  // no dots behind the words
-    g.fillStyle = `rgba(${INK},${s.o * clear * soft(t / .7)})`; g.beginPath(); g.arc(x, s.cy - s.R * Math.cos(s.th), s.r, 0, TAU); g.fill();
+    const x = s.cx + s.R * Math.sin(s.th), clear = mix(1, soft((x - 540) / 90), soft((t - 2.4) / 1.2) * (1 - soft((t - 34) / 1) * (1 - soft((t - 40.9) / 1))));  // no dots behind the words
+    g.fillStyle = `rgba(${INK},${s.o * clear })`; g.beginPath(); g.arc(x, s.cy - s.R * Math.cos(s.th), s.r, 0, TAU); g.fill();
   }
 }
 
 /* ── words ── */
 const CAPS = [
-  [1.5, 4.7, "Norte", "Remembers what you sat down to do.", 1],
+  [2.2, 4.8, "Norte", "Remembers what you sat down to do.", 1],
   [5.5, 9.4, "Start the day", "Say what would make today a good day. One goal is enough."],
   [9.9, 12.6, "Pick one thing", "One task, and how long to give it."],
   [13.0, 17.0, "Focus", "Time shows as dots. A new one lights up as time goes by."],
-  [17.4, 20.7, "Close it", "The compass and the time stay up there, in the bar."],
-  [21.1, 26.0, "If you drift", "Norte asks one short question. Then it waits for you."],
-  [26.5, 32.1, "Close the day", "Leave tomorrow’s first step. That is where you start again."],
-  [39.3, 99, "Free and open", "For Mac and Chrome.<br>uxmessy.com/norte"],
+  [17.3, 19.9, "Hide it", "The compass and the time stay up there, in the bar."],
+  [20.3, 23.8, "If you drift", "One short question, in the same place."],
+  [24.3, 28.0, "Open it", "All of your day in one window."],
+  [28.5, 34.1, "Close the day", "Leave tomorrow’s first step. That is where you start again."],
+  [41.3, 99, "Free and open", "For Mac, Chrome and Firefox.<br>uxmessy.com/norte"],
 ];
 $("caps").innerHTML = CAPS.map(([, , h, p, big]) => `<div class="cap${big ? " big" : ""}" style="position:absolute"><h1>${h}</h1><p>${p}</p></div>`).join("");
 function words(t) {
@@ -101,28 +112,28 @@ const MOVES = [
   [12.3, .9, at("#start", .87), -.3, 1],
   [14.0, 1.3, () => [1216, 604], .3],
   [17.4, .8, () => [1180, 470], -.3, 1],                     // a click outside closes it
-  [20.5, 1.2, () => { const r = $("bar").firstChild.getBoundingClientRect(); return [r.x + 20, r.y + 24]; }, -.3, 1],
   // drifting: wide loops, away from the panel
-  [21.9, .8, () => [640, 110], .3], [22.6, .7, () => [590, 330], .5], [23.2, .6, () => [680, 200], .6], [23.8, .6, () => [560, 160], .6],
-  [25.0, 1.0, at("#curTask", 1.04, .8), -.35],
-  [27.5, .9, at("#closeGoals input", .5), -.25, 1],
-  [28.7, .8, at("#next", .6), .28, 1],
-  [31.4, .8, at("#closeGo", .87), -.3, 1],
-  [33.2, 1.4, () => [1330, 560], .2],
-  [38.0, 1.0, at("#openShare", .8, .6, $("month")), .25],
-  [39.4, .9, () => [1340, 760], .2],
+  [19.9, .9, () => [820, 330], .3], [20.6, .7, () => [660, 470], .5], [21.2, .6, () => [780, 560], .6], [21.8, .6, () => [900, 440], .6],
+  [23.6, 1.3, () => { const r = $("open").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * .6]; }, -.35, 1],
+  [25.4, 1.1, () => [1212, 420], .3],
+  [29.5, .9, at("#closeGoals input", .5), -.25, 1],
+  [30.7, .8, at("#next", .6), .28, 1],
+  [33.4, .8, at("#closeGo", .87), -.3, 1],
+  [35.2, 1.4, () => [1330, 560], .2],
+  [40, 1.0, at("#openShare", .8, .6, $("month")), .25],
+  [41.4, .9, () => [1340, 760], .2],
 ];
-const TYPE = [[6.9, 8.0, ".g", "Write the brief"], [28.9, 30.4, "#next", "Read it aloud once"]];
+const TYPE = [[6.9, 8.0, ".g", "Write the brief"], [30.9, 32.4, "#next", "Read it aloud once"]];
 const HOVER = ["#planGo", "#start", "#closeGo"];
 const EVENTS = [
   [9.25, click("#planGo")],
   [10.85, async () => { q("#task").value = "Write the brief"; q(".chip").style.background = "var(--soft-hover)"; }],
   [12.45, click("#start")],
-  [22.4, async () => { window.__L = { text: "Ana, still on Write the brief?", until: 9e15 }; await P.__again(); for (let i = 0; i < 6; i++) await wait(); }],
-  [26.1, async () => { S.session = null; window.__L = null; await P.__again(); await click("#closeLink")(); }],
-  [27.6, async () => { q("#closeGoals input").checked = true; }],
+  [23.7, async () => { window.__L = { text: "Ana, still on Write the brief?", until: 9e15 }; await P.__again(); for (let i = 0; i < 6; i++) await wait(); }],
+  [28.1, async () => { S.session = null; window.__L = null; await P.__again(); await click("#closeLink")(); }],
+  [29.6, async () => { q("#closeGoals input").checked = true; }],
 ];
-const VIEWS = [[5, .5, .2], [9.25, .85, .8], [12.45, .85, .75], [26.1, .5, .45]]; // when a new screen opens, and from which point
+const VIEWS = [[5, .5, .2], [9.25, .85, .8], [12.45, .85, .75], [28.1, .5, .45]]; // when a new screen opens, and from which point
 let fired = 0, H = 0, cur = [1330, 700], from = null, move = -1;
 
 function cursor(t) {
@@ -139,7 +150,7 @@ function cursor(t) {
   } else if (prev && move >= 0 && !prev[4]) p = [p[0] + 3 * Math.sin((t - prev[0]) * 1.3), p[1] + 2.4 * Math.sin((t - prev[0]) * 1.7)];
   cur = p;
   const hit = MOVES.find((m) => m[4] && t >= m[0] && t < m[0] + .75), h = hit ? t - hit[0] : 9;
-  $("cur").style.transform = `translate(${p[0]}px,${p[1]}px)`; $("cur").style.opacity = t < 5.5 || t > 39.6 ? 0 : 1;
+  $("cur").style.transform = `translate(${p[0]}px,${p[1]}px)`; $("cur").style.opacity = t < 5.5 || t > 41.6 ? 0 : 1;
   $("arrow").setAttribute("transform", `scale(${1.25 * (1 - .2 * Math.sin(Math.PI * cl(h / .26)))})`);
   $("burst").innerHTML = h > .12 && h < .75 ? Array.from({ length: 12 }, (_, i) => { const e = out((h - .12) / .6), a = (i / 12) * TAU + e * .5; return `<circle cx="${(10 + 36 * e) * Math.sin(a)}" cy="${-(10 + 36 * e) * Math.cos(a)}" r="${3.4 * (1 - e) + .3}" fill="rgb(${INK})"/>`; }).join("") : "";
 }
@@ -174,32 +185,34 @@ function panel(t) {
     e.h = (e.h ?? 0) + ((inn ? 1 : 0) - (e.h ?? 0)) * .3; const c = `color-mix(in srgb, var(--brand-hover) ${e.h * 100}%, var(--brand))`; e.style.background = e.h > .02 ? `color-mix(in srgb, ${c} ${e.h * 100}%, transparent)` : ""; [...e.children].forEach((k) => (k.style.background = c));
     const hit = MOVES.find((m) => m[4] && t >= m[0] && t < m[0] + .26); e.style.transform = inn && hit ? `scale(${1 - .035 * Math.sin(Math.PI * (t - hit[0]) / .26)})` : ""; }
   focusScreen(t);
-  const shut = soft((t - 17.55) / 1) * (1 - soft((t - 20.6) / .9));   // in and out of the bar, on a curve
-  const inP = soft((t - 4.8) / 1.2), outP = soft((t - 31.8) / .8), big = soft((t - 12.45) / 1.1) * (1 - soft((t - 26) / .9));
+  const shut = soft((t - 17.55) / 1) * (1 - soft((t - 23.75) / .9));   // in and out of the bar, on a curve
+  const inP = soft((t - 4.8) / 1.2), outP = soft((t - 33.8) / .8), big = soft((t - 12.45) / 1.1) * (1 - soft((t - 28) / .9));
   const k = Math.min(mix(1.42, 1.62, big), 676 / H) * mix(.5, 1, inP) * mix(1, .3, outP), a = (1 - inP) * 1.5;
   const x = 930 + 420 * Math.sin(a) - 332 * k / 2, y = 360 + 620 * (1 - Math.cos(a)) + 40 * (1 - inP) + 3 * Math.sin(t * .9) - H * k / 2;
   const kk = k * mix(1, .05, shut), bx = 1092, cx = x + 166 * k, cy = y + H * k / 2, X = mix(cx, bx, shut) + 90 * Math.sin(Math.PI * shut), Y = mix(cy, 27, shut);
-  f.style.height = H + "px"; f.style.transform = `translate(${X - 166 * kk}px,${Y - H * kk / 2}px) scale(${kk}) rotate(${(1 - inP) * 10 + 8 * Math.sin(Math.PI * shut)}deg)`; f.style.opacity = cl(inP * 3) * (1 - outP) * (1 - cl((shut - .82) / .16)); f.style.visibility = t > 4.7 && t < 32.7 ? "visible" : "hidden";
+  f.style.height = H + "px"; f.style.transform = `translate(${X - 166 * kk}px,${Y - H * kk / 2}px) scale(${kk}) rotate(${(1 - inP) * 10 + 8 * Math.sin(Math.PI * shut)}deg)`; f.style.opacity = cl(inP * 3) * (1 - outP) * (1 - cl((shut - .82) / .16)); f.style.visibility = t > 4.7 && t < 34.7 ? "visible" : "hidden";
 }
 
 /* closed: the panel goes up into the bar, and leaves the compass and the time there */
 function bar(t) {
-  const p = soft((t - 17.2) / .7) * (1 - soft((t - 21) / .7)), b = $("bar"), m = back((t - 18.3) / .6) - .25 * Math.sin(Math.PI * cl((t - 20.5) / .3));
-  b.style.transform = `translateY(${(1 - p) * -60}px)`; b.style.visibility = t > 17.1 && t < 21.8 ? "visible" : "hidden";
+  const p = soft((t - 17.2) / .7) * (1 - soft((t - 24.2) / .7)), b = $("bar"), m = back((t - 18.3) / .6) ;
+  b.style.transform = `translateY(${(1 - p) * -60}px)`; b.style.visibility = t > 17.1 && t < 25 ? "visible" : "hidden";
   if (!b.firstChild.innerHTML) b.firstChild.innerHTML = q("#start svg").innerHTML;
   [...b.children].forEach((e, i) => { const k = i ? back((t - 18.5) / .6) : m; e.style.transform = `scale(${Math.max(0, k)})`; e.style.opacity = cl(k * 2); });
 }
-/* the question: half a card, stuck to the bottom of the panel. She looks over the top a moment later */
-function nudge(t) {
-  const n = q("#nudge"); if (n.hidden) return; const p = back((t - 22.4) / .8), her = back((t - 22.75) / .8), i = n.querySelector("img");
-  n.style.transform = `translateY(${(1 - p) * 130}px)`; if (i) { i.style.transform = `translateY(${(1 - her) * 90}px) rotate(${(1 - her) * 6}deg)`; i.style.transformOrigin = "40% 100%"; }
+/* the question, small: it hangs from the bar, and opens into the panel */
+function ask(t) {
+  const c = $("ask"), p = back((t - 20.8) / .7) * (1 - soft((t - 23.75) / .35)), h = t - 23.6;
+  c.style.visibility = t > 20.8 && t < 24.2 ? "visible" : "hidden"; c.style.transform = `translateY(${(1 - p) * -110}px)`;
+  $("open").style.background = t > 23.4 ? "var(--soft-hover)" : ""; $("open").style.transform = h > 0 && h < .26 ? `scale(${1 - .12 * Math.sin(Math.PI * h / .26)})` : "";
 }
 
 /* ── the real month: the pieces come together ── */
 const M = $("month").contentWindow, PIECES = [".main", ".fig", ".s1", ".s2", ".step", ".spoke", ".end", ".helps"];
 function month(t) {
+  t -= 2;
   const f = $("month"), D = M.document, h = D.documentElement.scrollHeight; f.style.height = h + "px"; f.style.visibility = t > 31.9 && t < 40 ? "visible" : "hidden"; if (t < 31.9 || t > 40) return;
-  const p = soft((t - 32) / 1.1), o = soft((t - 38.6) / .6), pan = soft((t - 36.2) / 1.5), k = 1.12 * mix(.6, 1, p) * mix(1, .5, o), top = mix(28, 720 - 28 - h * 1.12, pan);
+  const p = soft((t - 32) / 1.1), o = soft((t - 38.6) / .6), big = Math.min(1.12, 616 / h), k = big * mix(.6, 1, p) * mix(1, .5, o), top = 22;   // whole page, with room below for the credit
   f.style.transform = `translate(${640 - 514 * k}px,${mix(top + 260 * (1 - p), 200, o)}px) scale(${k})`; f.style.opacity = cl(p * 2.5) * (1 - o);
   PIECES.forEach((s, i) => { const e = D.querySelector(s); if (!e) return; const r = soft((t - 32.5 - i * .13) / 1.1), a = i * 2.4 + (1 - r) * 1.6, R = 130 * (1 - r);
     e.style.transform = `translate(${R * Math.sin(a)}px,${-R * Math.cos(a)}px) scale(${mix(.82, 1, r)})`; e.style.opacity = cl(r * 1.6);
@@ -207,13 +220,17 @@ function month(t) {
   D.querySelectorAll(".cal i").forEach((c, j) => { c.style.transform = `scale(${Math.max(0, back((t - 33.4 - j * .035) / .45))})`; });
   D.querySelectorAll(".halo circle").forEach((c, j) => { c.style.opacity = cl((t - 33 - j * .004) / .4); });
 }
+function logo(t) {
+  const p = soft((t - .9) / .6), l = $("logo"); l.style.visibility = p < 1 ? "visible" : "hidden";
+  l.firstChild.style.transform = `rotate(${200 * soft((t - .35) / 1.1)}deg)`; l.style.opacity = 1 - p;
+}
 function woman(t) {
-  const a = back((t - .9) / 1.5) * (1 - soft((t - 4.6) / .9)), b = back((t - 39.15) / 1.4), p = t < 20 ? a : b;
+  const a = back((t - 1.7) / 1.3) * (1 - soft((t - 4.6) / .9)), b = back((t - 41.15) / 1.4), p = t < 20 ? a : b;
   $("woman").style.transform = `translateY(${(1 - p) * 520}px) rotate(${(1 - p) * 7 + .5 * Math.sin(t * .9)}deg)`; $("woman").style.opacity = cl(p * 3);
 }
 const g = $("c").getContext("2d"), K = devicePixelRatio; $("c").width = 1280 * K; $("c").height = 720 * K; g.scale(K, K);
-window.END = 43;
-window.seek = async (t) => { while (fired < EVENTS.length && t >= EVENTS[fired][0]) await EVENTS[fired++][1](); cursor(t); panel(t); nudge(t); bar(t); month(t); words(t); woman(t); dots(g, t); };
+window.END = 45;
+window.seek = async (t) => { while (fired < EVENTS.length && t >= EVENTS[fired][0]) await EVENTS[fired++][1](); cursor(t); panel(t); ask(t); bar(t); month(t); words(t); woman(t); logo(t); dots(g, t); };
 window.ready = true;
 </script>
 </html>

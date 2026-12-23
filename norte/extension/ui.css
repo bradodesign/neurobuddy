@@ -66,12 +66,11 @@ button.ghost:hover { border-color: var(--bd-strong); }
 .eyebrow { font: 500 13px/1.4 var(--sans); color: var(--mut); }
 a { color: var(--mut); font-size: 13px; display: inline-block; margin-top: 12px; }
 a:hover { color: var(--fg); }
-/* O aviso: meio cartão colado em baixo, com a pessoa do teu mês a espreitar por cima. */
-.peek { --w: 140px; display: grid; grid-template-columns: calc(var(--w) * .88) minmax(0, 1fr); padding-top: calc(var(--w) * .2); }
-.peek > * { border-radius: 22px 22px 0 0; min-height: calc(var(--w) * .66); box-sizing: border-box; }
-.peek .her { position: relative; background: var(--fig); }
-.peek .her img { position: absolute; z-index: 1; left: 0; bottom: 0; width: var(--w); height: auto; display: block; }
-.peek .her img.mine { width: 100%; height: calc(100% + var(--w) * .2); object-fit: contain; object-position: bottom; }
-.peek .words { background: var(--surface2); padding: 14px 14px 14px calc(var(--w) * .16 + 6px); display: grid; align-content: center; }
-.peek p { margin: 0; font: 600 17px/1.2 var(--display); letter-spacing: -.01em; }
+/* O aviso: meio cartão, colado ao fundo da janela. */
+.peek { background: var(--surface2); border-radius: 22px 22px 0 0; padding: 16px 18px 18px; }
+.peek p { margin: 0; font: 600 17px/1.25 var(--display); letter-spacing: -.01em; }
+/* O dia em números, em peças que encaixam. */
+.day { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; }
+.day > div { background: var(--surface2); border-radius: 14px; padding: 12px 10px 10px; font-size: 13px; line-height: 1.25; }
+.day .num { display: block; height: 21px; margin: 0 0 8px; fill: var(--fg); }
 [hidden] { display: none !important; }
