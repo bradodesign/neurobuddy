@@ -24,6 +24,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - **Buttons** in two pieces close their gap when you point at them.
 - **Your month** (the report) now shows your numbers written in dots, in pieces that fit together, with an illustration. It ends with how often you came back, and two or three small things to try. These change every month. The round button in the picture lets you send a photo, with your consent, and get a drawing of you to put there. **Share this month** opens a small panel: rate Norte from 1 to 5, say what helped or what to improve, and send it with that month's numbers. No email needed, and every answer is optional. You can also choose to share every month automatically: it's off until you turn it on. You can delete what you shared.
 - GitHub now builds the Mac app and the extension by itself, so nobody needs a terminal to install Norte.
+- **Fixed:** the Mac app now has a valid local signature. Without it, macOS could say Norte was damaged, with no way to open it. macOS still asks the first time: [how to answer](../docs/install-norte.md#mac-download-and-drag), with a short video.
 - Settings are grouped: you, how Norte speaks, your sites.
 - Mac: the week is drawn in dots too.
 - **Three sizes, you choose.** Large shows everything, with today in numbers. Small is one line. Hidden leaves only the compass and the minutes in the menu bar on the Mac, or the minutes on the Norte icon in Chrome and Firefox.

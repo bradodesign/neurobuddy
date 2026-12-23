@@ -21,8 +21,7 @@ APP="$OUT/Norte.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/Norte" "$APP/Contents/MacOS/Norte"
-# O Swift procura os recursos (frases, vozes, ícones) ao lado do .app e em Contents/Resources.
-cp -R "$BIN/Norte_Norte.bundle" "$APP/"
+# Os recursos (frases, vozes, ícones). Ver Bundle.norte em Core.swift.
 cp -R "$BIN/Norte_Norte.bundle" "$APP/Contents/Resources/"
 cp "$ROOT/mac-app/Packaging/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
@@ -44,5 +43,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHumanReadableCopyright</key><string>Norte · um projeto UX Messy</string>
 </dict></plist>
 PLIST
+# Assinatura local, gratuita. Não tira o aviso da Apple, mas sem ela o macOS pode dizer que a app está
+# "danificada" e não mostrar o botão Open Anyway. Tem de ser o último passo: depois nada muda lá dentro.
+xattr -cr "$APP"
+codesign --force --sign - "$APP"
+codesign --verify --strict "$APP"
 touch "$APP"   # o Finder atualiza o ícone
 echo "$APP"

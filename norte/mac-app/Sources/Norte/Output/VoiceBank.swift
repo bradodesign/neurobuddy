@@ -14,7 +14,7 @@ final class VoiceBank {
     private var player: AVAudioPlayer?
 
     init() {
-        base = Bundle.module.url(forResource: "voice", withExtension: nil)
+        base = Bundle.norte.url(forResource: "voice", withExtension: nil)
         if let b = base,
            let d = try? Data(contentsOf: b.appendingPathComponent("manifest.json")),
            let m = try? JSONDecoder().decode(Manifest.self, from: d) {

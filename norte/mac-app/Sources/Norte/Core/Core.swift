@@ -1,5 +1,13 @@
 import Foundation
 
+extension Bundle {
+    /// As frases, vozes e ícones. Dentro da app estão em Contents/Resources, o único sítio que se pode assinar.
+    static let norte: Bundle = {
+        if let url = Bundle.main.resourceURL?.appendingPathComponent("Norte_Norte.bundle"), let b = Bundle(url: url) { return b }
+        return .module   // a correr sem .app, com "swift run"
+    }()
+}
+
 /// Limiares, tempos e frases partilhados com a extensão.
 /// Fonte: shared/core.json → copiado para Resources/ por scripts/sync.sh.
 /// Tempos em segundos.
@@ -49,7 +57,7 @@ struct Core: Decodable {
     func level(_ n: Int) -> Level { levels[String(n)] ?? levels["2"]! }
 
     static let shared: Core = {
-        guard let url = Bundle.module.url(forResource: "core", withExtension: "json"),
+        guard let url = Bundle.norte.url(forResource: "core", withExtension: "json"),
               let data = try? Data(contentsOf: url) else {
             fatalError("Norte: Resources/core.json is missing. Run `sh scripts/sync.sh` in the norte folder.")
         }
