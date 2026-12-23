@@ -24,7 +24,9 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - GitHub now builds the Mac app and the extension by itself, so nobody needs a terminal to install Norte.
 - Settings are grouped: you, how Norte speaks, your sites.
 - Mac: the week is drawn in dots too.
-- **When Norte asks you something**, it is now half a card at the bottom, with the person from Your month looking over the top. On the Mac it rises once from the bottom of the screen, and stays still if you reduce motion. In Chrome it sits at the bottom of the Norte window, with your own drawing if you added one.
+- **When Norte asks you something**, it is now half a card stuck to the bottom of its window, with the person from Your month looking over the top. In the extension, that is your own drawing if you added one. On the Mac, if the window is closed, the half card rises once from the bottom of the screen, and stays still if you reduce motion.
+- **Close the window and the time stays.** On the Mac, the compass and the minutes left stay in the menu bar. In Chrome and Firefox, the minutes stay on the Norte icon.
+- **Norte for Firefox.** The same extension, from the same code.
 - New tour film, made from the real screens.
 - New guides: [Install Norte](../docs/install-norte.md) and [How Norte looks, and why](../docs/norte-design.md).
 - Three texts that were still in Portuguese are now in English.

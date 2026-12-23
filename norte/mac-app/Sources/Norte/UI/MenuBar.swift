@@ -9,7 +9,7 @@ final class MenuBar: NSObject {
     var onClick: (() -> Void)?
     var menuProvider: (() -> NSMenu)?
 
-    /// Texto ao lado do ícone: vazio, ou os minutos que faltam ("27m").
+    /// Texto ao lado do ícone: vazio, ou os minutos que faltam (" 27 min").
     var base = "" {
         didSet { if ambientReset == nil, oldValue != base { item.button?.title = base } }
     }

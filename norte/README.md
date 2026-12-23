@@ -112,7 +112,7 @@ shared/core.json         thresholds, timings and phrases: SINGLE SOURCE for both
 scripts/sync.sh          copies core.json to the extension and the app (run after editing it)
 extension/
   drift.js day.js context.js stats.js   pure logic (tested in Node)
-  background.js                          connects Chrome to the logic
+  background.js                          connects Chrome and Firefox to the logic
   popup.* options.* report.* ui.css  avatar.js notes.js share.js code.js      interface (report = your month)
   fonts/ woman-*.webp                    letters and illustration, kept inside
 mac-app/Sources/Norte/

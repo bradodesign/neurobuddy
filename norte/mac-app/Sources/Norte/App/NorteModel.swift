@@ -20,6 +20,13 @@ struct Nudge: Identifiable {
     let id = UUID()
     let kind: Kind
     let text: String
+    /// Tem botões de resposta?
+    var asks: Bool {
+        switch kind {
+        case .stuck, .pause, .info: return false
+        default: return true
+        }
+    }
     /// Avisos que esperam por resposta (não desaparecem sozinhos).
     var sticky: Bool {
         switch kind {
@@ -133,7 +140,10 @@ final class NorteModel: ObservableObject {
     }
 
     /// Texto ao lado do ícone na barra de menu.
-    var statusTitle: String { session != nil ? "\(minutesLeft)m" : "" }
+    var statusTitle: String { session != nil ? " \(minutesLeft) min" : "" }
+
+    /// Com o painel aberto, o aviso aparece colado a ele. Fechado, sobe do fundo do ecrã.
+    var nudgeInPanel: Bool { visible && !collapsed }
 
     // MARK: configuração inicial
 
