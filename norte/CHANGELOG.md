@@ -7,8 +7,13 @@ Norte is a working beta, built and tested daily by its author on macOS.
 
 **Norte looks like UX Messy.**
 
-- **A tour the first time you open Norte.** Six short steps in the browser, three on the Mac, with an example screen you can press: let the minutes go by, answer a question, find the icon. In the browser it ends by starting your first session, if you want to. You can skip it at any point, and see it again from Settings.
-- Two looks that follow your computer: lilac with dark teal dots, or dark teal with lilac dots. Green, red and black are gone.
+- **The first time, three questions, then tips where you need them.** Norte asks your name, what pulls you away and how often to ask (the Mac app also asks about window titles). After that, one small tip at a time appears beside the real thing: where to write, what the dots mean, how to hide the window. Some have an example you can use. You can stop them at any point, and see them again from Settings.
+- **Where you stopped.** If you leave a task in the middle, Norte shows it when you come back, with the time that was left and one button: **Carry on**. It keeps only the task you wrote, for that day.
+- **Bigger, and you choose.** Letters, buttons and windows are 20% larger. Small, Medium and Large are in Settings.
+- **Light, dark, or like your computer.** You choose in Settings.
+- **New Settings**, made of the same pieces as the rest. Every change is saved as you make it. Sites are pieces you add and remove, not a list to edit by hand.
+- **No voice for now.** The system voices did not sound good enough, so Norte does not speak, and the voice options are hidden until there are better ones.
+- Two looks: lilac with dark teal dots, or dark teal with lilac dots. Green, red and black are gone.
 - Main buttons are two pieces that touch, the words and a symbol on the right, as on uxmessy.com.
 - **What you can press has its own tone.** Buttons and choices are lighter than everything around them, so you can tell them from information at a glance.
 - Labels are in sentence case and larger. No more capitals.
@@ -25,7 +30,6 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - **Your month** (the report) now shows your numbers written in dots, in pieces that fit together, with an illustration. It ends with how often you came back, and two or three small things to try. These change every month. The round button in the picture lets you send a photo, with your consent, and get a drawing of you to put there. **Share this month** opens a small panel: rate Norte from 1 to 5, say what helped or what to improve, and send it with that month's numbers. No email needed, and every answer is optional. You can also choose to share every month automatically: it's off until you turn it on. You can delete what you shared.
 - GitHub now builds the Mac app and the extension by itself, so nobody needs a terminal to install Norte.
 - **Fixed:** the Mac app now has a valid local signature. Without it, macOS could say Norte was damaged, with no way to open it. macOS still asks the first time: [how to answer](../docs/install-norte.md#mac-download-and-drag), with a short video.
-- Settings are grouped: you, how Norte speaks, your sites.
 - Mac: the week is drawn in dots too.
 - **Three sizes, you choose.** Large shows everything, with today in numbers. Small is one line. Hidden leaves only the compass and the minutes in the menu bar on the Mac, or the minutes on the Norte icon in Chrome and Firefox.
 - **When Norte asks you something**, the question is its own piece, touching the window, with the answers in it: going back, it's part of it, or I switched task. The extension could only show the question before. If Norte is hidden on the Mac, a small question comes down under the menu bar.
@@ -33,7 +37,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - **Norte for Firefox.** The same extension, from the same code.
 - New tour film, made from the real screens.
 - New guides: [Install Norte](../docs/install-norte.md) and [How Norte looks, and why](../docs/norte-design.md).
-- Three texts that were still in Portuguese are now in English.
+- Texts that were still in Portuguese are now in English, including the days of the week on the Mac.
 
 ## v0.6.0
 

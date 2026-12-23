@@ -5,62 +5,46 @@
 <meta name="viewport" content="width=device-width">
 <link rel="icon" href="icon32.png">
 <title>Welcome to Norte</title>
+<script src="look.js"></script>
 <link rel="stylesheet" href="ui.css">
 <style>
-  /* Um bloco de peças que se tocam: passos em cima, texto à esquerda, ecrã a fingir à direita. */
-  html { background: var(--fig); }
-  @media (prefers-color-scheme: dark) { html { background: #081214; } }
+  /* A senhora de um lado, três perguntas do outro, em peças que se tocam. */
+  html { background: var(--fig); } [data-theme="dark"] { background: #081214; }
   body { background: none; min-height: 100vh; box-sizing: border-box; padding: 28px 24px; display: grid; align-content: center; justify-content: center; grid-template-columns: minmax(0, 1120px); font-size: 17px; }
-  .top { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 16px; }
-  .top b { display: flex; align-items: center; gap: 12px; font: 600 26px/1 var(--display); letter-spacing: -.02em; } .top .mark { width: 34px; fill: currentColor; }
-  .top button { width: auto; margin: 0; padding: 10px 14px; background: none; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
-  .steps { display: grid; grid-template-columns: repeat(6, 1fr); list-style: none; margin: 0; padding: 0; position: relative; isolation: isolate; }
-  .steps button { position: relative; margin: 0; min-height: 52px; padding: 8px 4px; border-radius: 20px; background: none; color: var(--fg); font-size: 15px; transition: color .2s; }
-  .steps button::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 20px; background: var(--press); }
-  .steps button:hover::before { background: var(--soft-hover); } .steps [aria-current] { color: var(--on-brand); }
-  .steps .pl { position: absolute; z-index: -1; top: 0; bottom: 0; width: calc(100% / 6); left: 0; border-radius: 20px; background: var(--brand); transition: left .45s cubic-bezier(.4,.1,.15,1); }
-  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); }
-  .say, .stage { min-height: 460px; box-sizing: border-box; border-radius: 28px; background: var(--surface); }
-  .say { padding: 40px 38px; display: flex; flex-direction: column; }
-  .say section { margin: auto 0; } .say h1 { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.04; letter-spacing: -.03em; margin: 0 0 16px; outline: none; text-wrap: balance; }
-  .say p { margin: 0 0 14px; line-height: 1.5; max-width: 30em; } .say label { font-size: 15px; margin-top: 22px; } .say input { font-size: 17px; padding: 13px 14px; }
-  .say ul { margin: 0; padding: 0; list-style: none; } .say li { padding: 0 0 12px 26px; position: relative; line-height: 1.45; } .say li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 9px; height: 9px; border-radius: 50%; background: var(--focus); }
-  .opts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 0; margin: 20px 0 0; padding: 0; } .opts legend { font-size: 15px; color: var(--mut); padding: 0 0 8px; }
-  .opts label { margin: 0; cursor: pointer; } .opts input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; } .opts span { display: grid; place-items: center; min-height: 50px; border-radius: 16px; background: var(--press); color: var(--fg); font: 600 16px var(--sans); }
-  .opts label:hover input:not(:checked) + span { background: var(--soft-hover); } .opts input:checked + span { background: var(--brand); color: var(--on-brand); } .opts input:focus-visible + span { outline: 3px solid var(--focus-text); outline-offset: 2px; }
-  .say .cut, .say .soft { max-width: 340px; } .say .soft { background: var(--press); color: var(--fg); min-height: 48px; border-radius: 16px; } .say .soft:hover { background: var(--soft-hover); }
-  .nav { display: grid; grid-template-columns: 1fr 1.18fr; } .nav button { margin: 0; min-height: 64px; border-radius: 24px; font-size: 17px; }
-  .nav #back { background: var(--press); color: var(--fg); } .nav #back:hover { background: var(--soft-hover); } .nav #back:disabled { color: var(--mut); cursor: default; background: var(--surface); }
-  .nav .cut { border-radius: 24px; padding: 0; } .nav .cut > * { height: 64px; border-radius: 24px; } .nav .cut > svg { width: 64px; padding: 20px; }
-  /* o ecrã a fingir */
-  .stage { position: relative; overflow: hidden; background: var(--surface2); padding: 30px 30px 0; }
-  .win { height: 100%; min-height: 430px; border-radius: 20px 20px 0 0; background: var(--field); overflow: hidden; position: relative; }
-  .tab { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0 12px; padding: 9px 16px; border-radius: 12px 12px 0 0; background: var(--surface2); font-size: 13px; font-weight: 600; } .tab i { width: 9px; height: 9px; border-radius: 50%; background: var(--focus); }
-  .bar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--surface2); } .bar > span:first-child { flex: 1; height: 26px; border-radius: 13px; background: var(--field); }
-  .ico { position: relative; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; } .ico svg { width: 20px; fill: currentColor; } .ico.me svg { width: 25px; } .ico.dim { opacity: .5; }
-  .ico em { position: absolute; right: -7px; bottom: -6px; padding: 1px 5px; border-radius: 7px; background: var(--brand); color: var(--on-brand); font: 600 11px/1.4 var(--sans); }
-  .ico.look { outline: 3px solid var(--focus); outline-offset: 5px; }
-  button.ico { margin: 0; padding: 0; background: none; color: var(--fg); } .row { display: flex; align-items: center; gap: 10px; } .row b { flex: 1; font-size: 16px; } .row .pin { width: auto; margin: 0; padding: 8px 14px; }
-  .page { padding: 26px 24px; display: grid; gap: 13px; } .page i { height: 11px; border-radius: 6px; background: var(--dot-off); opacity: .5; } .page i:first-child { height: 20px; width: 46%; } .page i:nth-child(3n) { width: 78%; } .page i:nth-child(4n) { width: 58%; }
-  .page.vid { grid-template-columns: 1fr 1fr; } .page.vid i { height: 84px; width: auto; border-radius: 14px; }
-  .pop { position: absolute; top: 92px; right: 14px; width: 262px; border-radius: 20px; background: var(--surface); box-shadow: 0 14px 36px rgba(11,34,39,.28); font-size: 14px; overflow: hidden; }
-  .pop > div { padding: 16px; } .pop h2 { font-size: 19px; margin: 0 0 8px; } .pop .f { min-height: 38px; border-radius: 11px; border: 1px solid var(--bd-strong); background: var(--field); padding: 8px 10px; box-sizing: border-box; margin-bottom: 6px; overflow-wrap: anywhere; } .pop .f:empty::before { content: attr(data-ph); color: var(--ph); }
-  .pop .cut { pointer-events: none; } .pop .ring { position: relative; width: 156px; height: 156px; margin: 6px auto 10px; display: grid; place-content: center; justify-items: center; gap: 8px; font-size: 12px; font-weight: 600; } .pop .ring > svg:first-child { position: absolute; inset: 0; fill: var(--dot-off); } .pop .ring circle { transition: fill .3s; } .pop .ring .on { fill: var(--focus); } .pop .num { height: 42px; fill: var(--fg); } .pop .task { text-align: center; font-size: 19px; line-height: 1.15; overflow-wrap: anywhere; }
-  .pop .peek { margin: 0; padding: 14px 16px 16px; } .pop .peek button { font-size: 13px; } .pop .peek .pair button { min-height: 38px; margin: 0; }
-  .lady { position: absolute; inset: 0; overflow: hidden; border-radius: 28px; background: var(--fig); } .lady img { position: absolute; left: 0; bottom: 0; width: 92%; max-width: 540px; display: block; } .lady svg { position: absolute; left: 50%; top: 52%; width: 1100px; transform: translate(-50%, -50%); fill: var(--fg); }
-  .note { min-height: 1.5em; font-weight: 600; }
-  @media (max-width: 860px) { .two, .nav { grid-template-columns: minmax(0, 1fr); } .steps button { font-size: 0; min-height: 26px; } .say { min-height: 0; padding: 28px 24px; } }
-  @media (prefers-reduced-motion: reduce) { .steps .pl, .pop .ring circle { transition: none; } }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .lady { position: relative; overflow: hidden; border-radius: 28px; min-height: 560px; background: var(--surface); }
+  [data-theme="light"] .lady { background: var(--fig); box-shadow: inset 0 0 0 2px var(--surface); }
+  .lady img { position: absolute; left: 0; bottom: 0; width: 100%; max-width: 560px; display: block; } .lady svg { position: absolute; left: 50%; top: 58%; width: 1100px; transform: translate(-50%, -50%); fill: var(--fg); }
+  .card { background: var(--surface2); border-radius: 28px; padding: 24px 28px; } .first { background: var(--surface); padding: 32px 28px 26px; }
+  h1 { font-size: clamp(36px, 4.4vw, 54px); line-height: 1; letter-spacing: -.03em; margin: 0 0 12px; outline: none; } .first p { margin: 0; line-height: 1.5; max-width: 32em; }
+  .q, .card label.q { font: 600 20px/1.2 var(--display); color: var(--fg); margin: 0 0 12px; } .hint { margin: 10px 0 0; font-size: 15px; color: var(--mut); }
+  .card input[type=text] { font-size: 17px; padding: 13px 14px; }
+  .sites { display: grid; grid-template-columns: repeat(5, 1fr); } .sites label { margin: 0; position: relative; cursor: pointer; } .sites input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; }
+  .sites span { display: grid; place-items: center; min-height: 46px; border-radius: 14px; background: var(--press); color: var(--fg); font: 600 15px var(--sans); } .sites label:hover input:not(:checked) + span { background: var(--soft-hover); }
+  .sites input:checked + span { background: var(--brand); color: var(--on-brand); } .sites input:focus-visible + span { outline: 3px solid var(--focus-text); outline-offset: 2px; position: relative; z-index: 1; }
+  .seg span { min-height: 48px; }
+  #done { margin: 0; border-radius: 28px; } #done > * { height: 66px; border-radius: 28px; font-size: 18px; } #done > svg { width: 66px; padding: 20px; }
+  /* a dica final: no canto da janela, a apontar para onde está o ícone a sério */
+  #corner { position: fixed; z-index: 5; top: 16px; right: 24px; width: 330px; margin: 0; padding: 20px; font-size: 17px; } #corner::before { left: auto; right: 74px; top: -12px; border-width: 13px; border-top: 0; }
+  #corner b { font-size: 21px; } #corner ol { margin: 0; padding: 0 0 0 1.2em; } #corner li { margin: 0 0 7px; line-height: 1.4; } #corner svg { width: 20px; height: 20px; vertical-align: -4px; fill: currentColor; } #corner p { margin: 8px 0 0; }
+  body.ready { padding-top: 236px; align-content: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .lady { min-height: 240px; } .lady img { max-width: 300px; } .sites { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
-  <div class="top"><b><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.40" r="1.35"/><circle cx="16.80" cy="3.69" r="1.35"/><circle cx="20.31" cy="7.20" r="1.35"/><circle cx="21.60" cy="12.00" r="1.35"/><circle cx="20.31" cy="16.80" r="1.35"/><circle cx="16.80" cy="20.31" r="1.35"/><circle cx="12.00" cy="21.60" r="1.35"/><circle cx="7.20" cy="20.31" r="1.35"/><circle cx="3.69" cy="16.80" r="1.35"/><circle cx="2.40" cy="12.00" r="1.35" opacity=".35"/><circle cx="3.69" cy="7.20" r="1.35" opacity=".35"/><circle cx="7.20" cy="3.69" r="1.35" opacity=".35"/><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg>Norte</b><button id="skip" type="button">Skip the tour</button></div>
-  <nav aria-label="Tour"><ol class="steps" id="steps"></ol></nav>
   <div class="two">
-    <main class="say" id="say"></main>
-    <div class="stage" id="stage" role="group" aria-label="Example screen"></div>
+    <div class="lady" id="lady" aria-hidden="true"><img id="woman" alt=""></div>
+    <main id="setup">
+      <div class="card first"><h1>Hi. I’m Norte.</h1><p>You tell me what you sat down to do. If you drift, I ask one short question. Three things first, so I ask at the right time.</p></div>
+      <div class="card"><label class="q" for="name">What should I call you?</label><input id="name" type="text" maxlength="40" placeholder="e.g. Sam" autocomplete="given-name"></div>
+      <div class="card"><div class="q" id="sitesL">Which of these pull you away?</div><div class="sites" id="sites" role="group" aria-labelledby="sitesL"></div><p class="hint">Press to choose or leave out. You can add others in Settings.</p></div>
+      <div class="card"><div class="q" id="sensL">How often should I ask?</div>
+    <div class="seg" role="radiogroup" aria-labelledby="sensL"><label><input type="radio" name="sens" value="1"><span>Rarely</span></label><label><input type="radio" name="sens" value="2"><span>Sometimes</span></label><label><input type="radio" name="sens" value="3"><span>Often</span></label></div></div>
+      <button id="done" class="cut" type="button"><span>Done</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    </main>
+    <main id="ready" hidden><div class="card first" style="height:100%;box-sizing:border-box;display:grid;align-content:center"><h1 id="readyT" tabindex="-1">Ready. Now open me.</h1><p id="readyP">I live at the top of your browser, on the right. The note there shows where to press. After that, I help you one step at a time.</p></div></main>
   </div>
-  <div class="nav"><button id="back" type="button">Back</button><button id="next" class="cut" type="button"><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
+  <div class="tip" id="corner" role="note" hidden></div>
   <template id="mark"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12.00" cy="2.40" r="1.35"/><circle cx="16.80" cy="3.69" r="1.35"/><circle cx="20.31" cy="7.20" r="1.35"/><circle cx="21.60" cy="12.00" r="1.35"/><circle cx="20.31" cy="16.80" r="1.35"/><circle cx="16.80" cy="20.31" r="1.35"/><circle cx="12.00" cy="21.60" r="1.35"/><circle cx="7.20" cy="20.31" r="1.35"/><circle cx="3.69" cy="16.80" r="1.35"/><circle cx="2.40" cy="12.00" r="1.35" opacity=".35"/><circle cx="3.69" cy="7.20" r="1.35" opacity=".35"/><circle cx="7.20" cy="3.69" r="1.35" opacity=".35"/><path d="M12 5.4 14 12h-4Z"/><path d="M12 18.6 14 12h-4Z" opacity=".45"/></svg></template>
   <script type="module" src="welcome.js"></script>
 </body>

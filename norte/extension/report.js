@@ -50,11 +50,12 @@ function who() {
   box.append(b, tip);
   return box;
 }
+addEventListener("norte:look", () => { const i = document.querySelector(".fig picture img"); if (i) i.src = `woman-${document.documentElement.dataset.theme}.webp`; });
 /** A senhora da bússola, ou o desenho que a pessoa juntou. */
 function drawPerson(fig) {
   fig.querySelector("picture, .mine")?.remove();
   if (avatar) fig.append(Object.assign(el("img", "mine"), { src: avatar, alt: "" }));
-  else fig.insertAdjacentHTML("beforeend", '<picture><source media="(prefers-color-scheme: dark)" srcset="woman-dark.webp"><img src="woman-light.webp" alt="" width="618" height="511"></picture>');
+  else fig.insertAdjacentHTML("beforeend", `<picture><img src="woman-${document.documentElement.dataset.theme === "dark" ? "dark" : "light"}.webp" alt="" width="618" height="511"></picture>`);
 }
 function tile(cls, big, line, ...rest) {
   const t = el("div", `tile ${cls}`), words = el("div", "words");

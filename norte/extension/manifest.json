@@ -7,9 +7,7 @@
     "storage",
     "tabs",
     "alarms",
-    "idle",
-    "tts",
-    "offscreen"
+    "idle"
   ],
   "background": {
     "service_worker": "background.js",

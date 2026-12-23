@@ -6,7 +6,8 @@ import core from "./core.js";
 import { classify, hostOf, isSnoozed, newState, noteFocus, observeIdle, snooze, tick, activeMinutes } from "./drift.js";
 import { dayKey, needsMorning, shouldPromptClose, newPlan, closeDay } from "./day.js";
 import { say } from "./say.js";
-import { nextClip } from "./voice.js";
+import { nextClip, VOICE_READY } from "./voice.js";
+import { leftOff } from "./left.js";
 import { record, reportDue } from "./stats.js";
 import { autoShare } from "./share.js";
 
@@ -102,7 +103,7 @@ async function speak(text, voiceKind, prefs) {
 
 async function deliver(text, badge, prefs, voiceKind = null) {
   await ambient(text, badge, voiceKind);
-  if (prefs.voiceOn) await speak(text, voiceKind, prefs);
+  if (VOICE_READY && prefs.voiceOn) await speak(text, voiceKind, prefs);
 }
 
 const BADGE = { switches: "?", distraction: "?", stuck: "…", pause: "⏸" };
@@ -154,12 +155,14 @@ async function focusTick() {
     chrome.alarms.clear("tick");
     // Acabou com o Chrome fechado: não sabemos como correu, por isso não conta para lado nenhum.
     if (now - session.endsAt > GONE) {
+      await disk.set("left", leftOff(session, session.endsAt));
       await ambient(`“${session.task}” ran out of time while Chrome was closed.`, "");
       return;
     }
     await track("sessionEnd");
     await addFocus(session.minutes, true);
     await mem.set("ended", session.task);
+    await disk.set("left", leftOff(session, session.endsAt));
     await deliver(say("end", { name: prefs.name, task: session.task }), "✓", prefs, "end");
     return;
   }
@@ -178,6 +181,8 @@ async function dayTick() {
   const now = new Date();
   const today = dayKey(now);
   const shown = (await mem.get("shown")) ?? {};
+  const left = await disk.get("left");
+  if (left && left.date !== today) await disk.del("left");   // só serve no próprio dia
 
   if (needsMorning(plan, now)) {
     if (shown.morning !== today) {
@@ -215,8 +220,8 @@ async function dayTick() {
 
 const ensureDayAlarm = () => chrome.alarms.create("day", { delayInMinutes: 0.1, periodInMinutes: 5 });
 chrome.runtime.onInstalled.addListener(ensureDayAlarm);
-// Primeira instalação: a visita guiada. Numa atualização não abre nada.
-chrome.runtime.onInstalled.addListener(({ reason }) => { if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") }); });
+// Primeira instalação: três perguntas, e dicas no sítio onde se mexe. Numa atualização não abre nada.
+chrome.runtime.onInstalled.addListener(({ reason }) => { if (reason !== "install") return; disk.set("tips", { on: true, seen: [] }); chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") }); });
 chrome.runtime.onStartup.addListener(ensureDayAlarm);
 
 // O Chrome pode perder os alarmes ao reiniciar: se há uma sessão a meio, volta a ligá-la.
@@ -252,6 +257,7 @@ const handlers = {
     await disk.set("session", { task, minutes, endsAt: now + minutes * 60000 });
     await mem.set("drift", newState(now));
     await mem.del("mine");
+    await disk.del("left");
     await clearAmbient();
     chrome.alarms.create("tick", { periodInMinutes: 0.5 });
   },
@@ -261,6 +267,7 @@ const handlers = {
     const session = await disk.get("session");
     if (session) {
       await track("sessionStop");
+      await disk.set("left", leftOff(session));
       await addFocus(Math.round((Date.now() - (session.endsAt - session.minutes * 60000)) / 60000), false);
     }
     await endSession();
@@ -280,6 +287,7 @@ const handlers = {
   async nudgeDone() {
     const [task, plan] = [await mem.get("ended"), await disk.get("plan")];
     const goal = plan?.goals?.find((g) => g.text === task);
+    await disk.del("left");
     if (goal) { goal.done = true; await disk.set("plan", plan); }
     await clearAmbient();
   },
@@ -302,6 +310,7 @@ const handlers = {
     const { plan, carry } = closeDay(await disk.get("plan"), answers);
     await Promise.all([disk.set("plan", plan), disk.set("carry", carry)]);
     await endSession();
+    await disk.del("left");
     await track("close", { goalsDone: plan.goals.filter((g) => g.done).length, nextStep: !!carry.nextStep });
     const text = carry.nextStep
       ? say("closed", { name: prefs.name, task: carry.nextStep })
@@ -310,6 +319,7 @@ const handlers = {
     return { text };
   },
   async testVoice() {
+    if (!VOICE_READY) return;
     const p = await getPrefs();
     await speak(say("stuck", { name: p.name }), "stuck", p);
   },

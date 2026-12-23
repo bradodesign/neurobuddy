@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        model.applyLook()
 
         model.notifier = Notifier(bar: bar)
         model.openPrefs = { [weak self] in self?.openPrefs() }
@@ -62,7 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let s = model.screen
         if s != lastScreen {
             lastScreen = s
-            let typing: [NorteModel.Screen] = [.onboarding, .tour, .permission, .classify, .morning, .close]
+            let typing: [NorteModel.Screen] = [.onboarding, .setupApps, .permission, .classify, .morning, .close]
             if model.visible, !model.collapsed, typing.contains(s) { widget.focus() }
         }
     }

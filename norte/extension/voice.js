@@ -3,6 +3,9 @@
 // e nunca a mesma duas vezes seguidas na passagem de um saco para o outro.
 // Lógica pura, testável em Node. Espelha mac-app/.../Output/VoiceBank.swift.
 
+/** As vozes do sistema soam mal. Até haver vozes gravadas boas, o Norte não fala nem mostra estas opções. */
+export const VOICE_READY = false;
+
 function shuffle(list, rnd) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {

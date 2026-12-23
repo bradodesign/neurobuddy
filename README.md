@@ -45,7 +45,7 @@ Privacy in plain words: [PRIVACY.md](PRIVACY.md).
 The day runs in three modes: **start, focus and close**.
 
 - **Start:** the first time you sit at the computer, Norte asks for 1 to 3 goals for today, or carries over the first step you left yesterday.
-- **Focus:** a session is a task plus a time. If you drift to distracting apps, get stuck, or go 90 minutes without a break, Norte nudges you back with a short line, on the icon, as a notification or by voice.
+- **Focus:** a session is a task plus a time. If you drift to distracting apps, get stuck, or go 90 minutes without a break, Norte nudges you back with a short line, on the icon or as a notification.
 - **Close:** you mark what got done, what stays open, and the **first step for tomorrow**. Tomorrow's start begins there.
 
 **Privacy by design**
@@ -55,7 +55,7 @@ The day runs in three modes: **start, focus and close**.
 - It never keeps window titles or websites. See [PRIVACY](PRIVACY.md).
 - The optional monthly report holds only counts (sessions, nudges by type, goals done). It leaves the device only if you press Share, or turn on automatic sharing, which is off by default.
 
-Requirements: macOS 13+ for the app, Chrome for the extension. See [Install Norte](docs/install-norte.md). The interface and voice lines are in English.
+Requirements: macOS 13+ for the app, Chrome for the extension. See [Install Norte](docs/install-norte.md). The interface is in English.
 
 ## Research
 

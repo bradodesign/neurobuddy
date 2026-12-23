@@ -2,16 +2,41 @@ import core from "./core.js";
 import { dayKey, needsMorning, seedGoals, isToday } from "./day.js";
 import { isSnoozed } from "./drift.js";
 import { dotNumber } from "./dots.js";
+import { nextTip, seeTip } from "./tips.js";
+import { stillOpen } from "./left.js";
 
 const $ = (id) => document.getElementById(id);
 const send = (type, data = {}) => chrome.runtime.sendMessage({ type, ...data });
 const VIEWS = ["morning", "idle", "running", "close"];
 let wantClose = false;
 
-function show(view) { VIEWS.forEach((v) => ($(v).hidden = v !== view)); }
+let tips = null;
+function show(view) { VIEWS.forEach((v) => ($(v).hidden = v !== view)); showTip(view); }
+
+// ── dicas: por baixo do sítio onde se mexe ──
+const WHERE = { goals: () => document.querySelector("#morning .g"), task: () => $("task"), minutes: () => $("mins"), dots: () => document.querySelector(".now"), hide: () => document.querySelector(".ends") };
+const saw = async (id) => { tips = seeTip(tips, id); await chrome.storage.local.set({ tips }); };
+function showTip(view) {
+  const tip = nextTip(tips, view), old = document.querySelector(".tip"), mini = tip?.id === "hide";
+  document.body.classList.toggle("mini", mini);
+  if (mini) document.body.classList.add("short");
+  if (old?.dataset.id === tip?.id) return;
+  old?.remove();
+  if (!tip) return;
+  const t = $("tipT").content.firstElementChild.cloneNode(true), at = WHERE[tip.id](), eg = t.querySelector(".eg");
+  t.dataset.id = tip.id;
+  t.querySelector("b").textContent = tip.title;
+  t.querySelector("p").textContent = tip.text;
+  if (tip.example) eg.onclick = () => { at.value = document.querySelector("#chips .chip:not(.done)")?.textContent || tip.example; at.focus(); };
+  else eg.remove();
+  t.querySelector(".ok").onclick = async () => { await saw(tip.id); render(); };
+  t.querySelector(".end").onclick = async () => { tips = { on: false, seen: [] }; await chrome.storage.local.set({ tips }); render(); };
+  at.after(t);
+}
 
 async function render() {
-  const { session, prefs = {}, plan, carry, focused, size } = await chrome.storage.local.get(["session", "prefs", "plan", "carry", "focused", "size"]);
+  const { session, prefs = {}, plan, carry, focused, size, left, ...more } = await chrome.storage.local.get(["session", "prefs", "plan", "carry", "focused", "size", "left", "tips"]);
+  tips = more.tips;
   const { last, drift } = await chrome.storage.session.get(["last", "drift"]);
   const now = Date.now();
   if (session && now >= session.endsAt) { await send("check"); if (!(await chrome.storage.local.get(["session"])).session) return render(); }
@@ -40,7 +65,7 @@ async function render() {
   if (session) { renderDay(session, plan, focused, now); return renderRunning(session, drift, now); }
   if (wantClose) return renderClose(plan);
   if (needsMorning(plan)) return renderMorning(plan, carry);
-  renderIdle(plan, carry);
+  renderIdle(plan, carry, stillOpen(left, plan));
 }
 
 function renderRunning(session, drift, now) {
@@ -98,9 +123,15 @@ function renderMorning(prevPlan, carry) {
   document.querySelector("#morning .g").focus();
 }
 
-function renderIdle(plan, carry) {
+function renderIdle(plan, carry, left) {
+  $("here").hidden = !left;
+  if (left) {
+    $("hereTask").textContent = left.task;
+    $("hereWhen").textContent = `You stopped at ${new Date(left.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}${left.left ? `, with ${left.left} min left` : ""}.`;
+    $("hereGo").onclick = async () => { await send("start", { task: left.task, minutes: left.left >= 5 ? left.left : picked() }); render(); };
+  }
   show("idle");
-  const goals = isToday(plan) ? plan.goals : [];
+  const goals = (isToday(plan) ? plan.goals : []).filter((g) => g.text !== left?.task);
   $("today").hidden = !goals.length && !plan?.closed;
   $("todayLabel").textContent = plan?.closed
     ? `Day closed${carry?.nextStep ? ` · Tomorrow: ${carry.nextStep}` : ""}`
@@ -112,11 +143,14 @@ function renderIdle(plan, carry) {
     b.onclick = () => { $("task").value = g.text; $("task").focus(); };
     return b;
   }));
-  if (!$("mins").options.length) {
-    for (const m of core.session.minutes) $("mins").add(new Option(`${m} min`, m, false, m === core.session.defaultMinutes));
-  }
-  $("task").focus();
+  if (!$("mins").childElementCount) $("mins").append(...core.session.minutes.map((m) => {
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="radio" name="mins" value="${m}" aria-label="${m} minutes"${m === core.session.defaultMinutes ? " checked" : ""}><span>${m}</span>`;
+    return l;
+  }));
+  if (!left) $("task").focus();
 }
+const picked = () => Number(document.querySelector("#mins input:checked").value);
 
 function renderClose(plan) {
   show("close");
@@ -133,6 +167,7 @@ function renderClose(plan) {
 
 // ── ações ──
 $("planGo").onclick = async () => {
+  await saw("goals");
   await send("plan", { goals: [...document.querySelectorAll("#morning .g")].map((el) => el.value) });
   render();
 };
@@ -142,7 +177,9 @@ $("planSkip").onclick = async () => { await send("plan", { goals: [] }); render(
 $("start").onclick = async () => {
   const task = $("task").value.trim();
   if (!task) { $("msg").hidden = false; $("msg").textContent = "Write what you are going to do first."; return $("task").focus(); }
-  await send("start", { task, minutes: Number($("mins").value) });
+  await saw("task"); await saw("minutes");
+  await send("start", { task, minutes: picked() });
+  $("task").value = "";
   render();
 };
 $("task").onkeydown = (e) => { if (e.key === "Enter") $("start").click(); };
@@ -164,5 +201,6 @@ $("report").onclick = (e) => { e.preventDefault(); send("report"); };
 $("opts").onclick = (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); };
 
 render();
+send("opened")?.catch?.(() => {});   // a página de boas-vindas, se estiver aberta, fica a saber
 // Com a janela aberta, o tempo continua a passar, e o fim chega sozinho.
 setInterval(() => { if (!$("running").hidden) render(); }, 10000);

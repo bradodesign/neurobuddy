@@ -14,7 +14,7 @@ final class Notifier {
     enum Speak { case yes, no, ask(String) }
 
     static func shouldSpeak(_ prefs: Prefs) -> Speak {
-        guard prefs.voiceOn, !AudioContext.micInUse() else { return .no }
+        guard prefs.speaks, !AudioContext.micInUse() else { return .no }
         guard prefs.headphonesOnly else { return .yes }
         guard let out = AudioContext.output() else { return .no }
         if out.isWiredHeadphones { return .yes }

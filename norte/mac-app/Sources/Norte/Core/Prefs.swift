@@ -29,9 +29,12 @@ enum Defaults {
 }
 
 /// Só preferências são guardadas em disco. Nada sobre o que fazes (sem registos).
-struct Prefs: Codable {
+struct Prefs: Codable, Equatable {
+    /// As vozes do sistema soam mal. Até haver vozes gravadas boas, o Norte não fala nem mostra estas opções.
+    static let voiceReady = false
+
     var name = ""
-    var voiceOn = true
+    var voiceOn = false
     var voiceID: String? = nil
     var volume: Float = 0.6
     var headphonesOnly = true
@@ -46,6 +49,13 @@ struct Prefs: Codable {
     var btHeadphones: [String: Bool]? = nil // dispositivo Bluetooth → é fones? (perguntado na 1.ª vez)
     var readTitles: Bool? = nil             // ler o título da janela (motor de contexto)
     var askedTitles: Bool? = nil
+    /// v1.0 (opcionais, pela mesma razão):
+    var look: String? = nil                 // "light", "dark"; nil segue o Mac
+    var textSize: Int? = nil                // 1 pequeno, 2 médio, 3 grande
+    var tips: [String]? = nil               // dicas já vistas; nil = não mostrar dicas
+
+    var textSizeValue: Int { textSize ?? 2 }
+    var speaks: Bool { Self.voiceReady && voiceOn }
 
     var closeHourValue: Int { closeHour ?? Core.shared.day.closeHour }
     var workdaysValue: Set<Int> { Set(workdays ?? [2, 3, 4, 5, 6]) }

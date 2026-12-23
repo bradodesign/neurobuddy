@@ -8,7 +8,7 @@ New here? Pick the path that fits you.
 
 → [Install Norte](install-norte.md) · [How it works](../norte/README.md#how-it-works) · [How it looks, and why](norte-design.md)
 
-The interface and voice lines are in English.
+The interface is in English.
 
 ## I want to understand the thinking
 
