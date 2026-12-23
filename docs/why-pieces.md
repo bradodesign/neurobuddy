@@ -25,9 +25,10 @@ Norte and [uxmessy.com](https://uxmessy.com) are built from rounded blocks that 
 
 1. **Touching means the same topic. A gap means a new one.** If everything touches, nothing is grouped.
 2. **One block, one colour that stands out.** It marks where you are, or the main action. Two of them cancel each other.
-3. **Six pieces or so in a block.** After that, split it. This number is our judgement.
-4. **Every block has a title in words.** Shape helps, words decide.
-5. **The order still makes sense without the shapes,** in a screen reader or on a phone.
+3. **Shape says what goes together. Tone says what you can press.** The lightest tone (or, in the dark look, the brightest teal) is only for things you can press. Information never uses it. The main action and the place you are in use the strongest colour. Fields where you type have an outline.
+4. **Six pieces or so in a block.** After that, split it. This number is our judgement.
+5. **Every block has a title in words.** Shape helps, words decide.
+6. **The order still makes sense without the shapes,** in a screen reader or on a phone.
 
 ## How we could test it
 

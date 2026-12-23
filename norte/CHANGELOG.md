@@ -10,6 +10,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - **A tour the first time you open Norte.** Six short steps in the browser, three on the Mac, with an example screen you can press: let the minutes go by, answer a question, find the icon. In the browser it ends by starting your first session, if you want to. You can skip it at any point, and see it again from Settings.
 - Two looks that follow your computer: lilac with dark teal dots, or dark teal with lilac dots. Green, red and black are gone.
 - Main buttons are two pieces that touch, the words and a symbol on the right, as on uxmessy.com.
+- **What you can press has its own tone.** Buttons and choices are lighter than everything around them, so you can tell them from information at a glance.
 - Labels are in sentence case and larger. No more capitals.
 - New icon: the dot compass from uxmessy.com, lilac on dark.
 - Focus time is a ring of dots that shows what is left. It starts full, and the dots go out one by one. When it is empty, Norte asks: **It's done**, or **Not yet**. The extension shows it too.

@@ -96,7 +96,7 @@ const STEPS = [
     },
     show: () => browser({ video: true, badge: "?", pop: el("div", { className: "pop" }, el("div", {}, el("div", { className: "task", textContent: goal() })),
       peek(phrase("drift", { name: you.name.trim(), task: goal() }), el("div", { className: "pair" }, answer("Going back", () => note("Good. The time never stopped."))),
-        el("div", { className: "pair" }, answer("It’s part of it", () => note("Then I won’t ask about that site again today.")), answer("I switched task", () => note("Then this session ends, and you start another.")))) ) }) },
+        el("div", { className: "pair" }, answer("It’s part of it", () => note("Then I won’t ask about that site again in this session.")), answer("I switched task", () => note("Then this session ends, and you start another.")))) ) }) },
 
   { tab: "Find me", title: "I live up here, next to the address.",
     say: () => [p("Browsers hide new extensions. Bring me out once:"),

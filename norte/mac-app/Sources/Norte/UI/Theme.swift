@@ -28,6 +28,8 @@ enum Theme {
     static let bg = duo(0xB9B2F7, 0x0B191B)
     static let surface = duo(0xB9B2F7, 0x12262A)
     static let surface2 = duo(0xD3CEFB, 0x183036)
+    static let press = duo(0xECE9FF, 0x2B5059)   // só o que se carrega usa este tom
+    static let field = duo(0xF6F4FF, 0x0B1719)   // só onde se escreve
     static let track = duo(0xA39BEA, 0x27403F)
     static let line = ink.opacity(0.14)
     static let ink = duo(0x0B2227, 0xF1EADF)
@@ -91,7 +93,7 @@ struct NorteButtonStyle: ButtonStyle {
         switch kind {
         case .primary: return Theme.brand
         case .solid: return Theme.brand
-        case .soft: return Theme.surface2
+        case .soft: return Theme.press
         default: return Color.clear
         }
     }
@@ -133,7 +135,7 @@ struct CutButton: View {
         .onHover { hover = $0 }
         .accessibilityLabel(title)
     }
-    private var piece: some View { RoundedRectangle(cornerRadius: 12).fill(soft ? Theme.surface2 : Theme.brand) }
+    private var piece: some View { RoundedRectangle(cornerRadius: 12).fill(soft ? Theme.press : Theme.brand) }
     private var iconPiece: some View { icon.frame(width: 38, height: 38).background(piece) }
     @ViewBuilder private var icon: some View {
         switch symbol {
@@ -197,8 +199,8 @@ struct Field: View {
             .foregroundColor(Theme.ink)
             .padding(.horizontal, 10)
             .frame(height: 34)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Theme.surface2))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.ink.opacity(0.12)))
+            .background(RoundedRectangle(cornerRadius: 8).fill(Theme.field))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.ink.opacity(0.4)))
             .onSubmit(onSubmit)
     }
 }
