@@ -1,0 +1,28 @@
+# Makes a draft release from files that Build Norte already made and tested, so it doesn't wait for a Mac.
+# To release: Actions > Release Norte > Run workflow. Nobody sees the draft until a person presses Publish,
+# which also creates the tag (for example v1.0.0). Change the version in norte/shared/core.json first.
+name: Release Norte
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to create the draft release
+      actions: read     # to download the files Build Norte made
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Draft release
+        run: bash .github/scripts/draft_release.sh
