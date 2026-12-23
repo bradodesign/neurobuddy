@@ -3,7 +3,7 @@
 How Norte has changed, version by version. Newest first. For pictures and the reasons behind them, see [How Norte got here](../docs/norte-evolution.md).
 Norte is a working beta, built and tested daily by its author on macOS.
 
-## v1.0.0 (not released yet)
+## v1.0.0 (23 December 2026)
 
 **Norte looks like UX Messy.**
 
@@ -35,7 +35,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 - New guides: [Install Norte](../docs/install-norte.md) and [How Norte looks, and why](../docs/norte-design.md).
 - Three texts that were still in Portuguese are now in English.
 
-## v0.6.0 (current)
+## v0.6.0
 
 **Norte speaks English.**
 

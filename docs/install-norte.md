@@ -10,7 +10,7 @@ Pick one. Each takes a few minutes. Your work stays on your device.
 | To try a change before it's released | [Test builds](#test-builds) |
 | To change the code | [Build it](#mac-build-it-yourself) |
 
-> The new lilac look comes with v1.0. It is **not** in the 0.6.0 download. To see it now, use a [test build](#test-builds).
+**The same steps, on one page with the video:** [uxmessy.com/norte/install](https://uxmessy.com/norte/install/).
 
 ## Mac: download and drag
 
@@ -73,9 +73,9 @@ The extension and the Mac app don't share data. Each has its own plan for the da
 
 ## Firefox
 
-You need Firefox 142 or later, on a computer. Norte comes to Firefox with v1.0. Mozilla has not signed it yet, so for now you can only try it:
+You need Firefox 142 or later, on a computer. Mozilla has not signed it yet, so for now you can only try it:
 
-1. Download **Norte for Firefox** from a [test build](#test-builds) and unzip it.
+1. Download `norte-firefox` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest) and unzip it.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Press **Load Temporary Add-on** and choose the file `manifest.json`.
 

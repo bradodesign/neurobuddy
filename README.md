@@ -18,14 +18,14 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 
 ![Norte in five steps: start the day, pick one thing, focus, a short question if you drift, close the day. Then your month in numbers.](docs/images/norte-tour.gif)
 
-*The next version of Norte, in 37 seconds. See [how it works](norte/README.md#how-it-works) and [how it got here](docs/norte-evolution.md).*
+*Norte, in 45 seconds. See [how it works](norte/README.md#how-it-works) and [how it got here](docs/norte-evolution.md).*
 
 ## What's in this repo
 
 | Folder | What it is | Status |
 | --- | --- | --- |
 | [`framework/`](framework/MESSY.md) | The **M.E.S.S.Y. workframe** (Map, Externalize, Simplify, Sync, Yield), the design principles behind every tool here | Stable |
-| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app), Chrome and, from v1.0, Firefox. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.6.0) · [changelog](norte/CHANGELOG.md) |
+| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app), Chrome and Firefox. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v1.0.0) · [changelog](norte/CHANGELOG.md) |
 
 ## Status
 
@@ -33,8 +33,8 @@ Honest answer to "is this ready?":
 
 | | State |
 |---|---|
-| **Works today** | Norte for Mac and Chrome: plan the day, focus sessions, drift nudges, close the day, weekly view, monthly report. [Download v0.6.0](https://github.com/bradodesign/neurobuddy/releases/latest) |
-| **Beta** | The Mac app isn't signed yet (right-click → Open the first time). Nudge thresholds are tuned on one person so far. |
+| **Works today** | Norte for Mac, Chrome and Firefox: plan the day, focus sessions, drift nudges, close the day, weekly view, monthly report. [Download v1.0.0](https://github.com/bradodesign/neurobuddy/releases/latest) |
+| **Beta** | Apple hasn't checked the Mac app, so macOS warns you the first time ([what to press](docs/install-norte.md#mac-download-and-drag)). Nudge thresholds are tuned on one person so far. |
 | **Next** | A re-entry card: where you stopped and the next small step, after an interruption. Reviewed by consulting psychologists, then tested with users. |
 | **Later** | Optional on-device AI for the re-entry summary, Windows build, wrist nudges, preset profiles (low stimulation, burnout). |
 

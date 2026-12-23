@@ -1,14 +1,14 @@
 ![Illustration of an older woman holding a small compass, next to the words Norte, a quiet companion that remembers what you sat down to do](../docs/images/norte-banner.jpg)
 
-# Norte — v0.6.0
+# Norte — v1.0.0
 
-**A focus companion for macOS (menu bar app) and Chrome.** You say what you're going to do and for how long. Norte reads *the context* (the title of the front window) to tell whether what you're doing has to do with it, and only speaks up when you drift. Today's close leaves tomorrow's first step, and tomorrow starts there.
+**A focus companion for macOS (menu bar app), Chrome and Firefox.** You say what you're going to do and for how long. Norte reads *the context* (the title of the front window) to tell whether what you're doing has to do with it, and only speaks up when you drift. Today's close leaves tomorrow's first step, and tomorrow starts there.
 
 ![The four moments of Norte: start the day, choose a task, focus, close the day. Lilac on top, dark below.](../docs/images/norte-look.png)
 
 *See [how Norte got here](../docs/norte-evolution.md), version by version.*
 
-Norte follows your computer: lilac in light mode, dark teal in dark mode. [How it looks, and why](../docs/norte-design.md). This look is in the code and comes with v1.0. The 0.6.0 download still has the old one.
+Norte follows your computer: lilac in light mode, dark teal in dark mode. [How it looks, and why](../docs/norte-design.md).
 
 Everything stays on your device, unless you choose to share a month's numbers or a photo for your avatar. Norte keeps: settings, today's goals, tomorrow's first step, minutes per goal and app for the last 14 days, and monthly counters. **It never stores window titles**: they are read, compared and forgotten.
 
@@ -20,7 +20,7 @@ Step by step, with updates, removal and fixes: **[Install Norte](../docs/install
 
 **Mac app (recommended)** — macOS 13+, Apple Silicon.
 
-**Quickest:** download `Norte-0.6.0.dmg` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest), open it and drag Norte to Applications. The app isn't signed yet, so macOS stops it the first time: [how to open it](../docs/install-norte.md#mac-download-and-drag).
+**Quickest:** download `Norte-1.0.0.dmg` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest), open it and drag Norte to Applications. Apple hasn't checked the app, so macOS stops it the first time: [how to open it](../docs/install-norte.md#mac-download-and-drag).
 
 **Or build it yourself:**
 
@@ -29,9 +29,9 @@ Step by step, with updates, removal and fixes: **[Install Norte](../docs/install
 3. The installer builds the app, puts it in `~/Applications/Norte.app` and opens it. You'll see a small compass in the menu bar and a small widget in the corner.
 4. Optional: allow **Accessibility** when asked, so Norte can read window titles. You can refuse; Norte then only sees app names.
 
-It needs Apple's command line tools (the installer asks for them if they're missing). The app isn't signed yet: the first time, right-click → Open.
+It needs Apple's command line tools (the installer asks for them if they're missing). The first time, macOS may stop it: [how to open it](../docs/install-norte.md#mac-download-and-drag).
 
-**Chrome extension (Windows, Linux, ChromeOS, Mac)** — or download `norte-extension-0.6.0.zip` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest) and unzip it.
+**Chrome extension (Windows, Linux, ChromeOS, Mac)** — or download `norte-extension-1.0.0.zip` from the [latest release](https://github.com/bradodesign/neurobuddy/releases/latest) and unzip it.
 
 1. `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → choose the `extension/` folder.
 2. Click the Norte icon to plan the day or start a session.
