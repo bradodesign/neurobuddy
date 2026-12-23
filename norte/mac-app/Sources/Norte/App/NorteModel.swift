@@ -20,6 +20,13 @@ struct Nudge: Identifiable {
     let id = UUID()
     let kind: Kind
     let text: String
+    /// Tem botões de resposta?
+    var asks: Bool {
+        switch kind {
+        case .stuck, .pause, .info: return false
+        default: return true
+        }
+    }
     /// Avisos que esperam por resposta (não desaparecem sozinhos).
     var sticky: Bool {
         switch kind {
@@ -133,7 +140,17 @@ final class NorteModel: ObservableObject {
     }
 
     /// Texto ao lado do ícone na barra de menu.
-    var statusTitle: String { session != nil ? "\(minutesLeft)m" : "" }
+    var statusTitle: String { session != nil ? " \(minutesLeft) min" : "" }
+
+    /// Os três tamanhos do Norte: tudo, uma linha, ou só a bússola e o tempo na barra de menu.
+    enum Size { case large, small, hidden }
+    var size: Size {
+        get { !visible ? .hidden : collapsed ? .small : .large }
+        set { visible = newValue != .hidden; collapsed = newValue == .small }
+    }
+
+    /// O dia de hoje em números.
+    var todaySummary: DaySummary { week.lastWeek(now: now).last ?? DaySummary(date: DayLogic.key(now)) }
 
     // MARK: configuração inicial
 

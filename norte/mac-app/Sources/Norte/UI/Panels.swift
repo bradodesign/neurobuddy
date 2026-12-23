@@ -22,8 +22,8 @@ final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
 final class PanelController {
     enum Anchor {
         case bottomRight
-        /// Colado ao fundo do ecrã, ao lado do painel se ele lá estiver.
-        case bottomEdge(beside: PanelController)
+        /// Pendurado na barra de menu, por baixo do ícone do Norte.
+        case menuBar(MenuBar)
     }
 
     let panel: FloatingPanel
@@ -48,7 +48,7 @@ final class PanelController {
         panel.hasShadow = true
         panel.isMovableByWindowBackground = true
         panel.hidesOnDeactivate = false
-        if case .bottomEdge = anchor {   // preso ao fundo: não se arrasta, e o desenho não tem sombra a tremer enquanto sobe
+        if case .menuBar = anchor {   // preso à barra: não se arrasta, e a sombra não treme enquanto desce
             panel.isMovableByWindowBackground = false
             panel.hasShadow = false
         }
@@ -98,7 +98,7 @@ final class PanelController {
         if placed { f.origin = NSPoint(x: right - size.width, y: bottom) }
         panel.setFrame(f, display: true)
         panel.invalidateShadow()
-        if !placed { place() }
+        if !placed { place() } else if case .menuBar = anchor { place() }
     }
 
     func place() {
@@ -114,19 +114,18 @@ final class PanelController {
                 }
             }
             panel.setFrameOrigin(NSPoint(x: screen.maxX - panel.frame.width - margin, y: screen.minY + margin))
-        case .bottomEdge(let other):
-            let o = other.panel.frame, w = panel.frame.width
-            var x = screen.maxX - w - margin
-            let covers = other.panel.isVisible && o.minY < screen.minY + panel.frame.height && o.maxX > x && o.minX < x + w
-            if covers { x = o.minX - w - 12 >= screen.minX ? o.minX - w - 12 : min(o.maxX + 12, screen.maxX - w) }
-            panel.setFrameOrigin(NSPoint(x: x, y: screen.minY))
+        case .menuBar(let bar):
+            let w = panel.frame.width, icon = bar.frame
+            let area = NSScreen.screens.first { s in icon.map { s.frame.intersects($0) } ?? false }?.visibleFrame ?? screen
+            let x = min(max((icon?.midX ?? area.maxX) - w / 2, area.minX + 8), area.maxX - w - 8)
+            panel.setFrameOrigin(NSPoint(x: x, y: area.maxY - panel.frame.height))
         }
         placed = true
     }
 
     func show() {
         refit()
-        if case .bottomEdge = anchor, !panel.isVisible { place() }   // no ecrã onde está o rato
+        if case .menuBar = anchor { place() }   // fica sempre por baixo do ícone
         guard !panel.isVisible else { return }
         panel.orderFrontRegardless()
     }

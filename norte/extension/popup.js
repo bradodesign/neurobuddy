@@ -1,5 +1,5 @@
 import core from "./core.js";
-import { needsMorning, seedGoals, isToday } from "./day.js";
+import { dayKey, needsMorning, seedGoals, isToday } from "./day.js";
 import { isSnoozed } from "./drift.js";
 import { dotNumber } from "./dots.js";
 
@@ -11,7 +11,7 @@ let wantClose = false;
 function show(view) { VIEWS.forEach((v) => ($(v).hidden = v !== view)); }
 
 async function render() {
-  const { session, prefs = {}, plan, carry, avatar } = await chrome.storage.local.get(["session", "prefs", "plan", "carry", "avatar"]);
+  const { session, prefs = {}, plan, carry, focused, size } = await chrome.storage.local.get(["session", "prefs", "plan", "carry", "focused", "size"]);
   const { last, drift } = await chrome.storage.session.get(["last", "drift"]);
   const now = Date.now();
   if (session && now >= session.endsAt) { await send("check"); if (!(await chrome.storage.local.get(["session"])).session) return render(); }
@@ -20,16 +20,19 @@ async function render() {
   const fresh = last && now < last.until;
   $("msg").hidden = true;
   $("nudge").hidden = !fresh;
-  if (fresh) {
-    $("nudgeText").textContent = last.text;
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    $("her").replaceChildren(Object.assign(new Image(), avatar ? { src: avatar, alt: "", className: "mine" } : { src: `woman-${dark ? "dark" : "light"}.webp`, alt: "" }));
-  }
+  if (fresh) $("nudgeText").textContent = last.text;
 
   const today = isToday(plan);
   $("closeLink").hidden = !today || plan.closed || wantClose || !!session;
 
-  if (session) return renderRunning(session, drift, now);
+  // a versão curta é só para uma sessão a decorrer
+  const short = size === "short" && !!session;
+  document.body.classList.toggle("short", short);
+  $("size").hidden = !session;
+  $("size").setAttribute("aria-label", short ? "Show everything" : "Show less");
+  $("size").title = short ? "Show everything" : "Show less";
+  $("size").onclick = async () => { await chrome.storage.local.set({ size: short ? "large" : "short" }); render(); };
+  if (session) { renderDay(session, plan, focused, now); return renderRunning(session, drift, now); }
   if (wantClose) return renderClose(plan);
   if (needsMorning(plan)) return renderMorning(plan, carry);
   renderIdle(plan, carry);
@@ -44,6 +47,17 @@ function renderRunning(session, drift, now) {
   drawWaves();
   drawDots(session.minutes ? 1 - left / session.minutes : 0);
   $("snoozeText").textContent = drift && isSnoozed(drift, now) ? `Unmute (${Math.ceil((drift.snoozeUntil - now) / 60000)} min)` : "Mute 15 min";
+}
+
+/** Hoje, em números simples: tempo dado, sessões acabadas, objetivos feitos. Sem percentagens nem comparação. */
+function renderDay(session, plan, focused, now) {
+  const before = focused?.date === dayKey(new Date(now)) ? focused : { minutes: 0, sessions: 0 }, goals = isToday(plan) ? plan.goals : [];
+  const here = Math.max(0, Math.round((now - (session.endsAt - session.minutes * 60000)) / 60000));
+  const all = [[before.minutes + here, "min of focus today"], [before.sessions, before.sessions === 1 ? "session finished" : "sessions finished"]];
+  if (goals.length) all.push([goals.filter((g) => g.done).length, `of ${goals.length} ${goals.length === 1 ? "goal" : "goals"} done`]);
+  $("day").replaceChildren(...all.map(([n, words]) => {
+    const d = document.createElement("div"); d.append(dotNumber(String(n)), words); return d;
+  }));
 }
 
 /** Círculos de pontos à volta, muito leves, só no foco. Parados. */

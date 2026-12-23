@@ -8,9 +8,22 @@ struct WidgetRoot: View {
     var body: some View {
         Group {
             if m.collapsed && ![NorteModel.Screen.onboarding, .permission, .classify].contains(m.screen) {
-                PillView()
+                VStack(alignment: .trailing, spacing: 0) {
+                    if let n = m.nudge {
+                        SmallNudge(n: n).id(n.id)
+                            .padding(.horizontal, 12).padding(.vertical, 8).frame(width: 300)
+                            .background(RoundedRectangle(cornerRadius: 18).fill(Theme.surface))
+                            .foregroundColor(Theme.ink)
+                    }
+                    PillView()
+                }
             } else {
-                Card { screen }
+                Card {
+                    screen
+                    if let n = m.nudge {   // o aviso faz parte do painel: colado em baixo
+                        NudgeStrip(n: n).id(n.id).padding(.horizontal, -14).padding(.bottom, -12)
+                    }
+                }
             }
         }
         .fixedSize()
@@ -40,6 +53,7 @@ struct Card<Content: View>: View {
             .padding(.vertical, 12)
             .frame(width: width, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16).fill(Theme.surface))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
             .foregroundColor(Theme.ink)
     }
@@ -392,10 +406,25 @@ struct FocusView: View {
                 CutButton(symbol: .mute, title: m.snoozed ? "Snoozed" : "Snooze", soft: true, leading: true) { m.toggleSnooze() }
                 CutButton(symbol: .stop, title: "End session", soft: true) { m.stop() }
             }
+            TodayNumbers()
         }
         Rectangle().fill(Theme.line).frame(height: 1)
         GoalsList()
         Footer()
+    }
+}
+
+/// Hoje, em números simples. Sem percentagens nem comparação.
+struct TodayNumbers: View {
+    @EnvironmentObject var m: NorteModel
+    var body: some View {
+        let d = m.todaySummary
+        HStack(spacing: 0) {
+            WeekStat(value: "\(d.goalMinutes)", label: "min on goals")
+            if !m.goals.isEmpty { WeekStat(value: "\(m.doneCount)/\(m.goals.count)", label: "goals done") }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Today so far")
     }
 }
 
@@ -545,59 +574,81 @@ struct ToastRoot: View {
     }
 }
 
-/// Meio cartão, colado ao fundo do ecrã, com a senhora da bússola a espreitar por cima.
+/// Com o Norte escondido: um aviso pequeno, pendurado na barra de menu, por baixo da bússola e do tempo.
 struct ToastView: View {
-    @EnvironmentObject var m: NorteModel
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var calm
-    @State private var up = false
+    @State private var down = false
     let n: Nudge
 
     var body: some View {
-        HStack(spacing: 0) {
-            HalfCard().fill(Theme.track)
-                .frame(width: 184)
-                .frame(maxHeight: .infinity)
-                .overlay(alignment: .bottomLeading) { woman }
-                .zIndex(1)
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 4) {
-                    Text(n.text).font(Theme.body(15, .semibold)).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
-                               label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
-                               active: m.prefs.voiceOn) { m.toggleVoice() }
-                    IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
-                }
-                actions
+        SmallNudge(n: n)
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .frame(width: 300)
+            .background(HalfCard(radius: 18).fill(Theme.surface).rotationEffect(.degrees(180)))
+            .foregroundColor(Theme.ink)
+            .offset(y: down || calm ? 0 : -140)   // desce da barra, uma vez
+            .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { down = true } }
+    }
+}
+
+/// O aviso curto: a pergunta e duas ações, voltar à tarefa ou abrir o Norte grande.
+struct SmallNudge: View {
+    @EnvironmentObject var m: NorteModel
+    let n: Nudge
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(n.text).font(Theme.body(13, .semibold)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if n.kind == .drift {
+                IconButton(symbol: "checkmark", label: "Going back") { m.nudgeBack() }
+            } else {
+                IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
             }
-            .padding(EdgeInsets(top: 14, leading: 36, bottom: 14, trailing: 14))
-            .frame(width: 296)
-            .frame(minHeight: 118)
-            .background(HalfCard().fill(Theme.surface))
+            IconButton(symbol: "chevron.down", label: "Open Norte") { m.size = .large }
         }
-        .foregroundColor(Theme.ink)
-        .padding(.top, 44)                 // espaço para a cabeça
-        .offset(y: up || calm ? 0 : 240)   // sobe do fundo, uma vez
-        .onAppear { withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { up = true } }
-        .task(id: n.id) {
-            // Desaparece sozinho, exceto os que esperam resposta.
+        .leavesAlone(n, m)
+    }
+}
+
+extension View {
+    /// O aviso desaparece sozinho, exceto os que esperam resposta.
+    func leavesAlone(_ n: Nudge, _ m: NorteModel) -> some View {
+        task(id: n.id) {
             guard !n.sticky else { return }
             try? await Task.sleep(nanoseconds: UInt64(m.toastSeconds * 1_000_000_000))
             if m.nudge?.id == n.id { m.nudge = nil }
         }
     }
+}
 
-    @ViewBuilder private var woman: some View {
-        if let url = Bundle.module.url(forResource: scheme == .dark ? "woman-dark" : "woman-light", withExtension: "webp", subdirectory: "icons"),
-           let img = NSImage(contentsOf: url) {
-            Image(nsImage: img).resizable().scaledToFit().frame(width: 214)
-                .fixedSize()
-                .accessibilityHidden(true)
+/// O aviso dentro do painel grande: meio cartão, encostado ao fundo, com todas as respostas.
+struct NudgeStrip: View {
+    @EnvironmentObject var m: NorteModel
+    let n: Nudge
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 2) {
+                Text(n.text).font(Theme.body(14, .semibold)).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                IconButton(symbol: m.prefs.voiceOn ? "headphones" : "text.alignleft",
+                           label: m.prefs.voiceOn ? "Audio nudges (on). Switch to text only" : "Text-only nudges. Switch to audio",
+                           active: m.prefs.voiceOn) { m.toggleVoice() }
+                IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
+            }
+            if n.asks { NudgeActions(n: n) }
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HalfCard(radius: 18).fill(Theme.track))
+        .leavesAlone(n, m)
     }
+}
 
-    @ViewBuilder private var actions: some View {
+/// As respostas de cada aviso.
+struct NudgeActions: View {
+    @EnvironmentObject var m: NorteModel
+    let n: Nudge
+    @ViewBuilder var body: some View {
         switch n.kind {
         case .drift:
             VStack(spacing: 0) {
@@ -641,7 +692,7 @@ struct ToastView: View {
 }
 
 
-/// Só os cantos de cima são redondos: em baixo, encosta ao ecrã.
+/// Só os cantos de cima são redondos: em baixo, encosta.
 struct HalfCard: Shape {
     var radius: CGFloat = 22
     func path(in r: CGRect) -> Path {

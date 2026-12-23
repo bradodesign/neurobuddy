@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Norte",
   "version": "1.0.0",
-  "description": "Declaras a tarefa e o tempo. O Norte fica contigo e só te lembra dela quando derivas.",
+  "description": "You say what you sat down to do, and for how long. Norte reminds you when you drift.",
   "permissions": [
     "storage",
     "tabs",

@@ -6,6 +6,7 @@ Pick one. Each takes a few minutes. Your work stays on your device.
 |---|---|
 | The Mac app | [Download and drag](#mac-download-and-drag). No terminal, nothing to build. |
 | Chrome, on any computer | [Add the extension](#chrome) |
+| Firefox, on any computer | [Add the extension](#firefox) (to try it, for now) |
 | To try a change before it's released | [Test builds](#test-builds) |
 | To change the code | [Build it](#mac-build-it-yourself) |
 
@@ -28,8 +29,8 @@ You only do step 3 once for each version.
 GitHub builds Norte for every change, so you can try it before it's released. You need a GitHub account.
 
 1. Open the [Build Norte](https://github.com/bradodesign/neurobuddy/actions/workflows/build.yml) page and choose the run you want.
-2. Scroll to **Artifacts**. Download **Norte for Mac** or **Norte for Chrome** and unzip it.
-3. Follow the steps for [Mac](#mac-download-and-drag) or [Chrome](#chrome).
+2. Scroll to **Artifacts**. Download **Norte for Mac**, **Norte for Chrome** or **Norte for Firefox** and unzip it.
+3. Follow the steps for [Mac](#mac-download-and-drag), [Chrome](#chrome) or [Firefox](#firefox).
 
 These are unfinished. Expect rough edges.
 
@@ -59,6 +60,18 @@ If Apple's command line tools are missing, a window opens to install them. It's 
 4. Pin Norte: press the puzzle icon, then the pin.
 
 The extension and the Mac app don't share data. Each has its own plan for the day.
+
+## Firefox
+
+You need Firefox 142 or later, on a computer. Norte comes to Firefox with v1.0. Mozilla has not signed it yet, so for now you can only try it:
+
+1. Download **Norte for Firefox** from a [test build](#test-builds) and unzip it.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Press **Load Temporary Add-on** and choose the file `manifest.json`.
+
+Firefox removes it when it closes. Your plan and your numbers may go with it.
+
+It does the same as in Chrome. The first time you share a month or send a photo, Firefox asks for your permission too.
 
 ## Lilac or dark
 

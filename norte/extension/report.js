@@ -1,6 +1,7 @@
 import { dotNumber } from "./dots.js";
 import { monthNotes } from "./notes.js";
 import { setupAvatar } from "./avatar.js";
+import { mayGather, NUMBERS } from "./consent.js";
 import { settingsOf, shareMonth, unshareMonth } from "./share.js";
 import { buildReport, emptyMonth, monthKey, prevMonthKey } from "./stats.js";
 
@@ -156,18 +157,19 @@ const busy = async (work, fail) => {
   shared = (await chrome.storage.local.get(["shared"])).shared ?? {};
   $("share").disabled = $("unshare").disabled = false; drawShare();
 };
-$("share").onclick = () => busy(async () => {
+$("share").onclick = () => { const may = mayGather(NUMBERS); return busy(async () => {
+  if (!(await may)) return done("Nothing was sent. Firefox needs your permission first.");
   done("Sending…");
   await shareMonth(current.data);
   done("Sent. Thank you, this helps us choose what to fix.");
-}, "It did not go through. Your answers are still here, so you can try again.");
+}, "It did not go through. Your answers are still here, so you can try again."); };
 $("unshare").onclick = () => busy(async () => {
   await unshareMonth($("month").value);
   done("Deleted. We no longer have this month.");
 }, "It was not deleted. Try again later.");
 // O consentimento fica com a data. Desligar apaga-o e para logo.
 $("auto").addEventListener("change", async () => {
-  const on = $("auto").checked;
+  const on = $("auto").checked && (await mayGather(NUMBERS));
   auto = on ? { since: monthKey(), at: new Date().toISOString() } : null;
   await (on ? chrome.storage.local.set({ auto }) : chrome.storage.local.remove(["auto", "autoTry"]));
   drawShare();

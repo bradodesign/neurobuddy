@@ -28,6 +28,12 @@ async function track(event, data) {
   await disk.set("stats", record(stats, event, data));
 }
 
+/** Tempo dado hoje, para a janela grande. Só o dia de hoje: amanhã recomeça. */
+async function addFocus(minutes, finished) {
+  const today = dayKey(new Date()), was = await disk.get("focused"), f = was?.date === today ? was : { date: today, minutes: 0, sessions: 0 };
+  await disk.set("focused", { date: today, minutes: f.minutes + Math.max(0, minutes), sessions: f.sessions + (finished ? 1 : 0) });
+}
+
 const getDrift = async () => (await mem.get("drift")) ?? newState(Date.now());
 
 // ── Saída: ambiente primeiro (ícone + frase), voz só se ligares ──────────────
@@ -41,10 +47,18 @@ async function ambient(text, badge) {
   chrome.alarms.create("ambient", { when: Date.now() + T.ambient * 1000 });
 }
 
+/** Com a janela fechada, o ícone fica na barra com os minutos que faltam. */
+async function showTime() {
+  const session = await disk.get("session"), left = session ? Math.max(0, Math.round((session.endsAt - Date.now()) / 60000)) : 0;
+  await chrome.action.setBadgeBackgroundColor({ color: "#0B2227" });
+  chrome.action.setBadgeTextColor?.({ color: "#FFFFFF" });
+  await chrome.action.setBadgeText({ text: session ? String(left) : "" });
+  await chrome.action.setTitle({ title: session ? `${session.task}: ${left} min left` : core.appName });
+}
+
 async function clearAmbient() {
-  await chrome.action.setBadgeText({ text: "" });
-  await chrome.action.setTitle({ title: core.appName });
   await mem.del("last");
+  await showTime();
 }
 
 // Vozes gravadas (VoiceStudio): extension/voice/manifest.json. Sem clips → voz do sistema.
@@ -64,15 +78,23 @@ async function ensureOffscreen() {
   } catch { /* já existe */ }
 }
 
+let playing = null;
 async function speak(text, voiceKind, prefs) {
   const bags = (await mem.get("voiceBags")) ?? {};
   const file = voiceKind ? nextClip(bags, await getVoiceManifest(), voiceKind) : null;
-  if (file) {
+  if (file && !chrome.offscreen) {   // Firefox: o fundo é uma página e toca o som ele próprio
+    await mem.set("voiceBags", bags);
+    playing?.pause();
+    playing = Object.assign(new Audio(chrome.runtime.getURL(`voice/${file}`)), { volume: prefs.volume });
+    playing.play().catch(() => {});
+  } else if (file) {
     await mem.set("voiceBags", bags);
     await ensureOffscreen();
     chrome.runtime.sendMessage({ target: "offscreen", type: "play", url: chrome.runtime.getURL(`voice/${file}`), volume: prefs.volume });
-  } else {
+  } else if (chrome.tts) {
     chrome.tts.speak(text, { lang: "en-GB", volume: prefs.volume, rate: 0.95 });
+  } else {
+    speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(text), { lang: "en-GB", volume: prefs.volume, rate: 0.95 }));
   }
 }
 
@@ -130,6 +152,7 @@ async function focusTick() {
       return;
     }
     await track("sessionEnd");
+    await addFocus(session.minutes, true);
     await deliver(say("end", { name: prefs.name, task: session.task }), "✓", prefs, "end");
     return;
   }
@@ -138,6 +161,7 @@ async function focusTick() {
   const ev = tick(s, idle, now, prefs.sensitivity);
   await mem.set("drift", s);
   await run(ev, session, prefs, s, now);
+  if (!(await mem.get("last"))) await showTime();
 }
 
 // ── Modos Arranque e Fecho: só ambiente, nunca modal ─────────────────────────
@@ -224,7 +248,11 @@ const handlers = {
   // A janela abriu depois da hora: fecha já a sessão, sem esperar pelo próximo sinal.
   async check() { await focusTick(); },
   async stop() {
-    if (await disk.get("session")) await track("sessionStop");
+    const session = await disk.get("session");
+    if (session) {
+      await track("sessionStop");
+      await addFocus(Math.round((Date.now() - (session.endsAt - session.minutes * 60000)) / 60000), false);
+    }
     await endSession();
   },
   async snooze() {

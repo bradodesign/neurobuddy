@@ -11,7 +11,7 @@ STATS = {"2026-11": {"activeDays": [2,3,4,5,6,9,10,12,13,16,17,18,20,24,25,26,27
   "nudges": {"drift": 21, "stuck": 6, "pause": 9}, "snoozes": 3, "plans": {"made": 17, "skipped": 1, "goals": 41}, "closes": {"count": 14, "goalsDone": 29, "withNextStep": 12}, "prompts": {"morning": 18, "close": 14}}}
 # A small stand-in for Chrome, so the real pages run with sample data and a clock we control.
 MOCK = """(() => { const top = window.top, T0 = new Date(2026, 11, 1, 10).getTime(), D = Date;
-  top.__S ??= { prefs: { name: 'Ana' }, stats: %s }; top.__off ??= 0;
+  top.__S ??= { prefs: { name: 'Ana' }, stats: %s, focused: { date: '2026-12-01', minutes: 25, sessions: 1 } }; top.__off ??= 0;
   window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(T0 + top.__off); } static now() { return T0 + top.__off; } };
   const S = top.__S, day = '2026-12-01', say = { plan: (m) => { S.plan = { date: day, goals: m.goals.filter(Boolean).map((text) => ({ text, done: false })), closed: false }; },
     start: (m) => { S.session = { task: m.task, minutes: m.minutes, endsAt: Date.now() + m.minutes * 6e4 }; } };
@@ -52,7 +52,7 @@ if __name__ == "__main__":
                 n = int(t * FPS); g.evaluate("async ([i, n, f]) => { for (; i <= n; i++) await seek(i / f) }", [i, n, FPS]); i = n + 1
                 g.screenshot(path=f"/tmp/tour-{t:05.1f}.jpg", type="jpeg", quality=90)
     else:
-        tmp = tempfile.mkdtemp(); n = 43 * FPS; w = 2; cuts = [n * i // w for i in range(w + 1)]
+        tmp = tempfile.mkdtemp(); n = 45 * FPS; w = 2; cuts = [n * i // w for i in range(w + 1)]
         ps = [mp.get_context("spawn").Process(target=part, args=(cuts[i], cuts[i + 1], port, f"{tmp}/{i}.mp4")) for i in range(w)]
         [x.start() for x in ps]; [x.join() for x in ps]
         pathlib.Path(f"{tmp}/l.txt").write_text("".join(f"file '{tmp}/{i}.mp4'\n" for i in range(w)))

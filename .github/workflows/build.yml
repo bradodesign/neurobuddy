@@ -1,4 +1,4 @@
-# Builds Norte so nobody needs a terminal: a .dmg for Mac and a .zip for Chrome.
+# Builds Norte so nobody needs a terminal: a .dmg for Mac, and a .zip for Chrome and for Firefox.
 # On a pull request they appear at the end of the run, under "Artifacts".
 # On a tag such as v0.7.0 they go into a draft release, which a person reviews and publishes.
 name: Build Norte
@@ -35,6 +35,13 @@ jobs:
           mkdir -p dist/norte-extension
           cp -R extension/. dist/norte-extension/
           cd dist && zip -qr "norte-extension-$VERSION.zip" norte-extension
+      - name: Firefox extension
+        run: bash norte/scripts/build_firefox.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Norte for Firefox
+          path: norte/dist/norte-firefox
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: Norte for Mac
