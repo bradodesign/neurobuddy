@@ -40,13 +40,18 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
-  <key>NSHumanReadableCopyright</key><string>Norte · um projeto UX Messy</string>
+  <key>NSHumanReadableCopyright</key><string>Norte, a UX Messy project</string>
 </dict></plist>
 PLIST
-# Assinatura local, gratuita. Não tira o aviso da Apple, mas sem ela o macOS pode dizer que a app está
+# Com NORTE_SIGN ("Developer ID Application: …"), a assinatura é a da conta Apple, com a proteção que a Apple exige.
+# Sem isso, a assinatura é local e gratuita. Não tira o aviso da Apple, mas sem ela o macOS pode dizer que a app está
 # "danificada" e não mostrar o botão Open Anyway. Tem de ser o último passo: depois nada muda lá dentro.
 xattr -cr "$APP"
-codesign --force --sign - "$APP"
+if [ -n "${NORTE_SIGN:-}" ]; then
+  codesign --force --options runtime --timestamp --sign "$NORTE_SIGN" "$APP"
+else
+  codesign --force --sign - "$APP"
+fi
 codesign --verify --strict "$APP"
 touch "$APP"   # o Finder atualiza o ícone
 echo "$APP"
