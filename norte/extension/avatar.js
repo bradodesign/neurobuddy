@@ -3,6 +3,7 @@
  * 1) a pessoa escolhe uma foto e, com consentimento, envia-a à UX Messy; 2) recebe o desenho por email; 3) junta-o aqui.
  * Só sai do computador ao carregar em "Send photo". O desenho fica neste browser.
  */
+import { mayGather, PERSON } from "./consent.js";
 import { newCode } from "./code.js";
 
 export const AVATAR_API = "https://uxmessy.com/api/avatar";
@@ -54,6 +55,7 @@ export function setupAvatar(onChange) {
   $("avatarSend").addEventListener("click", async () => {
     const v = { photo, email: $("avatarEmail").value.trim(), self: $("isMe").checked, consent: $("agree").checked }, gap = missing(v);
     if (gap) return say(gap);
+    if (!(await mayGather(PERSON))) return say("Nothing was sent. Firefox needs your permission first.");
     const body = new FormData(), code = newCode();
     body.set("code", code);
     body.set("email", v.email); body.set("self", "yes"); body.set("consent", "yes"); body.set("photo", photo, "photo.jpg");

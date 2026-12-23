@@ -10,7 +10,12 @@ struct WidgetRoot: View {
             if m.collapsed && ![NorteModel.Screen.onboarding, .permission, .classify].contains(m.screen) {
                 PillView()
             } else {
-                Card { screen }
+                Card {
+                    screen
+                    if let n = m.nudge, m.nudgeInPanel {   // o aviso faz parte do painel: colado em baixo
+                        NudgeStrip(n: n).id(n.id).padding(.horizontal, -14).padding(.bottom, -12)
+                    }
+                }
             }
         }
         .fixedSize()
@@ -40,6 +45,7 @@ struct Card<Content: View>: View {
             .padding(.vertical, 12)
             .frame(width: width, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16).fill(Theme.surface))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line))
             .foregroundColor(Theme.ink)
     }
@@ -545,10 +551,9 @@ struct ToastRoot: View {
     }
 }
 
-/// Meio cartão, colado ao fundo do ecrã, com a senhora da bússola a espreitar por cima.
+/// Com o painel fechado: meio cartão, colado ao fundo do ecrã, com a senhora da bússola a espreitar por cima.
 struct ToastView: View {
     @EnvironmentObject var m: NorteModel
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var calm
     @State private var up = false
     let n: Nudge
@@ -558,7 +563,7 @@ struct ToastView: View {
             HalfCard().fill(Theme.track)
                 .frame(width: 184)
                 .frame(maxHeight: .infinity)
-                .overlay(alignment: .bottomLeading) { woman }
+                .overlay(alignment: .bottomLeading) { CompassLady(width: 214) }
                 .zIndex(1)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 4) {
@@ -569,7 +574,7 @@ struct ToastView: View {
                                active: m.prefs.voiceOn) { m.toggleVoice() }
                     IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
                 }
-                actions
+                NudgeActions(n: n)
             }
             .padding(EdgeInsets(top: 14, leading: 36, bottom: 14, trailing: 14))
             .frame(width: 296)
@@ -580,24 +585,71 @@ struct ToastView: View {
         .padding(.top, 44)                 // espaço para a cabeça
         .offset(y: up || calm ? 0 : 240)   // sobe do fundo, uma vez
         .onAppear { withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { up = true } }
-        .task(id: n.id) {
-            // Desaparece sozinho, exceto os que esperam resposta.
+        .leavesAlone(n, m)
+    }
+}
+
+/// A senhora da bússola, no claro ou no escuro.
+struct CompassLady: View {
+    @Environment(\.colorScheme) private var scheme
+    let width: CGFloat
+    var body: some View {
+        if let url = Bundle.module.url(forResource: scheme == .dark ? "woman-dark" : "woman-light", withExtension: "webp", subdirectory: "icons"),
+           let img = NSImage(contentsOf: url) {
+            Image(nsImage: img).resizable().scaledToFit().frame(width: width)
+                .fixedSize()
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+extension View {
+    /// O aviso desaparece sozinho, exceto os que esperam resposta.
+    func leavesAlone(_ n: Nudge, _ m: NorteModel) -> some View {
+        task(id: n.id) {
             guard !n.sticky else { return }
             try? await Task.sleep(nanoseconds: UInt64(m.toastSeconds * 1_000_000_000))
             if m.nudge?.id == n.id { m.nudge = nil }
         }
     }
+}
 
-    @ViewBuilder private var woman: some View {
-        if let url = Bundle.module.url(forResource: scheme == .dark ? "woman-dark" : "woman-light", withExtension: "webp", subdirectory: "icons"),
-           let img = NSImage(contentsOf: url) {
-            Image(nsImage: img).resizable().scaledToFit().frame(width: 214)
-                .fixedSize()
-                .accessibilityHidden(true)
+/// O mesmo aviso dentro do painel aberto, encostado ao fundo, como na extensão.
+struct NudgeStrip: View {
+    @EnvironmentObject var m: NorteModel
+    let n: Nudge
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                HalfCard(radius: 18).fill(Theme.track)
+                    .frame(width: 112)
+                    .frame(maxHeight: .infinity)
+                    .overlay(alignment: .bottomLeading) { CompassLady(width: 128) }
+                    .zIndex(1)
+                HStack(alignment: .top, spacing: 2) {
+                    Text(n.text).font(Theme.body(14, .semibold)).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    IconButton(symbol: "xmark", label: "Dismiss nudge") { m.nudge = nil }
+                }
+                .padding(EdgeInsets(top: 12, leading: 24, bottom: 12, trailing: 8))
+                .frame(minHeight: 82)
+                .background(HalfCard(radius: 18).fill(Theme.surface2))
+            }
+            if n.asks {
+                NudgeActions(n: n).padding(10).frame(maxWidth: .infinity).background(Theme.track)
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 22)   // espaço para a cabeça
+        .leavesAlone(n, m)
     }
+}
 
-    @ViewBuilder private var actions: some View {
+/// As respostas de cada aviso.
+struct NudgeActions: View {
+    @EnvironmentObject var m: NorteModel
+    let n: Nudge
+    @ViewBuilder var body: some View {
         switch n.kind {
         case .drift:
             VStack(spacing: 0) {

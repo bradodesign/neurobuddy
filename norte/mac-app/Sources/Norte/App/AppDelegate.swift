@@ -56,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         bar.base = model.statusTitle
         bar.dimmed = model.snoozed
         if model.visible { widget.show() } else { widget.hide() }
-        if model.nudge != nil { toast.show() } else { toast.hide() }
+        if model.nudge != nil, !model.nudgeInPanel { toast.show() } else { toast.hide() }
 
         // Ecrãs onde se escreve: dar foco ao teclado uma vez, quando aparecem.
         let s = model.screen

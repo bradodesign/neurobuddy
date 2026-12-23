@@ -25,7 +25,7 @@ NeuroBuddy is a set of tools built the other way round: designed at the edge cas
 | Folder | What it is | Status |
 | --- | --- | --- |
 | [`framework/`](framework/MESSY.md) | The **M.E.S.S.Y. workframe** (Map, Externalize, Simplify, Sync, Yield), the design principles behind every tool here | Stable |
-| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app) and Chrome. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.6.0) · [changelog](norte/CHANGELOG.md) |
+| [`norte/`](norte/) | **Norte**, a focus companion for macOS (menu bar app), Chrome and, from v1.0, Firefox. You declare a task and a time; Norte only reminds you of it when you drift. | Working beta (v0.6.0) · [changelog](norte/CHANGELOG.md) |
 
 ## Status
 
