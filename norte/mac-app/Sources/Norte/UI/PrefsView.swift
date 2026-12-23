@@ -47,11 +47,11 @@ struct PrefsView: View {
                     Toggle("Also show a system notification", isOn: $draft.banner)
                 }
 
-                section("Sensitivity") {
+                section("How often Norte speaks") {
                     Picker("", selection: $draft.sensitivity) {
-                        Text("Low").tag(1)
-                        Text("Medium").tag(2)
-                        Text("High").tag(3)
+                        Text("Rarely").tag(1)
+                        Text("In between").tag(2)
+                        Text("Early").tag(3)
                     }
                     .pickerStyle(.segmented).labelsHidden()
                     Text("If you ignore nudges, Norte spaces them out by itself.").muted(11)
@@ -84,6 +84,7 @@ struct PrefsView: View {
                     }
                     Text("The title is read in the moment and forgotten. At the end of the day, only minutes per goal remain. After each Norte update, macOS may ask you to turn the permission on again.")
                         .muted(11).fixedSize(horizontal: false, vertical: true)
+                    Button("Show me around again") { m.showTour(); close() }.norte(.quiet).frame(width: 160)
                     Button("Classify apps…") { m.reclassify(); close() }.norte(.quiet).frame(width: 160)
                 }
 

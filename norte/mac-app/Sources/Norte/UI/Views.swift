@@ -7,7 +7,7 @@ struct WidgetRoot: View {
     @EnvironmentObject var m: NorteModel
     var body: some View {
         Group {
-            if m.collapsed && ![NorteModel.Screen.onboarding, .permission, .classify].contains(m.screen) {
+            if m.collapsed && ![NorteModel.Screen.onboarding, .tour, .permission, .classify].contains(m.screen) {
                 VStack(alignment: .trailing, spacing: 0) {
                     if let n = m.nudge {
                         SmallNudge(n: n).id(n.id)
@@ -30,6 +30,7 @@ struct WidgetRoot: View {
     @ViewBuilder private var screen: some View {
         switch m.screen {
         case .onboarding: OnboardingName()
+        case .tour: TourView().id(m.tourStep)
         case .permission: PermissionView()
         case .classify: OnboardingApps()
         case .morning: MorningView()
@@ -107,6 +108,109 @@ struct OnboardingName: View {
         Field(placeholder: "e.g. Sam", text: $name) { m.saveName(name) }
         Button { m.saveName(name) } label: { Text("Continue") }.norte(.primary)
         Button("Skip") { m.saveName("") }.norte(.quiet)
+    }
+}
+
+/// A visita: um exemplo por passo, onde se pode carregar. Nada disto é uma sessão a sério.
+struct TourView: View {
+    @EnvironmentObject var m: NorteModel
+    @State private var left = 25
+    @State private var reply = ""
+
+    var body: some View {
+        HStack {
+            Segments(total: NorteModel.tourSteps, done: m.tourStep)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Step \(m.tourStep) of \(NorteModel.tourSteps)")
+            Spacer()
+            Button("Skip the tour") { m.endTour() }
+                .buttonStyle(.plain).font(Theme.body(12)).foregroundColor(Theme.ink)
+        }
+        switch m.tourStep {
+        case 1: time
+        case 2: drift
+        default: place
+        }
+        HStack(spacing: 0) {
+            Button("Back") { m.tourBack() }.norte(.soft)
+            Button("Next") { m.tourNext() }.norte(.solid)
+        }
+    }
+
+    private func title(_ t: String) -> some View {
+        Text(t).font(Theme.display(20)).fixedSize(horizontal: false, vertical: true)
+    }
+    private func line(_ t: String) -> some View {
+        Text(t).muted(13).fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var time: some View {
+        title("The dots are the time you have left.")
+        ZStack {
+            Ring(progress: Double(left) / 25, size: 132, line: 7)
+            VStack(spacing: 8) {
+                DotNumber(text: "\(left)", cell: 5.6)
+                Text("min left").font(Theme.body(12, .semibold))
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Example: \(left) of 25 minutes left")
+        line(left > 0 ? "They start full and go out one by one. When they're all out, I ask if it's done." : "The session is over. I'd ask: is it done?")
+        Button(left > 0 ? "Let 5 minutes go by" : "Start again") { left = left > 0 ? left - 5 : 25 }.norte(.soft)
+    }
+
+    @ViewBuilder private var drift: some View {
+        title("One short question. Then I wait.")
+        line("Say you end up watching videos. I'd ask this. Try an answer.")
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Still on Write the brief?").font(Theme.body(14, .semibold))
+            VStack(spacing: 0) {
+                Button("Going back") { reply = "Good. The time never stopped." }.norte(.solid)
+                HStack(spacing: 0) {
+                    Button("It's part of it") { reply = "Then I won't ask about that again." }.norte(.soft)
+                    Button("Switched") { reply = "Then this session ends, and you start another." }.norte(.soft)
+                }
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.track))
+        if !reply.isEmpty { Text(reply).font(Theme.body(13, .semibold)).fixedSize(horizontal: false, vertical: true) }
+        line("How often should I speak?")
+        Picker("How often should I speak?", selection: Binding(get: { m.prefs.sensitivity }, set: { m.setSensitivity($0) })) {
+            Text("Rarely").tag(1)
+            Text("In between").tag(2)
+            Text("Early").tag(3)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+
+    @ViewBuilder private var place: some View {
+        title("I live in the menu bar.")
+        HStack(spacing: 10) {
+            Spacer()
+            HStack(spacing: 5) {
+                NorteMark(size: 16, color: Theme.ink)
+                Text("24 min").font(Theme.body(12, .semibold))
+            }
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.focus, lineWidth: 2))
+            Image(systemName: "wifi").font(.system(size: 12)).foregroundColor(Theme.muted)
+            Image(systemName: "battery.75").font(.system(size: 13)).foregroundColor(Theme.muted)
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.surface2))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Example: the top of the screen, with Norte's compass and 24 minutes left")
+        line("Look for the compass at the top of your screen. Beside it are the minutes left.")
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Large: this window", systemImage: "rectangle.portrait")
+            Label("Small: one line. Press the minus.", systemImage: "minus")
+            Label("Hidden: only the compass. Press the cross.", systemImage: "xmark")
+        }
+        .font(Theme.body(13))
+        line("Press the compass to bring me back.")
     }
 }
 

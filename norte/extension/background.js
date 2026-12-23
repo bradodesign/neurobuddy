@@ -215,6 +215,8 @@ async function dayTick() {
 
 const ensureDayAlarm = () => chrome.alarms.create("day", { delayInMinutes: 0.1, periodInMinutes: 5 });
 chrome.runtime.onInstalled.addListener(ensureDayAlarm);
+// Primeira instalação: a visita guiada. Numa atualização não abre nada.
+chrome.runtime.onInstalled.addListener(({ reason }) => { if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") }); });
 chrome.runtime.onStartup.addListener(ensureDayAlarm);
 
 // O Chrome pode perder os alarmes ao reiniciar: se há uma sessão a meio, volta a ligá-la.

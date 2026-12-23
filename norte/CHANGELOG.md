@@ -7,6 +7,7 @@ Norte is a working beta, built and tested daily by its author on macOS.
 
 **Norte looks like UX Messy.**
 
+- **A tour the first time you open Norte.** Six short steps in the browser, three on the Mac, with an example screen you can press: let the minutes go by, answer a question, find the icon. In the browser it ends by starting your first session, if you want to. You can skip it at any point, and see it again from Settings.
 - Two looks that follow your computer: lilac with dark teal dots, or dark teal with lilac dots. Green, red and black are gone.
 - Main buttons are two pieces that touch, the words and a symbol on the right, as on uxmessy.com.
 - Labels are in sentence case and larger. No more capitals.
