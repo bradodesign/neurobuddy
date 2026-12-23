@@ -17,7 +17,7 @@ New here? Start with [Getting started](docs/getting-started.md).
 - Fix a bug or improve [Norte](norte/). Run the tests with `node --test tests/*.test.mjs` inside `norte/`.
 - Start with a [good first issue](https://github.com/bradodesign/neurobuddy/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
 - Keep changes small and explain *why* in the pull request.
-- Before a pull request, check it with the [reviewers](.claude/agents/) (ADHD, autism, dyslexia, privacy). Run them with an AI coding assistant, or use them as a checklist. People still have the final say.
+- Before a pull request, check it with the [reviewers](.claude/agents/) (ADHD, autism, dyslexia, access, product design, code, UX research, privacy). Run them with an AI coding assistant, or use them as a checklist. People still have the final say.
 - Changes to when Norte speaks or what it stores must follow [0004](docs/decisions/0004-where-time-goes.md) and [0005](docs/decisions/0005-when-norte-speaks.md).
 - New dependencies must have a license compatible with this repository's [LICENSE](LICENSE).
 
