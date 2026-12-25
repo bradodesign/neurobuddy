@@ -1,18 +1,13 @@
 # Builds Norte so nobody needs a terminal: a .dmg for Mac, and a .zip for Chrome and for Firefox.
 # On a pull request they appear at the end of the run, under "Artifacts".
-# To release: Actions > Build Norte > Run workflow, and tick the box. The files go into a draft release.
-# Nobody sees it until a person presses Publish, which also creates the tag (for example v1.0.0).
+# To release: Actions > Build Norte > Run workflow, on main. That build is signed and checked by Apple.
+# Then Actions > Release Norte makes the draft. See docs/apple-signing.md.
 name: Build Norte
 
 on:
   pull_request:
     paths: ["norte/**", ".github/workflows/build.yml"]
   workflow_dispatch:
-    inputs:
-      release:
-        description: "Make a draft release with this version"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -20,12 +15,38 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    permissions:
-      contents: write   # only used to create the draft release
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      # Only by hand and only on main: a pull request never sees the Apple keys.
+      - name: Apple signature
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        env:
+          CERT: ${{ secrets.MAC_CERTIFICATE_P12 }}
+          CERT_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          API_KEY: ${{ secrets.NOTARY_KEY_P8 }}
+          API_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          API_ISSUER: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          if [ -z "$CERT" ]; then echo "::warning::No Apple certificate yet. This build is not signed and cannot be released."; exit 0; fi
+          for v in CERT_PASSWORD API_KEY API_KEY_ID API_ISSUER; do [ -n "${!v}" ] || { echo "::error::The secret for $v is missing. See docs/apple-signing.md."; exit 1; }; done
+          CHAIN="$RUNNER_TEMP/norte.keychain-db"; PASS=$(uuidgen); P12="$RUNNER_TEMP/cert.p12"; KEY="$RUNNER_TEMP/notary.p8"
+          printf '%s' "$CERT" | base64 -D > "$P12"
+          (umask 077; printf '%s\n' "$API_KEY" > "$KEY")
+          security create-keychain -p "$PASS" "$CHAIN"
+          security set-keychain-settings -lut 7200 "$CHAIN"
+          security unlock-keychain -p "$PASS" "$CHAIN"
+          security import "$P12" -k "$CHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign >/dev/null
+          # Apple's own link between its root and our certificate. Without it a Mac calls the certificate "not trusted".
+          curl -fsSL --retry 3 https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o "$RUNNER_TEMP/g2.cer"
+          security import "$RUNNER_TEMP/g2.cer" -k "$CHAIN" >/dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$PASS" "$CHAIN" >/dev/null
+          security list-keychains -d user -s "$CHAIN" login.keychain-db
+          rm "$P12"
+          NAME=$(security find-identity -v -p codesigning "$CHAIN" | sed -n 's/.*"\(Developer ID Application: .*\)".*/\1/p' | head -1)
+          [ -n "$NAME" ] || { echo "::error::The certificate is not a Developer ID Application certificate."; exit 1; }
+          { echo "NORTE_SIGN=$NAME"; echo "NOTARY_KEY=$KEY"; echo "NOTARY_KEY_ID=$API_KEY_ID"; echo "NOTARY_ISSUER=$API_ISSUER"; } >> "$GITHUB_ENV"
       - name: Mac app
         run: |
           if ! bash norte/scripts/make_dmg.sh; then
@@ -37,6 +58,11 @@ jobs:
           MOUNT=$(mktemp -d); hdiutil attach -nobrowse -mountpoint "$MOUNT" norte/dist/*.dmg >/dev/null
           cp -R "$MOUNT/Norte.app" "$RUNNER_TEMP/"; hdiutil detach "$MOUNT" >/dev/null
           codesign --verify --strict --verbose=2 "$RUNNER_TEMP/Norte.app"
+          if [ -n "${NORTE_SIGN:-}" ]; then
+            # What a person's Mac asks the first time. It fails here if they would still see the warning.
+            xcrun stapler validate "$RUNNER_TEMP/Norte.app"
+            spctl --assess --type execute --verbose=2 "$RUNNER_TEMP/Norte.app"
+          fi
           "$RUNNER_TEMP/Norte.app/Contents/MacOS/Norte" & PID=$!
           sleep 8; kill -0 $PID && echo "Norte is running" && kill $PID
       - name: Chrome extension
@@ -56,20 +82,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Norte for Mac
-          path: norte/dist/*.dmg
+          path: |
+            norte/dist/*.dmg
+            norte/dist/signed.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: Norte for Chrome
           path: norte/dist/norte-extension
           if-no-files-found: error
-      - name: Draft release
-        if: github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Remove the Apple keys
+        if: always()
         run: |
-          V=$(python3 -c 'import json; print(json.load(open("norte/shared/core.json"))["version"])')
-          # As notas são a parte desta versão no CHANGELOG. As ligações relativas passam a completas.
-          awk -v v="## v$V " 'index($0, v) == 1 { on = 1; next } on && /^## v/ { exit } on' norte/CHANGELOG.md \
-            | sed "s#](\.\./#](https://github.com/$GITHUB_REPOSITORY/blob/main/#g" > "$RUNNER_TEMP/notes.md"
-          gh release create "v$V" norte/dist/*.dmg norte/dist/*.zip --draft --target "$GITHUB_SHA" --title "Norte v$V" --notes-file "$RUNNER_TEMP/notes.md" --repo "$GITHUB_REPOSITORY"
+          rm -f "$RUNNER_TEMP/notary.p8"
+          security delete-keychain "$RUNNER_TEMP/norte.keychain-db" 2>/dev/null || true

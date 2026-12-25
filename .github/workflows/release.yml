@@ -1,4 +1,5 @@
 # Makes a draft release from files that Build Norte already made and tested, so it doesn't wait for a Mac.
+# First run Build Norte by hand on main, so the Mac app is signed and checked by Apple.
 # To release: Actions > Release Norte > Run workflow. Nobody sees the draft until a person presses Publish,
 # which also creates the tag (for example v1.0.0). Change the version in norte/shared/core.json first.
 name: Release Norte
