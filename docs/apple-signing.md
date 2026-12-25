@@ -26,11 +26,11 @@ On GitHub, open [Settings, Secrets and variables, Actions](https://github.com/br
 
 | Name | What goes in |
 |---|---|
-| `APPLE_CERTIFICATE` | The certificate as text. In Terminal, in the folder with the file: `base64 -i norte.p12 \| pbcopy`. Then paste. |
-| `APPLE_CERTIFICATE_PASSWORD` | The password you gave `norte.p12` |
-| `APPLE_API_KEY` | Everything inside the `.p8` file |
-| `APPLE_API_KEY_ID` | The Key ID |
-| `APPLE_API_ISSUER` | The Issuer ID |
+| `MAC_CERTIFICATE_P12` | The certificate as text. In Terminal, in the folder with the file: `base64 -i norte.p12 \| pbcopy`. Then paste. |
+| `MAC_CERTIFICATE_PASSWORD` | The password you gave `norte.p12` |
+| `NOTARY_KEY_P8` | Everything inside the `.p8` file |
+| `NOTARY_KEY_ID` | The Key ID |
+| `NOTARY_ISSUER_ID` | The Issuer ID |
 
 ## 5. Each release
 
